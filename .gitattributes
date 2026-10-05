@@ -1,0 +1,16 @@
+# Normalize line endings to LF (D-009, T-019)
+* text=auto eol=lf
+*.md text eol=lf
+
+# Binaries
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.docx binary
+*.xlsx binary
+*.pptx binary

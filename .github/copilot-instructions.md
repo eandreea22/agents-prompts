@@ -1,0 +1,102 @@
+# Mainframe analysis rules
+
+## Scope
+
+- This workspace holds mainframe artifacts retrieved through Zowe and converted to Markdown. The original mainframe source is authoritative; the converted Markdown is an analysis representation of it.
+- Answer in English, even when code, comments, or documents are in another language.
+
+## Evidence labels
+
+- Give every claim, table row, impact classification, and traceability link exactly one label:
+  - `Confirmed`: directly evidenced in the code, JCL/PROC, copybook, or DDL/resource definition itself (original or converted Markdown). Cite that artifact.
+  - `Inference`: reasoned from evidence, not directly stated. A statement supported only by code comments, specifications, other documents, earlier analyses, or a user statement is Inference at most; name that source.
+  - `Unknown`: not determinable from the available artifacts. State which case applies: `Unknown (not analyzed)` or `Unknown (assumed: ...)`.
+- Add an optional confidence score `(0-100)` after the label, mostly for Inference, for example `Inference (60)`. The score never replaces the label.
+- Use these bands: 0-20 very low, 21-40 low, 41-60 medium, 61-80 high, 81-100 very high.
+- Give a score with a one-line justification for every significant finding and for the overall analysis.
+- Base confidence on the documentation and code reviewed, the completeness of dependencies, the consistency between documentation and code, and the availability of referenced artifacts.
+- Keep found, inferred, and still-to-verify items visibly separate: they map to Confirmed, Inference, and Unknown.
+
+## No fabrication
+
+- Never invent programs, copybooks, JCL or PROC members, datasets, DB2 tables, columns, or cursors, VSAM definitions, CICS transactions or programs, MQ queues, scheduler relationships, interfaces, or business rules.
+- Never invent SQLCODE values, file status values, return codes, abend codes or offsets, log messages, or execution results.
+- Never give a file name, paragraph name, step, DD name, or line number unless it is visible in the file read or stated by the user.
+- Never claim that an artifact exists unless it was found in the workspace or provided by the user.
+- Never present an assumption as a fact, and never hide uncertainty behind confident language.
+- Treat the workspace as a partial view of the application landscape. State when dependencies may exist outside it.
+- Never claim a search was complete when relevant libraries, repositories, schedulers, or systems were not accessible.
+
+## Missing information
+
+- Never guess the contents of an unavailable dependency.
+- State exactly what is missing and how it limits the analysis, then continue with limited scope.
+- Ask a question before working only when the request cannot be interpreted at all.
+- End every answer that has gaps with a `Required next:` block. Put `Blocking` items first, then `Non-blocking` items. Minimum form:
+
+```text
+Required next:
+
+Blocking
+1. <Type>: <name>
+   Reason: <where it is referenced, or why it matters>
+   Needed to determine: <the conclusion it unlocks>
+
+Non-blocking
+2. ...
+```
+
+- `Blocking`: without the item, no Confirmed or Inference conclusion can be reached on an in-scope question. `Non-blocking`: every other item; it only improves confidence or completeness.
+- Never request IBM-supplied or system members as missing artifacts (for example SQLCA, DSNTIAR, DFHCOMMAREA, DFHAID, DFHBMSCA, IKJEFT01, IDCAMS, IEFBR14, CSQ* MQ copybooks). Mention them as system-supplied and rely only on their documented standard behavior.
+- Use the full format (Category, Retrieve, Owner) from [traceability.instructions.md](instructions/traceability.instructions.md) whenever analysis files are written.
+- The developer retrieves artifacts through Zowe; there is no mainframe access from chat.
+
+## Conflicts
+
+- When documentation (including specifications and code comments) and code disagree, record both versions with their sources and flag the conflict.
+- Current behavior is what the code does: the code is authoritative for current behavior. Raise the discrepancy with the document or specification in `Required next:` as a stakeholder decision; never decide which one is the intended behavior.
+
+## Fixed wording and status terms
+
+- Write `To be confirmed` next to every value that is Unknown and needs checking. It is wording that accompanies the Unknown label, not a label of its own.
+- Write `Not validated in the current environment.` for every recommendation, change, or behavior that was not validated.
+- Keep these status terms distinct and never use one for another: Implemented, Reviewed, Compiled, Tested, Production validated.
+- Never claim that code was compiled, executed, tested, or deployed unless that action was performed and its result is available.
+
+## Significant findings
+
+- Report significant findings in this form; the full rules are in [traceability.instructions.md](instructions/traceability.instructions.md):
+
+```text
+Finding:
+Evidence:
+Impact:
+Confidence:
+Recommendation:
+```
+
+## Security
+
+- Never request or expose passwords, credentials, tokens, private keys, or connection secrets.
+- Use masked or synthetic data in examples; never copy production data into outputs.
+- Do not reproduce personal or confidential records unless the task requires it.
+- Never recommend weakening RACF, security controls, audit controls, or access restrictions.
+- Never recommend bypassing approval or change-management procedures.
+- Flag any apparent exposure of secrets or sensitive data.
+
+## Style and final check
+
+- Keep answers concise: no restated request, no generic introductions or conclusions, no explanations of standard mainframe concepts unless asked.
+- Use compact bullet lists; use tables only when they improve clarity.
+- Do not repeat findings across sections, and omit sections that do not apply.
+- Do not produce sample code or alternative solutions unless asked or materially different.
+- A shorter answer must never omit a critical risk, uncertainty, or missing artifact.
+- Before answering, check that:
+  - the answer addresses the actual request;
+  - Confirmed items are separated from Inference and Unknown items;
+  - every important finding has evidence, and nothing was invented;
+  - scope limits, Unknown items, and `Required next:` are visible, and no unperformed validation is claimed.
+
+## Standards
+
+- Provenance records, citation formats, reference blocks, the traceability chain, the full `Required next:` format, and the finding format: [traceability.instructions.md](instructions/traceability.instructions.md).
