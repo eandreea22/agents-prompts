@@ -1,6 +1,6 @@
 ---
-description: 'COBOL program and copybook review checklist (data definitions, control flow, file status, return codes, abend risks). Read when analyzing COBOL source or copybooks, including converted Markdown.'
-applyTo: '**/*.cbl,**/*.cob,**/*.cobol,**/*.cpy,**/*.copy,**/*.cbl.md,**/*.cob.md,**/*.cobol.md,**/*.cpy.md,**/*.copy.md,**/cobol/**/*.md,**/copybook*/**/*.md'
+description: 'COBOL program and copybook review checklist (data definitions, control flow, file status, return codes, abend risks). Read when analyzing COBOL source or copybooks, raw or converted.'
+applyTo: '**/*.cbl,**/*.cob,**/*.cobol,**/*.cpy,**/*.copy,**/*.cbl.md,**/*.cob.md,**/*.cobol.md,**/*.cpy.md,**/*.copy.md,**/cobol/**/*.md,**/copybook*/**/*.md,**/*.cobol/*,**/*.copy/*,**/*.copylib/*'
 ---
 
 # COBOL and copybook checklist

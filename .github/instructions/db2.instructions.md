@@ -1,6 +1,6 @@
 ---
-description: 'Embedded SQL and DB2 review checklist (tables and operations, host variables, SQLCODE and NULL handling, cursors, commit, locking, restart). Read when an artifact contains EXEC SQL or DB2 DDL or DCLGEN, including converted Markdown.'
-applyTo: '**/*.sql,**/*.ddl,**/*.dclgen,**/*.sql.md,**/*.ddl.md,**/*.dclgen.md,**/db2/**/*.md'
+description: 'Embedded SQL and DB2 review checklist (tables and operations, host variables, SQLCODE and NULL handling, cursors, commit, locking, restart). Read when an artifact contains EXEC SQL or DB2 DDL or DCLGEN, raw or converted.'
+applyTo: '**/*.sql,**/*.ddl,**/*.dclgen,**/*.sql.md,**/*.ddl.md,**/*.dclgen.md,**/db2/**/*.md,**/*.ddl/*,**/*.dclgen/*'
 ---
 
 # DB2 checklist

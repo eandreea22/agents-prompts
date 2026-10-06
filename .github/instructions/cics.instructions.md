@@ -1,6 +1,6 @@
 ---
-description: 'CICS review checklist (transactions, program linkage, COMMAREA and channels, RESP handling, files and queues, syncpoint, maps). Read when an artifact contains EXEC CICS or BMS maps, including converted Markdown.'
-applyTo: '**/*.bms,**/*.bms.md,**/cics/**/*.md'
+description: 'CICS review checklist (transactions, program linkage, COMMAREA and channels, RESP handling, files and queues, syncpoint, maps). Read when an artifact contains EXEC CICS or BMS maps, raw or converted.'
+applyTo: '**/*.bms,**/*.bms.md,**/cics/**/*.md,**/*.bms/*'
 ---
 
 # CICS checklist

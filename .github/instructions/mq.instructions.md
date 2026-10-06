@@ -1,6 +1,6 @@
 ---
-description: 'IBM MQ review checklist (queues, message format, MQ calls, reason codes, syncpoint, retry and poison messages). Read when an artifact calls MQOPEN, MQPUT, MQPUT1, or MQGET, including converted Markdown.'
-applyTo: '**/mq/**/*.md'
+description: 'IBM MQ review checklist (queues, message format, MQ calls, reason codes, syncpoint, retry and poison messages). Read when an artifact calls MQOPEN, MQPUT, MQPUT1, or MQGET, raw or converted.'
+applyTo: '**/mq/**/*'
 ---
 
 # MQ checklist

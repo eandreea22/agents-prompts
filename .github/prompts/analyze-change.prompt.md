@@ -1,6 +1,6 @@
 ---
 name: analyze-change
-description: Analyze a change request or project scope against the converted mainframe artifacts in this workspace, classify impact, and write evidence-based analysis outputs scaled to the task.
+description: Analyze a change request or project scope against the mainframe source artifacts in this workspace, classify impact, and write evidence-based analysis outputs scaled to the task.
 argument-hint: Change description, change id, or entry program/job
 agent: cobol-analyst
 tools: ['read', 'search', 'edit', 'todo']
@@ -16,8 +16,8 @@ Analyze the change, impact, or pre-development request below. Follow the `cobol-
 ## Steps
 
 1. **Interpret the request.** Restate the business or technical objective in one or two sentences. Note any change id, named artifacts, and constraints. Record what is ambiguous, inconsistent, or risky instead of resolving it silently.
-2. **Discover documents.** Search the workspace for requirements, specifications, and other documentation about the subject (by change id, program, job, and key terms). Do not assume fixed folders. Read Markdown and plain text; list other formats as `Unknown (not analyzed)` with a request to convert them.
-3. **Identify entry artifacts.** Locate the programs, jobs, copybooks, or definitions named in the request or the documents. Search by name in file names and file content. Prefer converted Markdown. Skip `.github/`.
+2. **Discover documents.** Look in a `documents/` folder first if one exists, then search the workspace for requirements, specifications, and other documentation about the subject (by change id, program, job, and key terms). Read Markdown and plain text; list other formats as `Unknown (not analyzed)` with a request to convert them.
+3. **Identify entry artifacts.** Locate the programs, jobs, copybooks, or definitions named in the request or the documents. Search by name in file names and file content. Read the raw source (including extensionless members and Zowe Explorer workspace folders); a converted Markdown copy is secondary. Skip `.github/`.
 4. **Check for earlier analysis.** Search for `analysis-index.md` files and other analysis documents about the subject. Treat every earlier analysis as a hypothesis (agent, Existing analysis is a hypothesis): update a matching `analysis-index.md` set; never overwrite an analysis in another format, link it from a new set instead. If several sets match, list them and ask which one to use. For a full re-check of an older set, recommend `/revalidate-analysis`.
 5. **Discover direct dependencies.** From the entry artifacts, find calls, copybooks, JCL steps and PROCs, datasets, DB2 objects, VSAM files, CICS and MQ interfaces. Check which exist locally. Expand one level at a time, only as the evidence requires.
 6. **Classify impact.** Assign each relevant artifact to direct, indirect, or potential impact, with a one-line reason and a label. Do this before detailed analysis, and analyze only what the classification makes relevant.
@@ -32,10 +32,10 @@ Use the `todo` tool to track steps when the analysis spans several artifacts.
 
 ## Outputs
 
-Read [analysis-output](../instructions/analysis-output.instructions.md) and [traceability](../instructions/traceability.instructions.md) before writing. Choose the output root by the order in analysis-output. Write only what the task needs:
+Read [analysis-output](../instructions/analysis-output.instructions.md) and [traceability](../instructions/traceability.instructions.md) before writing. Choose the output root by the order in analysis-output. If the matching `analysis-index.md` says `Set type: project`, follow [project-output](../instructions/project-output.instructions.md) instead: no `implementation.md` or `tasks.md`; update `03_implementation_plan.md` and `04_tasks.md`. Otherwise write only what the task needs:
 
 - `analysis-index.md` in the output root: always, when anything is written. It holds request and scope, mode and status, summary, impact classification, findings, sources (provenance table), traceability, `Required next:`, and the version-history entry.
-- `programs/<PROGRAM-ID>.md`: for each directly impacted program analyzed in depth (per-program template). `jobs/<JOB>.md` for each job analyzed step by step.
+- `programs/<MEMBER>.md`: for each directly impacted program analyzed in depth (per-program template). `jobs/<JOB>.md` for each job analyzed step by step.
 - `impact.md`, `traceability.md`: only when the section would be too long for the index (thresholds in analysis-output).
 - `implementation.md`, `tasks.md`: only when the user asks for implementation implications or a task breakdown.
 - `diagrams.md`: only when a Mermaid diagram is supported by evidence; mark partial diagrams as partial.

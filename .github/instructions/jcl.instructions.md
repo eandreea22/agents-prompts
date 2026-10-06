@@ -1,6 +1,6 @@
 ---
-description: 'JCL and PROC review checklist (steps, DD statements, dataset lifecycle, GDGs, condition codes, restart and recovery). Read when analyzing JCL jobs or cataloged procedures, including converted Markdown.'
-applyTo: '**/*.jcl,**/*.proc,**/*.prc,**/*.jcl.md,**/*.proc.md,**/*.prc.md,**/jcl/**/*.md,**/proclib/**/*.md'
+description: 'JCL and PROC review checklist (steps, DD statements, dataset lifecycle, GDGs, condition codes, restart and recovery). Read when analyzing JCL jobs or cataloged procedures, raw or converted.'
+applyTo: '**/*.jcl,**/*.proc,**/*.prc,**/*.jcl.md,**/*.proc.md,**/*.prc.md,**/jcl/**/*.md,**/proclib/**/*.md,**/*.jcl/*,**/*.cntl/*,**/*.proclib/*'
 ---
 
 # JCL and PROC checklist

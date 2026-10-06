@@ -2,13 +2,14 @@
 
 ## Scope
 
-- This workspace holds mainframe artifacts retrieved through Zowe and converted to Markdown. The original mainframe source is authoritative; the converted Markdown is an analysis representation of it.
+- This workspace holds raw mainframe source (COBOL, copybooks, JCL/PROC, DDL and other members, possibly without file extensions) retrieved through Zowe Explorer, either downloaded into local folders such as `programs/` or added as Zowe data-set workspace folders, plus project documents converted to Markdown (for example in `documents/`). The raw source is authoritative; a converted Markdown copy of source, if one exists, is secondary.
+- Never use `.github/` folders as evidence or output: do not search, cite, analyze, or write files in them; follow instruction files there (including a project's `project-context.instructions.md`) as context — anything taken from them is Inference at most.
 - Answer in English, even when code, comments, or documents are in another language.
 
 ## Evidence labels
 
 - Give every claim, table row, impact classification, and traceability link exactly one label:
-  - `Confirmed`: directly evidenced in the code, JCL/PROC, copybook, or DDL/resource definition itself (original or converted Markdown). Cite that artifact.
+  - `Confirmed`: directly evidenced in the code, JCL/PROC, copybook, or DDL/resource definition itself (raw source, or a Markdown copy of it). Cite that artifact.
   - `Inference`: reasoned from evidence, not directly stated. A statement supported only by code comments, specifications, other documents, earlier analyses, or a user statement is Inference at most; name that source.
   - `Unknown`: not determinable from the available artifacts. State which case applies: `Unknown (not analyzed)` or `Unknown (assumed: ...)`.
 - Add an optional confidence score `(0-100)` after the label, mostly for Inference, for example `Inference (60)`. The score never replaces the label.
@@ -49,6 +50,7 @@ Non-blocking
 - `Blocking`: without the item, no Confirmed or Inference conclusion can be reached on an in-scope question. `Non-blocking`: every other item; it only improves confidence or completeness.
 - Never request IBM-supplied or system members as missing artifacts (for example SQLCA, DSNTIAR, DFHCOMMAREA, DFHAID, DFHBMSCA, IKJEFT01, IDCAMS, IEFBR14, CSQ* MQ copybooks). Mention them as system-supplied and rely only on their documented standard behavior.
 - Use the full format (Category, Retrieve, Owner) from [traceability.instructions.md](instructions/traceability.instructions.md) whenever analysis files are written.
+- Exception, project mode (`Set type: project`): the full register is `06_open_questions.md`; the chat answer lists the Blocking items, the count of Non-blocking items, and a link to that file.
 - The developer retrieves artifacts through Zowe; there is no mainframe access from chat.
 
 ## Conflicts

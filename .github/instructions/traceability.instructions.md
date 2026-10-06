@@ -7,7 +7,7 @@ All names below (`ZZ...`, `SYN...`) are synthetic placeholders that show a forma
 
 ## Ground rules
 
-- Treat the original mainframe source as authoritative and the converted Markdown as its representation.
+- Treat the raw mainframe source as authoritative. A converted Markdown copy of source is optional and secondary; read it only if no raw file exists.
 - Do not rely on converter internals. Use a member name, paragraph, step, DD, or line number only when it is visible in the file read; otherwise write `Unknown - To be confirmed`.
 - Label every claim `Confirmed`, `Inference`, or `Unknown` (with `(not analyzed)` or `(assumed: ...)`), plus an optional `(0-100)` score.
 
@@ -21,17 +21,19 @@ Keep one row per analyzed artifact in a Sources table of the analysis output:
 | Type | COBOL, COPYBOOK, JCL, PROC, DB2 DDL/SQL, VSAM definition, CICS definition, MQ definition, document, other | `Unknown` |
 | Mainframe source | Dataset and member as retrieved through Zowe, or the temporary DSN used | `Unknown - To be confirmed` |
 | Retrieved | Retrieval date (YYYY-MM-DD) and, if known, who retrieved it | `Unknown - To be confirmed` |
-| Local original | Workspace path of the retrieved source file, if kept | `Not kept` |
-| Converted Markdown | Workspace path of the converter output | `Not converted` (cite the original only) |
+| Local original | Workspace path (local folder or Zowe workspace folder) of the raw source file read | `Not kept` |
+| Converted Markdown (if any) | Workspace path of a converted Markdown copy of the source | `None` (cite the raw source) |
 | Version marker | Anything visible that identifies the version (change log line, date, level) | `Unknown` |
 | Label | `Confirmed` if each field was read from the workspace or stated by the user; otherwise `Unknown` | - |
 
+A local folder name is not evidence of a data set name. Mainframe source is Confirmed only from a user statement in the provenance or from a Zowe workspace folder path.
+
 ## Citing Markdown vs original source
 
-- Cite the file actually read: the converted Markdown file or the original source file.
-- Add a line number only after checking that line in that file, and prefix it with the file it belongs to: `md:120` (Markdown) or `src:118` (original). Never translate one into the other; the converter's line mapping is Unknown.
+- Cite the file actually read: the raw source file (default) or, only if no raw file exists, a converted Markdown copy.
+- Add a line number only after checking that line in that file: `src:118` for raw source (default); `md:120` only if a Markdown copy was read. Never translate one into the other; the converter's line mapping is Unknown.
 - Quote evidence text as it appears. If the Markdown may differ from the original (for example reformatted code), say so and confirm decisions that matter against the original.
-- A conclusion drawn only from Markdown is Confirmed for the Markdown. When the original was not checked and fidelity matters, add `Original not checked - To be confirmed`.
+- A conclusion drawn only from a Markdown copy is Confirmed for the Markdown. When fidelity matters, add `Original not checked - To be confirmed`; this note applies only to Markdown copies, never to raw source.
 
 ## Reference blocks
 
@@ -40,7 +42,7 @@ Use the block that matches the artifact. Omit a field that does not apply; write
 ```text
 Source: <file read>              (COBOL)
 Paragraph: <name>                (or Section:, Division:)
-Line: md:<n> | src:<n>
+Line: src:<n>  (md:<n> only for a Markdown copy)
 Evidence: <quoted statement>
 
 JCL: <job>                       (or PROC:)
@@ -92,7 +94,7 @@ Requirement -> Documents -> Programs -> Copybooks -> DB2 / VSAM / datasets -> CI
 
 ## Required next (full format)
 
-Use this format in chat and mirror it in `analysis-index.md`. Number items continuously; `Blocking` items come first.
+Use this format in chat and mirror it in `analysis-index.md`. Number items continuously; `Blocking` items come first. In project mode, the `Q-nn` IDs in `06_open_questions.md` replace this sequential numbering.
 
 ```text
 Required next:
@@ -102,7 +104,7 @@ Blocking
    Category: missing source artifact
    Reason: called from ZZBILL01 / 2100-CALC-AMOUNT
    Needed to determine: rate lookup and return-code behavior
-   Retrieve: Zowe Explorer > Data Sets > <library>(ZZRATE02) (library Unknown - To be confirmed), then convert to Markdown
+   Retrieve: Zowe Explorer > Data Sets > <library>(ZZRATE02) (library Unknown - To be confirmed); add the data set to the workspace or download the member to `programs/`
    Owner: developer
 
 Non-blocking

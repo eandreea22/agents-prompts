@@ -26,6 +26,7 @@ Revalidate an earlier analysis. Every conclusion in it is a hypothesis until the
    - **Unsupported:** no current evidence supports it. Relabel it `Inference` or `Unknown` and state why.
    - **Obsolete:** the subject no longer applies (requirement withdrawn, artifact removed). Mark it obsolete with the reason; do not delete it silently.
 6. **Re-check impact and mode.** Add newly impacted artifacts with reasons. Switch between full and partial mode if availability changed, and update the overall confidence.
+   In a project set (`Set type: project`), also recheck the snippets in `03_implementation_plan.md` against the current source, and every open `Q-` and `ANO-` item; follow [project-output](../instructions/project-output.instructions.md).
 7. **Collect** remaining and new missing items for `Required next:`.
 
 ## Outputs

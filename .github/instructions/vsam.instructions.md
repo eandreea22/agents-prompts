@@ -1,6 +1,6 @@
 ---
-description: 'VSAM and indexed file-access review checklist (organization, keys, alternate indexes, access verbs, file status, layout compatibility). Read when an artifact uses ORGANIZATION IS INDEXED or RELATIVE, or contains IDCAMS DEFINE CLUSTER, including converted Markdown.'
-applyTo: '**/*.idcams,**/*.idcams.md,**/vsam/**/*.md'
+description: 'VSAM and indexed file-access review checklist (organization, keys, alternate indexes, access verbs, file status, layout compatibility). Read when an artifact uses ORGANIZATION IS INDEXED or RELATIVE, or contains IDCAMS DEFINE CLUSTER, raw or converted.'
+applyTo: '**/*.idcams,**/*.idcams.md,**/vsam/**/*.md,**/*.idcams/*'
 ---
 
 # VSAM checklist
