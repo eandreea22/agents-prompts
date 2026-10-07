@@ -217,9 +217,153 @@ Global rules (evidence labels, raw-source authoritativeness, no fabrication) com
 | `.github/instructions/traceability.instructions.md` | 136 | 130 | −6 |
 | **Total** | **412** | **351** | **−61 (−14.8%)** |
 
-## What was deliberately NOT changed
+## What was deliberately NOT changed (first pass)
 
 - The `Required next:` minimum form code block in `copilot-instructions.md` (lines 38–48) — kept because it supports chat-only answers where `traceability.instructions.md` may not be loaded.
 - All five domain checklist files, the per-program/per-job templates, the full provenance table, and the reference blocks — core evidence-gathering content.
 - Prompt files (`analyze-change`, `document-program`, `project-analysis`, `revalidate-analysis`, `log-anomaly`) — already lean; each delegates to the agent.
-- `project-output.instructions.md`, the domain checklists — not loaded on every request, lower optimization priority.
+- Domain checklists — loaded only by content marker, lower optimization priority.
+
+---
+
+## 2026-10-07 (follow-up) — project-output.instructions.md
+
+Loaded additionally by `/project-analysis` and `/log-anomaly`. The file is mostly templates and already dense; six safe cuts applied for a modest reduction.
+
+### Change 7 — Drop phase enum duplicate in File set table (T10)
+
+**File:** `.github/instructions/project-output.instructions.md`
+**Impact:** 0 lines (shorter row), ~40 characters saved
+**Reason:** The File set row for `01_overview.md` enumerated the phase values `(Analysis, Development, Testing, Closed)`. The same enum is the authoritative definition at line 39 (`- Phase: <Analysis | Development | Testing | Closed>`). Removing the parenthetical from the summary row removes duplication.
+
+**Before:**
+```markdown
+| `01_overview.md` | Title, user description, business objective, scope in/out, functional and technical overview, components, phase (Analysis, Development, Testing, Closed), mode, overall confidence |
+```
+
+**After:**
+```markdown
+| `01_overview.md` | Title, user description, business objective, scope in/out, functional and technical overview, components, phase, mode, overall confidence |
+```
+
+---
+
+### Change 8 — Tighten Project root closing constraint (T11)
+
+**File:** `.github/instructions/project-output.instructions.md`
+**Impact:** 0 lines, ~60 characters saved
+**Reason:** The closing line restated two global rules: "Never write into `.github/`" (canonical in `copilot-instructions.md` Scope) and "Never edit sources" (canonical in `copilot-instructions.md` and `analysis-output.instructions.md`). The project-specific rule — "edit only inside the project root" — is preserved.
+
+**Before:**
+```markdown
+Never write into `.github/`. Never edit sources. Edit only files inside the project root.
+```
+
+**After:**
+```markdown
+Edit only files inside the project root.
+```
+
+---
+
+### Change 9 — Remove redundant Version history pointer (T12)
+
+**File:** `.github/instructions/project-output.instructions.md`
+**Impact:** −2 lines (sentence + blank line)
+**Reason:** A single-sentence note immediately after the `analysis-index.md additions` template said `Keep the template's Version history section; one entry per run.`. The dedicated `## Version history` section (now at line 126–128) gives the authoritative rule in full. The mid-document pointer was redundant.
+
+**Before** (previous lines 48–52):
+
+```markdown
+```
+
+Keep the template's Version history section; one entry per run.
+
+## Required modifications (programs/<MEMBER>.md, jobs/<JOB>.md)
+```
+
+**After:**
+
+```markdown
+```
+
+## Required modifications (programs/<MEMBER>.md, jobs/<JOB>.md)
+```
+
+---
+
+### Change 10 — Drop restated "Never edit sources" in Code snippets (T13)
+
+**File:** `.github/instructions/project-output.instructions.md`
+**Impact:** 0 lines, ~25 characters saved
+**Reason:** The bullet `- Never edit sources. Snippet status is never beyond \`Proposed\`.` restated a global rule and then added a specific one. The global rule is canonical in `copilot-instructions.md` and the agent's Change control section. Kept the project-specific rule about `Proposed` status.
+
+**Before:**
+```markdown
+- Never edit sources. Snippet status is never beyond `Proposed`.
+```
+
+**After:**
+```markdown
+- Snippet status never goes beyond `Proposed`.
+```
+
+---
+
+### Change 11 — Tighten open-questions navigation (T14)
+
+**File:** `.github/instructions/project-output.instructions.md`
+**Impact:** 0 lines, ~70 characters saved
+**Reason:** The entire file is the project-mode definition, so "In a project set this file replaces the rule…" is implicitly scoped. The remaining content — Q-nn IDs replacing sequential numbering, re-run reading answers first — is preserved and sharper.
+
+**Before:**
+```markdown
+Blocking first. In a project set this file replaces the rule "open questions only in Required next", and the Q-nn IDs replace the sequential Required next numbering. On a re-run read user answers here first.
+```
+
+**After:**
+```markdown
+Blocking first. Q-nn IDs replace the sequential Required next numbering. On re-run, read user answers here first.
+```
+
+---
+
+### Change 12 — Drop restated "never invent codes or abends" (T15)
+
+**File:** `.github/instructions/project-output.instructions.md`
+**Impact:** 0 lines, ~30 characters saved
+**Reason:** The Evidence placeholder in the `07_anomalies.md` template restated the no-fabrication rule that is canonical in `copilot-instructions.md` No-fabrication (line 24: "Never invent SQLCODE values, file status values, return codes, abend codes or offsets, log messages, or execution results."). The placeholder still carries the project-specific guidance: use only the user's logs and messages.
+
+**Before:**
+```text
+Evidence: <only the user's logs and messages; never invent codes or abends>
+```
+
+**After:**
+```text
+Evidence: <only the user's logs and messages>
+```
+
+---
+
+## Summary of impact (both passes combined)
+
+| File | Before | After | Delta |
+|---|---|---|---|
+| `.github/copilot-instructions.md` | 105 | 96 | −9 |
+| `.github/agents/cobol-analyst.agent.md` | 171 | 125 | −46 |
+| `.github/instructions/traceability.instructions.md` | 136 | 130 | −6 |
+| `.github/instructions/project-output.instructions.md` | 131 | 128 | −3 |
+| **Total** | **543** | **479** | **−64 (−11.8%)** |
+
+**Context loaded per invocation:**
+- Every agent/prompt call: `copilot-instructions.md` + `cobol-analyst.agent.md` → 276 → 221 (−55, −19.9%)
+- Any call that writes outputs: + `traceability.instructions.md` → 412 → 351 (−61, −14.8%)
+- `/project-analysis` and `/log-anomaly`: + `project-output.instructions.md` → 543 → 479 (−64, −11.8%)
+
+## What was deliberately NOT changed (follow-up)
+
+- The six domain-aware templates (`01_overview`, `02_analysis`, `03_implementation_plan`, `04_tasks`, `05_progress`, `06_open_questions`, `07_anomalies`) in `project-output.instructions.md` — each field serves a specific analysis purpose; no safe compression without losing precision.
+- The COBOL and JCL fixed-column formatting rules in the Code snippets section — specific technical guidance needed when writing proposals; cannot be dropped or deferred to the domain checklists (which are loaded by marker, not reliably loaded for every project run).
+- The severity, status transition, and `Closed` resolution rules in `07_anomalies.md` — each rule is operationally required for anomaly tracking.
+- ID stability rules — authoritative definition of REQ-/Q-/TSK-/ANO- numbering lives here; not safely movable.

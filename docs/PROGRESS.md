@@ -39,3 +39,45 @@ The agent-loaded context (`copilot-instructions.md` + `cobol-analyst.agent.md`) 
 
 - **Live test:** run `/document-program` against the same test subject that initially consumed ~7% of the context window; record the new percentage. This file-based reduction should translate to roughly 5–7% range at the top of the request.
 - **Behavioral test:** run `/document-program` against a member in a `[SDEV]`-prefixed Zowe folder; verify the agent recognizes the folder type, applies `listDirectory`/`readFile` handling, and records the dataset name correctly in the Mainframe source provenance field.
+
+## 2026-10-07 (follow-up) — project-output.instructions.md
+
+- Scope: optimize the file loaded additionally by `/project-analysis` and `/log-anomaly`.
+- Phase 1 (exploration) complete: file re-read, duplications and restated global rules identified. File is already dense (mostly templates); savings ceiling is low.
+- Phase 2 (planning) complete: six safe cuts identified — one enum duplicate, five restated global rules or redundant pointers.
+- Phase 3 (implementation) complete: six edits applied.
+- Phase 4 (verification) complete: file re-read; every template, rule, and transition preserved.
+
+### Task status
+
+| Task | Status | Timestamp |
+|---|---|---|
+| T10 — Drop phase enum from File set table | Done | 2026-10-07 |
+| T11 — Tighten Project root closing | Done | 2026-10-07 |
+| T12 — Remove redundant Version history pointer | Done | 2026-10-07 |
+| T13 — Drop restated "Never edit sources" | Done | 2026-10-07 |
+| T14 — Tighten open-questions navigation | Done | 2026-10-07 |
+| T15 — Drop restated "never invent codes" | Done | 2026-10-07 |
+| T16 — Update docs, commit, push | In progress | 2026-10-07 |
+
+### Measured impact (follow-up)
+
+| File | Lines before | Lines after | Delta |
+|---|---|---|---|
+| `.github/instructions/project-output.instructions.md` | 131 | 128 | −3 |
+
+Modest line reduction. Additional ~250 characters/tokens freed by inline tightening (shorter wording in surviving lines). The savings matter mainly for `/project-analysis` and `/log-anomaly`, since this file loads only for them.
+
+### Combined impact across both passes (2026-10-07)
+
+| File | Lines before | Lines after | Delta |
+|---|---|---|---|
+| `.github/copilot-instructions.md` | 105 | 96 | −9 |
+| `.github/agents/cobol-analyst.agent.md` | 171 | 125 | −46 |
+| `.github/instructions/traceability.instructions.md` | 136 | 130 | −6 |
+| `.github/instructions/project-output.instructions.md` | 131 | 128 | −3 |
+| **Total** | **543** | **479** | **−64 (−11.8%)** |
+
+- Agent-loaded context (copilot-instructions + agent): 276 → 221 (−55, −19.9%) — benefits every prompt.
+- Writing-output context (+ traceability): 412 → 351 (−61, −14.8%) — benefits every prompt that writes.
+- Project-mode context (+ project-output): 543 → 479 (−64, −11.8%) — specific to `/project-analysis` and `/log-anomaly`.

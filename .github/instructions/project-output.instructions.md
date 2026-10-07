@@ -11,14 +11,14 @@ Used by `/project-analysis` and `/log-anomaly`, and by any prompt that finds `Se
 2. Otherwise `analysis/` at the root of the workspace folder that holds `documents/` (or the analyzed sources if there is no `documents/`); files go directly in it.
 3. If `analysis/analysis-index.md` exists for a different project, ask the user, or use `analysis/<project-slug>/`.
 
-Never write into `.github/`. Never edit sources. Edit only files inside the project root.
+Edit only files inside the project root.
 
 ## File set
 
 | File | Content |
 |---|---|
 | `analysis-index.md` | Index template plus the additions below |
-| `01_overview.md` | Title, user description, business objective, scope in/out, functional and technical overview, components, phase (Analysis, Development, Testing, Closed), mode, overall confidence |
+| `01_overview.md` | Title, user description, business objective, scope in/out, functional and technical overview, components, phase, mode, overall confidence |
 | `02_analysis.md` | Requirements (REQ-nn from the description and documents, with Source ID), current behavior, impact direct/indirect/potential (reason + label), findings (finding format), document/code conflicts, Sources provenance table, traceability chain |
 | `programs/<MEMBER>.md`, `jobs/<JOB>.md` | Only direct-impact artifacts (programs and copybooks; jobs) whose source was read in full: per-program template plus `## Required modifications` |
 | `03_implementation_plan.md` | Order of work, per-artifact change list, code snippets, compile/bind/test/rollback considerations |
@@ -47,8 +47,6 @@ Never write into `.github/`. Never edit sources. Edit only files inside the proj
 <Blocking items only, in the full format; link 06_open_questions.md for all items>
 ```
 
-Keep the template's Version history section; one entry per run.
-
 ## Required modifications (programs/<MEMBER>.md, jobs/<JOB>.md)
 
 Add after `## Key sections and paragraphs`:
@@ -69,7 +67,7 @@ Every row is backed by a reference block in `## Evidence`. No row without a requ
 - Cite `Source:`, `Paragraph:`, `Line: src:<n>` (`md:<n>` only if Markdown was read), then the current text verbatim, then the proposed text.
 - COBOL fixed format: columns 1-6 sequence area kept as in the source, column 7 indicator (`*`, `-`, `D`, or space), Area A columns 8-11 (division, section, paragraph names, FD, 01/77 levels), Area B columns 12-72 (statements, subordinate levels); nothing past column 72.
 - JCL: nothing past column 71; continue an operand by ending the line after a comma and resuming in columns 4-16 on a `//` line; comments as `//*`.
-- Never edit sources. Snippet status is never beyond `Proposed`.
+- Snippet status never goes beyond `Proposed`.
 
 ## 04_tasks.md
 
@@ -94,7 +92,7 @@ Answer: <filled by the user>
 Date: YYYY-MM-DD (raised) / YYYY-MM-DD (answered)
 ```
 
-Blocking first. In a project set this file replaces the rule "open questions only in Required next", and the Q-nn IDs replace the sequential Required next numbering. On a re-run read user answers here first.
+Blocking first. Q-nn IDs replace the sequential Required next numbering. On re-run, read user answers here first.
 
 ## 07_anomalies.md
 
@@ -105,7 +103,7 @@ Environment: <as reported>        Test case: <id or Unknown>
 Steps / input: <as reported; mask personal and sensitive data>
 Expected: <behavior> (source: REQ-nn or document reference)
 Actual: <as reported>
-Evidence: <only the user's logs and messages; never invent codes or abends>
+Evidence: <only the user's logs and messages>
 Confirmed fact: <optional; what the source shows, e.g. "check absent at src:n"> or none
 Suspected cause: <program / paragraph / cause> - <label> (<0-100>)
 Severity: Blocking | Major | Minor | Cosmetic

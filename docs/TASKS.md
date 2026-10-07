@@ -20,8 +20,22 @@ Scope: token optimization + Zowe bracket-folder rule.
 - [x] **T8** — Update `PROGRESS.md` with completion timestamps and `CHANGES.md` with the before/after for every change.
 - [x] **T9** — Measure new file sizes; compare against `BASELINE.md`. Result: −61 lines across the three files (14.8% reduction in loaded context).
 
+## Follow-up — project-output.instructions.md optimization
+
+Loaded only by `/project-analysis` and `/log-anomaly`; aim: shrink the overhead for those two heavier prompts.
+
+- [x] **T10** — `project-output.instructions.md`: drop phase enum from the `01_overview.md` row in the File set table (values already listed authoritatively at line 39).
+- [x] **T11** — `project-output.instructions.md`: tighten the "Project root" closing constraint (remove restated `.github/` and sources rules — both global).
+- [x] **T12** — `project-output.instructions.md`: remove the redundant Version history pointer at line 50 (dedicated section at 128–130 is the canonical place).
+- [x] **T13** — `project-output.instructions.md`: drop restated "Never edit sources" in the Code snippets section.
+- [x] **T14** — `project-output.instructions.md`: tighten the navigation sentence in the `06_open_questions.md` section ("In a project set" is implicit — the whole file is project-mode).
+- [x] **T15** — `project-output.instructions.md`: drop restated "never invent codes or abends" from the Evidence placeholder in the anomaly template (global rule in `copilot-instructions.md`).
+- [x] **T16** — Update docs; commit and push.
+
+Result: 131 → 128 lines (−3 lines). Modest line savings — this file is mostly templates and already-dense rules. Additional ~250 characters/tokens freed by inline tightening.
+
 ## Future (not in this initiative)
 
-- Measure actual token consumption with the Copilot token counter after a `/document-program` test run — the baseline here is estimated from line counts.
+- Measure actual token consumption with the Copilot token counter after `/document-program` and `/project-analysis` test runs — baselines here are estimated from line counts.
 - Live test with a `[SDEV]`-prefixed Zowe folder to confirm the bracket-folder rule triggers the correct handling in practice.
 - Consider further condensation of the per-program template in `analysis-output.instructions.md` if token pressure persists.
