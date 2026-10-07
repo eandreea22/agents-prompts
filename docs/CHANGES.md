@@ -367,3 +367,60 @@ Evidence: <only the user's logs and messages>
 - The COBOL and JCL fixed-column formatting rules in the Code snippets section — specific technical guidance needed when writing proposals; cannot be dropped or deferred to the domain checklists (which are loaded by marker, not reliably loaded for every project run).
 - The severity, status transition, and `Closed` resolution rules in `07_anomalies.md` — each rule is operationally required for anomaly tracking.
 - ID stability rules — authoritative definition of REQ-/Q-/TSK-/ANO- numbering lives here; not safely movable.
+
+---
+
+## 2026-10-07 (third pass) — dependency-analysis reuse
+
+Diagnosis from passes 1 and 2: raw source reading dominates per-run cost; instruction-level cuts yielded only ~1% end-to-end savings. New lever: let the agent reuse an existing analysis file for a dependency instead of re-reading the dependency's full raw source. User constraints: no quality drop; user asked per-dependency.
+
+### Change 13 — Add dependency-reuse step to agent Progressive context gathering (T17)
+
+**File:** `.github/agents/cobol-analyst.agent.md`
+**Impact:** +1 workflow step (step 4 inserted; former steps 4–7 renumbered to 5–8)
+**Reason:** The agent's workflow had no rule covering the common case of a dependency with an existing analysis file in the workspace. Prior rules handled only re-analyzing the same subject. The new step tells the agent to glob for existing analyses of each dependency, batch-list candidates to the user, and ask whether to reuse each. Reused facts carry `Inference` labels per the existing rule in `copilot-instructions.md` line 13 (facts from earlier analyses are `Inference` at most); re-reading the raw source is still required for direct-impact dependencies, `Confirmed` claims, line-number citations, or suspected staleness.
+
+**Before** (Progressive context gathering, 7 steps):
+
+```markdown
+1. Start from the requested change, entry program, job, or named artifact.
+2. Identify its direct dependencies: called programs, copybooks, JCL/PROCs, datasets, DB2 objects, VSAM files, CICS resources, MQ queues, interfaces, and configuration.
+3. Check which of them exist locally.
+4. Read only what is relevant to the question.
+5. Record each unresolved dependency.
+6. Request missing artifacts through "Required next:", only when they are needed.
+7. Expand the dependency graph further only as the evidence requires.
+```
+
+**After** (8 steps; new step 4):
+
+```markdown
+1. Start from the requested change, entry program, job, or named artifact.
+2. Identify its direct dependencies: called programs, copybooks, JCL/PROCs, datasets, DB2 objects, VSAM files, CICS resources, MQ queues, interfaces, and configuration.
+3. Check which of them exist locally.
+4. For each dependency, check for an existing analysis file in the workspace (`**/programs/<MEMBER>.md`, `**/jobs/<JOB>.md`). If one or more are found, list the candidates to the user — file path, `Last updated`, Overall confidence — and ask in a single batched question which to reuse as `Inference`-level context and which to re-read from raw source. For a reused analysis, cite the file (for example `Inference (from analysis/CR-123/programs/ZZPROG1.md, last updated 2026-09-20)`) and derive dependency facts from it; do not re-read the raw source. Re-read raw source when any of these apply: the dependency is directly impacted by the current scope, a `Confirmed` claim about its internal behavior is needed, a `src:<n>` line citation is required, or the user indicated the prior analysis may be stale.
+5. Read only what is relevant to the question.
+6. Record each unresolved dependency.
+7. Request missing artifacts through "Required next:", only when they are needed.
+8. Expand the dependency graph further only as the evidence requires.
+```
+
+**Why this is sufficient (no other files changed):**
+- All five prompts (`/analyze-change`, `/document-program`, `/revalidate-analysis`, `/project-analysis`, `/log-anomaly`) delegate to the `cobol-analyst` agent — one rule covers every prompt.
+- The citation format uses existing conventions (`Inference` + file cite); no new label or template field is needed.
+- The per-program template already has `## Called programs` and `## Copybooks` sections that can hold Markdown links to reused analysis files without any template change.
+- The existing rule in `copilot-instructions.md` line 13 already requires `Inference` labeling for anything drawn from an earlier analysis; this new step just defines **when** the agent is allowed to use that pathway (user approves per-dependency) instead of re-reading source every time.
+
+### What was deliberately NOT changed
+
+- Prompt files — the delegation pattern makes a single agent change sufficient; adding the rule to each prompt would duplicate it.
+- `copilot-instructions.md` — the evidence-labeling rule for earlier analyses already covers the Inference labeling.
+- `analysis-output.instructions.md` — the per-program template needs no new field; natural Markdown links in existing sections suffice.
+- `traceability.instructions.md` — no new citation format needed; the existing provenance table and reference blocks accommodate the file citation.
+
+### Expected impact
+
+- No savings on fresh-workspace analyses.
+- On repeat/related analyses: approximately 5–10K tokens saved per dependency the user chooses to reuse (replaces ~800 lines of raw source with ~100 lines of analysis file).
+- Savings compound as the workspace accumulates analyses.
+- Analysis quality preserved: user controls each decision; facts carry explicit labels; raw-source re-reads remain the path for `Confirmed` claims.

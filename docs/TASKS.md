@@ -34,8 +34,18 @@ Loaded only by `/project-analysis` and `/log-anomaly`; aim: shrink the overhead 
 
 Result: 131 → 128 lines (−3 lines). Modest line savings — this file is mostly templates and already-dense rules. Additional ~250 characters/tokens freed by inline tightening.
 
+## Follow-up — dependency-analysis reuse
+
+The two previous passes trimmed loaded instructions by ~15% but delivered only ~1% end-to-end token savings. Diagnosis: raw source reading of dependencies (called programs, copybooks, JCL) dominates total cost. New lever: let the agent reuse an existing analysis file for a dependency instead of re-reading the dependency's full raw source.
+
+User constraints: analysis quality must not drop; user is asked per-dependency (no silent reuse).
+
+- [x] **T17** — `cobol-analyst.agent.md`: insert new step 4 in Progressive context gathering: on each dependency, glob for `**/programs/<MEMBER>.md` and `**/jobs/<JOB>.md`; if found, batch-list to the user with path + `Last updated` + Overall confidence; ask reuse-or-re-read per candidate; reused facts labeled `Inference` with file citation; re-read raw source still required for direct-impact deps, `Confirmed` claims, `src:<n>` citations, or suspected staleness.
+- [x] **T18** — Update docs; commit and push.
+
 ## Future (not in this initiative)
 
 - Measure actual token consumption with the Copilot token counter after `/document-program` and `/project-analysis` test runs — baselines here are estimated from line counts.
 - Live test with a `[SDEV]`-prefixed Zowe folder to confirm the bracket-folder rule triggers the correct handling in practice.
+- Validate the dependency-reuse rule end-to-end: analyze program A, then analyze program B that calls A; confirm the agent discovers `programs/A.md`, asks before reusing, labels reused facts correctly as Inference, and skips the raw-source read when the user approves reuse.
 - Consider further condensation of the per-program template in `analysis-output.instructions.md` if token pressure persists.

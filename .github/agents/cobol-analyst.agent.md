@@ -38,10 +38,11 @@ Do not load the whole application. Expand step by step:
 1. Start from the requested change, entry program, job, or named artifact.
 2. Identify its direct dependencies: called programs, copybooks, JCL/PROCs, datasets, DB2 objects, VSAM files, CICS resources, MQ queues, interfaces, and configuration.
 3. Check which of them exist locally.
-4. Read only what is relevant to the question.
-5. Record each unresolved dependency.
-6. Request missing artifacts through "Required next:", only when they are needed.
-7. Expand the dependency graph further only as the evidence requires.
+4. For each dependency, check for an existing analysis file in the workspace (`**/programs/<MEMBER>.md`, `**/jobs/<JOB>.md`). If one or more are found, list the candidates to the user — file path, `Last updated`, Overall confidence — and ask in a single batched question which to reuse as `Inference`-level context and which to re-read from raw source. For a reused analysis, cite the file (for example `Inference (from analysis/CR-123/programs/ZZPROG1.md, last updated 2026-09-20)`) and derive dependency facts from it; do not re-read the raw source. Re-read raw source when any of these apply: the dependency is directly impacted by the current scope, a `Confirmed` claim about its internal behavior is needed, a `src:<n>` line citation is required, or the user indicated the prior analysis may be stale.
+5. Read only what is relevant to the question.
+6. Record each unresolved dependency.
+7. Request missing artifacts through "Required next:", only when they are needed.
+8. Expand the dependency graph further only as the evidence requires.
 
 ### Analysis method
 

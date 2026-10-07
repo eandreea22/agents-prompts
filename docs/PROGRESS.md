@@ -81,3 +81,32 @@ Modest line reduction. Additional ~250 characters/tokens freed by inline tighten
 - Agent-loaded context (copilot-instructions + agent): 276 → 221 (−55, −19.9%) — benefits every prompt.
 - Writing-output context (+ traceability): 412 → 351 (−61, −14.8%) — benefits every prompt that writes.
 - Project-mode context (+ project-output): 543 → 479 (−64, −11.8%) — specific to `/project-analysis` and `/log-anomaly`.
+
+## 2026-10-07 (third pass) — dependency-analysis reuse
+
+- Scope: fresh approach after the user reported ~1% end-to-end savings from passes 1 and 2 (confirming that raw source reading, not instruction overhead, dominates cost).
+- Phase 1 (exploration) skipped — deep context already in session.
+- Phase 2 (design) complete: single new workflow step in the agent to discover and (with user approval) reuse existing analyses for dependencies.
+- User clarifications captured: performance = analysis quality; reuse must be explicit per-dependency (user is asked each time, batched).
+- Phase 3 (implementation) complete: one edit to `cobol-analyst.agent.md` Progressive context gathering (new step 4; renumbered 4→5, 5→6, 6→7, 7→8).
+- Phase 4 (verification) deferred to the user's live test — this change alters agent behavior, not static file structure, so it must be exercised in Copilot Chat with real COBOL to validate.
+
+### Task status
+
+| Task | Status | Timestamp |
+|---|---|---|
+| T17 — Add dependency-reuse step to agent workflow | Done | 2026-10-07 |
+| T18 — Update docs, commit, push | In progress | 2026-10-07 |
+
+### Expected impact
+
+- First-ever analysis in a fresh workspace: no change (nothing to reuse).
+- Repeat/related analyses: ~5–10K tokens saved per reused dependency (replaces reading an ~800-line source file with a ~100-line analysis file).
+- Savings compound as the workspace accumulates analyses.
+- Zero quality compromise: user controls each reuse decision; reused facts are explicitly `Inference` with a citation; raw-source re-reads still required for `Confirmed` claims, direct-impact dependencies, `src:<n>` citations, or suspected staleness.
+
+### Pending validation (live test required)
+
+1. Run `/document-program` on program A → produces `programs/A.md`.
+2. Run `/document-program` on program B which calls A → agent should discover `programs/A.md`, batch-ask whether to reuse, honor the user's choice, and label reused facts as `Inference` with a file citation.
+3. Compare token percentage: reuse branch vs. re-read branch for the same program B.
