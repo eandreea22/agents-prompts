@@ -110,3 +110,38 @@ Modest line reduction. Additional ~250 characters/tokens freed by inline tighten
 1. Run `/document-program` on program A → produces `programs/A.md`.
 2. Run `/document-program` on program B which calls A → agent should discover `programs/A.md`, batch-ask whether to reuse, honor the user's choice, and label reused facts as `Inference` with a file citation.
 3. Compare token percentage: reuse branch vs. re-read branch for the same program B.
+
+## 2026-10-07 (fourth pass) — trim chat answers
+
+- Scope: user reported tokens still high after T17; identified chat-output verbosity as the next lever. Chat answers currently restate what was just written to analysis files, and that chat output becomes input context on subsequent turns.
+- User chose Balanced trim level: keep action items and signals in chat; move enumerations to files.
+- Phase 1 (exploration) skipped — all five prompt files already read in-session.
+- Phase 2 (design) complete: one global Style bullet + four prompt-level Final-answer rewrites. `/log-anomaly` already compact; agent file unchanged.
+- Phase 3 (implementation) complete: five edits applied.
+- Phase 4 (verification) deferred to live Copilot test (manual, prompt-driven).
+
+### Task status
+
+| Task | Status | Timestamp |
+|---|---|---|
+| T19 — Global chat-vs-file rule in Style | Done | 2026-10-07 |
+| T20 — analyze-change Final answer 11→7 | Done | 2026-10-07 |
+| T21 — document-program Dependencies to counts | Done | 2026-10-07 |
+| T22 — project-analysis Inputs/Impact to counts | Done | 2026-10-07 |
+| T23 — revalidate-analysis Inputs compared trim | Done | 2026-10-07 |
+| T24 — Update docs, commit, push | In progress | 2026-10-07 |
+
+### Expected impact
+
+- `/analyze-change` chat answer in a 15-impact scenario: ~80–200 lines → ~20–40 lines. Per-turn savings: ~1500–3000 tokens.
+- `/project-analysis` similar magnitude.
+- `/document-program`, `/revalidate-analysis` smaller savings.
+- Multi-turn conversations benefit most: chat output from one turn becomes input context for the next, so trimmed chat compounds across the session.
+- No analysis-quality change: all enumerations still produced in the files.
+
+### Pending validation (live test required)
+
+1. Run `/analyze-change` with a change touching ~5+ artifacts; note chat length and Copilot token percentage.
+2. Confirm `analysis-index.md` still contains the full impact classification, reviewed artifacts, and areas for future review.
+3. Confirm `Required next:` is still in chat with full Blocking entries.
+4. Repeat with `/project-analysis` and compare.

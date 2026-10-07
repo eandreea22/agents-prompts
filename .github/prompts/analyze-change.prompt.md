@@ -46,14 +46,12 @@ Do not create empty files or placeholder files. A simple question answered in ch
 
 Start with the output root path (or "No files written"). Then, in this order:
 
-1. **Analyzed:** the objective as understood and the scope covered, in two to four lines.
+1. **Analyzed:** objective and scope, in two to four lines.
 2. **Mode:** full or partial, with the reason.
-3. **Reviewed artifacts:** the files read, each with its type.
-4. **Files written:** created or updated files in the output root.
-5. **Directly impacted:** artifact, reason, label.
-6. **Indirectly impacted:** artifact, reason, label.
-7. **Potentially impacted:** artifact, reason, label.
-8. **Conflicts:** documentation/code conflicts found, or "None found in the reviewed artifacts".
-9. **Overall confidence:** label and 0-100 score, with a one-line justification (documentation and code reviewed, dependency completeness, consistency, artifact availability).
-10. **Areas for future review.**
-11. **`Required next:`** in the full format from [traceability](../instructions/traceability.instructions.md), Blocking first. Omit it only when nothing is missing.
+3. **Files written:** created or updated files in the output root.
+4. **Impact:** counts in one line — for example `3 direct, 5 indirect, 2 potential (details in analysis-index.md)`.
+5. **Conflicts:** count or "None found" (details in `analysis-index.md`).
+6. **Overall confidence:** label and 0-100 score, with a one-line justification.
+7. **`Required next:`** in the full format from [traceability](../instructions/traceability.instructions.md), Blocking first. Omit it only when nothing is missing.
+
+Reviewed-artifact list, full per-artifact impact entries, and areas for future review live in `analysis-index.md`; do not restate them in chat.

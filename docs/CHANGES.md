@@ -424,3 +424,138 @@ Diagnosis from passes 1 and 2: raw source reading dominates per-run cost; instru
 - On repeat/related analyses: approximately 5–10K tokens saved per dependency the user chooses to reuse (replaces ~800 lines of raw source with ~100 lines of analysis file).
 - Savings compound as the workspace accumulates analyses.
 - Analysis quality preserved: user controls each decision; facts carry explicit labels; raw-source re-reads remain the path for `Confirmed` claims.
+
+---
+
+## 2026-10-07 (fourth pass) — trim chat answers
+
+Diagnosis: each prompt's "Final answer" restates in chat what was just written to analysis files; that chat output then becomes input context on the next turn, compounding token cost across the conversation. User chose Balanced trim: keep what the user acts on (files written, Required next, overall confidence) and short at-a-glance signals (mode, counts, conflicts flag); move enumerations to files only.
+
+### Change 14 — Global chat-vs-file rule in Style (T19)
+
+**File:** `.github/copilot-instructions.md`
+**Impact:** +1 bullet in the Style section
+**Reason:** Anchor the principle at the global level so every prompt and chat response follows the same rule. The prompt-level Final-answer edits (T20–T23) provide the authoritative per-prompt structure.
+
+**Added bullet (between the "shorter answer must never omit" line and "Before answering, check that"):**
+
+```markdown
+- Chat answers do not restate what was written to analysis files. Keep in chat only what the user acts on (files written, `Required next:`, overall confidence) and short at-a-glance signals (mode, counts, conflicts flag). Verbose enumerations — reviewed artifacts, full impact classifications, per-item notes, areas for future review — belong in the analysis files, not in chat.
+```
+
+---
+
+### Change 15 — analyze-change Final answer 11 → 7 items (T20)
+
+**File:** `.github/prompts/analyze-change.prompt.md`
+**Impact:** −4 enumerated items; biggest chat-output saver
+**Reason:** The three Directly/Indirectly/Potentially impacted sections, the Reviewed artifacts list, and the Areas for future review section all duplicate content already written to `analysis-index.md`. Collapsing the three impact subsections into a single counts line, and dropping the two file-only sections from chat, trims the chat answer from ~80–200 lines (typical multi-artifact change) to ~20–40 lines.
+
+**Before** (11 items):
+```markdown
+1. **Analyzed:** the objective as understood and the scope covered, in two to four lines.
+2. **Mode:** full or partial, with the reason.
+3. **Reviewed artifacts:** the files read, each with its type.
+4. **Files written:** created or updated files in the output root.
+5. **Directly impacted:** artifact, reason, label.
+6. **Indirectly impacted:** artifact, reason, label.
+7. **Potentially impacted:** artifact, reason, label.
+8. **Conflicts:** documentation/code conflicts found, or "None found in the reviewed artifacts".
+9. **Overall confidence:** label and 0-100 score, with a one-line justification (documentation and code reviewed, dependency completeness, consistency, artifact availability).
+10. **Areas for future review.**
+11. **`Required next:`** in the full format from [traceability](../instructions/traceability.instructions.md), Blocking first. Omit it only when nothing is missing.
+```
+
+**After** (7 items + closing clarifier):
+```markdown
+1. **Analyzed:** objective and scope, in two to four lines.
+2. **Mode:** full or partial, with the reason.
+3. **Files written:** created or updated files in the output root.
+4. **Impact:** counts in one line — for example `3 direct, 5 indirect, 2 potential (details in analysis-index.md)`.
+5. **Conflicts:** count or "None found" (details in `analysis-index.md`).
+6. **Overall confidence:** label and 0-100 score, with a one-line justification.
+7. **`Required next:`** in the full format from [traceability](../instructions/traceability.instructions.md), Blocking first. Omit it only when nothing is missing.
+
+Reviewed-artifact list, full per-artifact impact entries, and areas for future review live in `analysis-index.md`; do not restate them in chat.
+```
+
+---
+
+### Change 16 — document-program Dependencies to counts (T21)
+
+**File:** `.github/prompts/document-program.prompt.md`
+**Impact:** Dependencies step compressed; unavailable ones still named (they feed `Required next:`)
+**Reason:** The full list of dependencies with per-item labels is in `programs/<MEMBER>.md`. Chat needs the aggregate shape (how many found vs missing) and the specific unavailable ones (which the user retrieves).
+
+**Before** (step 3):
+```markdown
+3. **Dependencies:** found locally vs not available, each with a label.
+```
+
+**After** (step 3 + closing clarifier):
+```markdown
+3. **Dependencies:** counts in one line — for example `6 found locally, 2 not available` (details in the file). List each not-available dependency with its label; those feed `Required next:`.
+
+(…steps 4 and 5 unchanged…)
+
+The full dependency list and per-dependency labels live in the program/job file; do not restate them in chat.
+```
+
+---
+
+### Change 17 — project-analysis Inputs and Impact to counts (T22)
+
+**File:** `.github/prompts/project-analysis.prompt.md`
+**Impact:** Same pattern as `/analyze-change`; the Project set is where the full lists live.
+**Reason:** `/project-analysis` writes `02_analysis.md` with the complete Sources table, requirements register, and per-impact-class entries, plus `01_overview.md` with the full inputs picture. Chat only needs totals.
+
+**Before** (steps 3 and 5):
+```markdown
+3. **Inputs:** documents read (inside and outside `documents/`), documents not analyzed, and sources read with their type and location (local or Zowe folder).
+...
+5. **Impact:** direct, indirect, and potential artifacts, each with reason and label.
+```
+
+**After** (steps 3 and 5 + closing clarifier):
+```markdown
+3. **Inputs:** counts in one line — for example `4 documents read, 1 not analyzed; 12 sources read (local), 3 sources read (Zowe)` (full list in `02_analysis.md` Sources).
+...
+5. **Impact:** counts in one line — for example `8 direct, 4 indirect, 2 potential (details in 02_analysis.md)`.
+
+Per-document and per-artifact detail lives in `01_overview.md`, `02_analysis.md`, and the per-artifact files; do not restate them in chat.
+```
+
+---
+
+### Change 18 — revalidate-analysis Inputs compared trim (T23)
+
+**File:** `.github/prompts/revalidate-analysis.prompt.md`
+**Impact:** Minor; the Sources table in the index already holds the full list.
+**Reason:** On re-validation only the sources whose version or date changed are action-relevant. The rest add length without new information.
+
+**Before** (step 1):
+```markdown
+1. **Inputs compared:** sources re-read, with the version or date differences found.
+```
+
+**After** (step 1):
+```markdown
+1. **Inputs compared:** count of sources re-read; name only those whose version or date changed since the last entry (the rest live in the Sources table).
+```
+
+---
+
+## Summary of impact (fourth pass)
+
+- `/analyze-change` chat length (typical multi-artifact run): ~80–200 lines → ~20–40 lines. Per-turn savings: ~1500–3000 tokens.
+- `/project-analysis`: similar magnitude.
+- `/document-program`, `/revalidate-analysis`: smaller but consistent savings.
+- Multi-turn effect: chat output becomes input context on subsequent turns; trimmed chat compounds across a conversation.
+- No analysis-quality change: all enumerations still produced in the files.
+
+### What was deliberately NOT changed (fourth pass)
+
+- `/log-anomaly` Final answer — already a single compact line.
+- `.github/agents/cobol-analyst.agent.md` — the Writing outputs section already says "answer simple questions in chat only"; the global rule in Style and the prompt-level structures cover the rest.
+- The per-program and per-set templates in `analysis-output.instructions.md` and `project-output.instructions.md` — the files still hold everything that was moved out of chat.
+- Evidence labels, Required next format, Confidence rules — unchanged semantics.

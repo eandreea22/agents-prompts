@@ -38,6 +38,8 @@ Start with the output root path. Then:
 
 1. **Documented:** the program or job, its type, and the file read.
 2. **Files written:** created or updated files.
-3. **Dependencies:** found locally vs not available, each with a label.
+3. **Dependencies:** counts in one line — for example `6 found locally, 2 not available` (details in the file). List each not-available dependency with its label; those feed `Required next:`.
 4. **Confidence:** label and 0-100 score, with a one-line justification.
 5. **`Required next:`** in the full format from [traceability](../instructions/traceability.instructions.md), Blocking first. Omit it only when nothing is missing.
+
+The full dependency list and per-dependency labels live in the program/job file; do not restate them in chat.

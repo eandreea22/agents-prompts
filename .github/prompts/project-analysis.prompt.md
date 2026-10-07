@@ -67,11 +67,13 @@ The existing project set is a hypothesis. Update it in place:
 
 Start with the output root path. Then, in this order:
 
-1. **Project:** objective and scope as understood, in two to four lines.
+1. **Project:** objective and scope, in two to four lines.
 2. **Mode:** full or partial, with the reason.
-3. **Inputs:** documents read (inside and outside `documents/`), documents not analyzed, and sources read with their type and location (local or Zowe folder).
+3. **Inputs:** counts in one line — for example `4 documents read, 1 not analyzed; 12 sources read (local), 3 sources read (Zowe)` (full list in `02_analysis.md` Sources).
 4. **Files written:** created or updated files.
-5. **Impact:** direct, indirect, and potential artifacts, each with reason and label.
-6. **Conflicts:** documentation/code conflicts, or "None found in the reviewed artifacts".
+5. **Impact:** counts in one line — for example `8 direct, 4 indirect, 2 potential (details in 02_analysis.md)`.
+6. **Conflicts:** count or "None found" (details in `02_analysis.md`).
 7. **Overall confidence:** label and 0-100 score, with a one-line justification.
 8. **`Required next:`** the Blocking items in the full format from [traceability](../instructions/traceability.instructions.md), the count of Non-blocking items, and a link to `06_open_questions.md`, which holds the full register.
+
+Per-document and per-artifact detail lives in `01_overview.md`, `02_analysis.md`, and the per-artifact files; do not restate them in chat.

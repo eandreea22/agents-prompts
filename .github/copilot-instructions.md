@@ -85,6 +85,7 @@ Use the finding format from [traceability.instructions.md](instructions/traceabi
 - Do not repeat findings across sections, and omit sections that do not apply.
 - Do not produce sample code or alternative solutions unless asked or materially different.
 - A shorter answer must never omit a critical risk, uncertainty, or missing artifact.
+- Chat answers do not restate what was written to analysis files. Keep in chat only what the user acts on (files written, `Required next:`, overall confidence) and short at-a-glance signals (mode, counts, conflicts flag). Verbose enumerations — reviewed artifacts, full impact classifications, per-item notes, areas for future review — belong in the analysis files, not in chat.
 - Before answering, check that:
   - the answer addresses the actual request;
   - Confirmed items are separated from Inference and Unknown items;

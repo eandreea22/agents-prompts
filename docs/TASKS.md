@@ -43,6 +43,17 @@ User constraints: analysis quality must not drop; user is asked per-dependency (
 - [x] **T17** — `cobol-analyst.agent.md`: insert new step 4 in Progressive context gathering: on each dependency, glob for `**/programs/<MEMBER>.md` and `**/jobs/<JOB>.md`; if found, batch-list to the user with path + `Last updated` + Overall confidence; ask reuse-or-re-read per candidate; reused facts labeled `Inference` with file citation; re-read raw source still required for direct-impact deps, `Confirmed` claims, `src:<n>` citations, or suspected staleness.
 - [x] **T18** — Update docs; commit and push.
 
+## Follow-up — trim chat answers (stop duplicating file content)
+
+User reported tokens still too high after T17; diagnosis: each prompt's "Final answer" restates in chat what was just written to analysis files, and that chat output becomes input context on the next turn. User chose **Balanced** trim level: keep action items and at-a-glance signals; move verbose enumerations to files only.
+
+- [x] **T19** — `copilot-instructions.md` Style section: add rule that chat answers do not restate file content; keep in chat only files-written, `Required next:`, overall confidence, and short at-a-glance signals (mode, counts, conflicts flag).
+- [x] **T20** — `analyze-change.prompt.md` Final answer: 11 items → 7; drop Reviewed artifacts list and Areas for future review; collapse Directly/Indirectly/Potentially impacted into one Impact-counts line.
+- [x] **T21** — `document-program.prompt.md` Final answer: Dependencies list → counts + list of unavailable ones only (which feed `Required next:`).
+- [x] **T22** — `project-analysis.prompt.md` Final answer: Inputs list → counts; Impact list → counts (same pattern as analyze-change).
+- [x] **T23** — `revalidate-analysis.prompt.md` Final answer: Inputs compared list → count + only sources with version/date changes named.
+- [x] **T24** — Update docs; commit and push. `log-anomaly.prompt.md` unchanged (already a single compact line).
+
 ## Future (not in this initiative)
 
 - Measure actual token consumption with the Copilot token counter after `/document-program` and `/project-analysis` test runs — baselines here are estimated from line counts.

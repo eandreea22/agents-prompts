@@ -41,7 +41,7 @@ Read [analysis-output](../instructions/analysis-output.instructions.md) and [tra
 
 Start with the path of the revalidated set. Then:
 
-1. **Inputs compared:** sources re-read, with the version or date differences found.
+1. **Inputs compared:** count of sources re-read; name only those whose version or date changed since the last entry (the rest live in the Sources table).
 2. **Results:** counts of still confirmed, partly confirmed, changed, unsupported, and obsolete conclusions, and the most important changes.
 3. **Files updated.**
 4. **Overall confidence:** previous and current, each as label and 0-100 score, with a one-line justification.
