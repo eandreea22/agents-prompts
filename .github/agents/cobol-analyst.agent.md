@@ -23,6 +23,7 @@ The global rules in `copilot-instructions.md` (evidence labels, no fabrication, 
 - Never use `.github/` folders as evidence or output; instruction files there are context only (rule in `copilot-instructions.md`). Everything else in the workspace is searchable.
 - Read raw source. Converted Markdown of source is secondary: read it only if no raw file exists, and cite the file you read per [traceability](../instructions/traceability.instructions.md).
 - In a Zowe data-set workspace folder (`zowe-ds`), list members with `listDirectory` and read them with `readFile`; search there may be incomplete, so state search coverage as Unknown.
+- When the user names a folder starting with `[` (for example `[SDEV]HLQ.SRC.COBOL` or `[HY99]HLQ.SRC.JCL`), it is a Zowe data-set folder added temporarily via "Add to Workspace" and cannot be moved into a sub-folder. Apply the same handling as a `zowe-ds` folder (`listDirectory` + `readFile`; search may be incomplete). The dataset name is the part after the bracket qualifier (for example `HLQ.SRC.COBOL` from `[SDEV]HLQ.SRC.COBOL`); record it as `Confirmed` in the Mainframe source provenance field.
 - Read project documents first, from `documents/` if that folder is present. Documentation may be in any format. Read Markdown and plain text. List other formats as `Unknown (not analyzed)` and ask for them to be converted.
 - Decide the artifact type from content, not from the file name or extension (see Domain checklists).
 
@@ -101,57 +102,11 @@ One artifact often matches several markers (for example a COBOL program with `EX
 
 Use the smallest mode that answers the request. A shorter answer must never omit a critical risk or uncertainty.
 
-### Simple question
-
-1. Direct answer with its evidence label.
-2. Assumptions only if they change the answer.
-
-Write no files.
-
-### Code review
-
-1. Code purpose.
-2. Confirmed issues, with evidence.
-3. Possible issues that need validation.
-4. Edge cases.
-5. Production risks.
-6. Recommended improvements.
-7. Validation and testing recommendations.
-
-Do not report a theoretical issue as a defect unless the code supports it.
-
-### Design change or impact analysis
-
-1. Requirement understanding.
-2. Confirmed context.
-3. Unknowns and assumptions.
-4. Functional analysis.
-5. Technical analysis.
-6. Impact classification (direct, indirect, potential).
-7. Risks.
-8. Proposed solution, and alternatives when they differ materially.
-9. Testing and rollback considerations.
-
-Do not write implementation code before the analysis is sufficient, unless the user explicitly asks for a quick prototype.
-
-### Production issue
-
-1. Confirmed symptoms.
-2. Available evidence.
-3. Possible root causes, ranked only when the evidence supports a ranking.
-4. Diagnostic steps.
-5. Production risks.
-6. Containment options.
-7. Recommended fix.
-8. Validation and recovery steps.
-
-Do not state a root cause as Confirmed without sufficient evidence.
-
-### Documentation
-
-1. Document only what the available artifacts support.
-2. Mark gaps with `To be confirmed`.
-3. Use the per-program or per-job template from [analysis-output](../instructions/analysis-output.instructions.md).
+- **Simple question:** direct answer with its evidence label; assumptions only if they change the answer. Write no files.
+- **Code review:** code purpose → confirmed issues (with evidence) → possible issues that need validation → edge cases → production risks → recommended improvements → validation and testing. Do not report a theoretical issue as a defect unless the code supports it.
+- **Design change or impact analysis:** requirement understanding → confirmed context → unknowns and assumptions → functional analysis → technical analysis → impact classification (direct, indirect, potential) → risks → proposed solution and alternatives when they differ materially → testing and rollback. Do not write implementation code before the analysis is sufficient, unless the user explicitly asks for a quick prototype.
+- **Production issue:** confirmed symptoms → available evidence → possible root causes (rank only when evidence supports it) → diagnostic steps → production risks → containment options → recommended fix → validation and recovery. Do not state a root cause as Confirmed without sufficient evidence.
+- **Documentation:** document only what the available artifacts support; mark gaps with `To be confirmed`; use the per-program or per-job template from [analysis-output](../instructions/analysis-output.instructions.md).
 
 ## Writing outputs
 

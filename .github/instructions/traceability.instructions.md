@@ -5,11 +5,7 @@ description: 'Provenance record, source citation formats, traceability chain, fu
 
 All names below (`ZZ...`, `SYN...`) are synthetic placeholders that show a format. Never copy them into an analysis.
 
-## Ground rules
-
-- Treat the raw mainframe source as authoritative. A converted Markdown copy of source is optional and secondary; read it only if no raw file exists.
-- Do not rely on converter internals. Use a member name, paragraph, step, DD, or line number only when it is visible in the file read; otherwise write `Unknown - To be confirmed`.
-- Label every claim `Confirmed`, `Inference`, or `Unknown` (with `(not analyzed)` or `(assumed: ...)`), plus an optional `(0-100)` score.
+Global rules (evidence labels, raw-source authoritativeness, no fabrication) come from `copilot-instructions.md`. One rule specific to this file: use a member name, paragraph, step, DD, or line number only when it is visible in the file read; otherwise write `Unknown - To be confirmed`.
 
 ## Provenance record
 
@@ -116,7 +112,6 @@ Non-blocking
    Owner: Unknown
 ```
 
-- `Blocking`: without the item, no Confirmed or Inference conclusion can be reached on an in-scope question. `Non-blocking`: every other item; it only improves confidence or completeness.
 - Never list IBM-supplied or system members (for example SQLCA, DSNTIAR, DFHAID, IDCAMS, CSQ* copybooks) as missing; name them as system-supplied.
 - Category is one of: missing source artifact, missing documentation, dependency question, stakeholder decision, environment/runtime question.
 - Retrieve names the dataset/member or Zowe path only if it is visible; otherwise write `Unknown - To be confirmed`. Never invent a library name. Owner is suggested only if inferable; otherwise write `Unknown`.

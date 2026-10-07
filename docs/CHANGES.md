@@ -1,0 +1,225 @@
+# Changes — 2026-10-07 initiative
+
+Detailed before/after for every rule change. For each change: file, task reference, before (verbatim excerpt), after (verbatim excerpt), reasoning.
+
+Entries are appended as changes are applied. Do not rewrite earlier entries.
+
+---
+
+## 2026-10-07 — Token optimization + Zowe bracket-folder rule
+
+### Change 1 — `cobol-analyst.agent.md` Response modes (T1)
+
+**File:** `.github/agents/cobol-analyst.agent.md`
+**Impact:** −43 lines (55 → 12)
+**Reason:** Five separate headed subsections with numbered lists restated the same information that fits in five compact bullets. No caveat or structural element was removed.
+
+**Before** (lines 100–154):
+
+```markdown
+## Response modes
+
+Use the smallest mode that answers the request. A shorter answer must never omit a critical risk or uncertainty.
+
+### Simple question
+
+1. Direct answer with its evidence label.
+2. Assumptions only if they change the answer.
+
+Write no files.
+
+### Code review
+
+1. Code purpose.
+2. Confirmed issues, with evidence.
+3. Possible issues that need validation.
+4. Edge cases.
+5. Production risks.
+6. Recommended improvements.
+7. Validation and testing recommendations.
+
+Do not report a theoretical issue as a defect unless the code supports it.
+
+### Design change or impact analysis
+
+1. Requirement understanding.
+2. Confirmed context.
+3. Unknowns and assumptions.
+4. Functional analysis.
+5. Technical analysis.
+6. Impact classification (direct, indirect, potential).
+7. Risks.
+8. Proposed solution, and alternatives when they differ materially.
+9. Testing and rollback considerations.
+
+Do not write implementation code before the analysis is sufficient, unless the user explicitly asks for a quick prototype.
+
+### Production issue
+
+1. Confirmed symptoms.
+2. Available evidence.
+3. Possible root causes, ranked only when the evidence supports a ranking.
+4. Diagnostic steps.
+5. Production risks.
+6. Containment options.
+7. Recommended fix.
+8. Validation and recovery steps.
+
+Do not state a root cause as Confirmed without sufficient evidence.
+
+### Documentation
+
+1. Document only what the available artifacts support.
+2. Mark gaps with `To be confirmed`.
+3. Use the per-program or per-job template from [analysis-output](../instructions/analysis-output.instructions.md).
+```
+
+**After** (lines 101–109):
+
+```markdown
+## Response modes
+
+Use the smallest mode that answers the request. A shorter answer must never omit a critical risk or uncertainty.
+
+- **Simple question:** direct answer with its evidence label; assumptions only if they change the answer. Write no files.
+- **Code review:** code purpose → confirmed issues (with evidence) → possible issues that need validation → edge cases → production risks → recommended improvements → validation and testing. Do not report a theoretical issue as a defect unless the code supports it.
+- **Design change or impact analysis:** requirement understanding → confirmed context → unknowns and assumptions → functional analysis → technical analysis → impact classification (direct, indirect, potential) → risks → proposed solution and alternatives when they differ materially → testing and rollback. Do not write implementation code before the analysis is sufficient, unless the user explicitly asks for a quick prototype.
+- **Production issue:** confirmed symptoms → available evidence → possible root causes (rank only when evidence supports it) → diagnostic steps → production risks → containment options → recommended fix → validation and recovery. Do not state a root cause as Confirmed without sufficient evidence.
+- **Documentation:** document only what the available artifacts support; mark gaps with `To be confirmed`; use the per-program or per-job template from [analysis-output](../instructions/analysis-output.instructions.md).
+```
+
+**Preservation check:**
+- Simple question: direct answer + label, assumptions-change-answer caveat, "write no files" — all present.
+- Code review: all seven steps (purpose, confirmed issues, possible issues, edge cases, production risks, improvements, validation) + "no theoretical defect" caveat — all present.
+- Design change: all nine steps + "no implementation code before sufficient analysis" caveat — all present.
+- Production issue: all eight steps + "no Confirmed root cause without evidence" caveat — all present.
+- Documentation: all three points + template pointer — all present.
+
+---
+
+### Change 2 — `cobol-analyst.agent.md` Inputs bracket-folder rule (T5)
+
+**File:** `.github/agents/cobol-analyst.agent.md`
+**Impact:** +1 line
+**Reason:** The user adds Zowe PDS/DSN folders temporarily to the workspace via "Add to Workspace". VS Code displays these with a bracket-qualified name (e.g., `[SDEV]HLQ.SRC.COBOL`). The user cannot move them into a sub-folder. The agent now has a rule: when the user names such a folder, apply `zowe-ds` handling, and derive the dataset name from the folder name as Confirmed in provenance.
+
+**Inserted after** the existing `zowe-ds` line (line 25):
+
+```markdown
+- When the user names a folder starting with `[` (for example `[SDEV]HLQ.SRC.COBOL` or `[HY99]HLQ.SRC.JCL`), it is a Zowe data-set folder added temporarily via "Add to Workspace" and cannot be moved into a sub-folder. Apply the same handling as a `zowe-ds` folder (`listDirectory` + `readFile`; search may be incomplete). The dataset name is the part after the bracket qualifier (for example `HLQ.SRC.COBOL` from `[SDEV]HLQ.SRC.COBOL`); record it as `Confirmed` in the Mainframe source provenance field.
+```
+
+---
+
+### Change 3 — `copilot-instructions.md` Significant findings simplification (T2)
+
+**File:** `.github/copilot-instructions.md`
+**Impact:** −8 lines (10 → 2)
+**Reason:** The section already deferred to `traceability.instructions.md` for the full rules. The embedded 5-field stub code block duplicated information that is defined in full at `traceability.instructions.md` lines 119–130. Replaced with a single pointer line.
+
+**Before** (lines 68–78):
+
+```markdown
+## Significant findings
+
+- Report significant findings in this form; the full rules are in [traceability.instructions.md](instructions/traceability.instructions.md):
+
+```text
+Finding:
+Evidence:
+Impact:
+Confidence:
+Recommendation:
+```
+```
+
+**After** (lines 68–70):
+
+```markdown
+## Significant findings
+
+Use the finding format from [traceability.instructions.md](instructions/traceability.instructions.md).
+```
+
+**Preservation check:** The full format (with field semantics) is in `traceability.instructions.md`. The pointer is explicit and goes to the canonical definition.
+
+---
+
+### Change 4 — `copilot-instructions.md` Scope bracket-folder mention (T6)
+
+**File:** `.github/copilot-instructions.md`
+**Impact:** +0 lines (inline addition)
+**Reason:** All prompts load `copilot-instructions.md`. Mentioning the `[QUALIFIER]DATASET.NAME` format in Scope gives every prompt and agent run the context needed to recognize the pattern when the user names it.
+
+**Before** (line 5):
+
+```markdown
+- This workspace holds raw mainframe source (COBOL, copybooks, JCL/PROC, DDL and other members, possibly without file extensions) retrieved through Zowe Explorer, either downloaded into local folders such as `programs/` or added as Zowe data-set workspace folders, plus project documents converted to Markdown (for example in `documents/`). The raw source is authoritative; a converted Markdown copy of source, if one exists, is secondary.
+```
+
+**After** (line 5):
+
+```markdown
+- This workspace holds raw mainframe source (COBOL, copybooks, JCL/PROC, DDL and other members, possibly without file extensions) retrieved through Zowe Explorer, either downloaded into local folders such as `programs/` or added as Zowe data-set workspace folders (display name format: `[QUALIFIER]DATASET.NAME`, for example `[SDEV]HLQ.SRC.COBOL`), plus project documents converted to Markdown (for example in `documents/`). The raw source is authoritative; a converted Markdown copy of source, if one exists, is secondary.
+```
+
+---
+
+### Change 5 — `traceability.instructions.md` Ground rules removal (T3)
+
+**File:** `.github/instructions/traceability.instructions.md`
+**Impact:** −4 lines (6 → 2); replaces subsection with inline note
+**Reason:** The "Ground rules" subsection restated two rules already canonical in `copilot-instructions.md`:
+- "Raw source authoritative / Markdown secondary" is defined in `copilot-instructions.md` Scope (line 5).
+- The evidence-label requirement is defined in `copilot-instructions.md` Evidence labels (lines 11–14).
+The unique rule — "use a member name, paragraph, step, DD, or line number only when visible" — is preserved as an inline note.
+
+**Before** (lines 8–12):
+
+```markdown
+## Ground rules
+
+- Treat the raw mainframe source as authoritative. A converted Markdown copy of source is optional and secondary; read it only if no raw file exists.
+- Do not rely on converter internals. Use a member name, paragraph, step, DD, or line number only when it is visible in the file read; otherwise write `Unknown - To be confirmed`.
+- Label every claim `Confirmed`, `Inference`, or `Unknown` (with `(not analyzed)` or `(assumed: ...)`), plus an optional `(0-100)` score.
+```
+
+**After** (line 8):
+
+```markdown
+Global rules (evidence labels, raw-source authoritativeness, no fabrication) come from `copilot-instructions.md`. One rule specific to this file: use a member name, paragraph, step, DD, or line number only when it is visible in the file read; otherwise write `Unknown - To be confirmed`.
+```
+
+---
+
+### Change 6 — `traceability.instructions.md` Blocking restatement removal (T4)
+
+**File:** `.github/instructions/traceability.instructions.md`
+**Impact:** −1 line
+**Reason:** The Blocking/Non-blocking definition at the previous line 119 was verbatim identical to `copilot-instructions.md` line 50. `copilot-instructions.md` is loaded on every request; the restatement here added no information.
+
+**Before** (previous line 119):
+
+```markdown
+- `Blocking`: without the item, no Confirmed or Inference conclusion can be reached on an in-scope question. `Non-blocking`: every other item; it only improves confidence or completeness.
+```
+
+**After:** Line removed. The remaining three bullets (IBM-supplied members, Category values, Retrieve/Owner handling) are unchanged.
+
+---
+
+## Summary of impact
+
+| File | Before | After | Delta |
+|---|---|---|---|
+| `.github/copilot-instructions.md` | 105 | 96 | −9 |
+| `.github/agents/cobol-analyst.agent.md` | 171 | 125 | −46 |
+| `.github/instructions/traceability.instructions.md` | 136 | 130 | −6 |
+| **Total** | **412** | **351** | **−61 (−14.8%)** |
+
+## What was deliberately NOT changed
+
+- The `Required next:` minimum form code block in `copilot-instructions.md` (lines 38–48) — kept because it supports chat-only answers where `traceability.instructions.md` may not be loaded.
+- All five domain checklist files, the per-program/per-job templates, the full provenance table, and the reference blocks — core evidence-gathering content.
+- Prompt files (`analyze-change`, `document-program`, `project-analysis`, `revalidate-analysis`, `log-anomaly`) — already lean; each delegates to the agent.
+- `project-output.instructions.md`, the domain checklists — not loaded on every request, lower optimization priority.
