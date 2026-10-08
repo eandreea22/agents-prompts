@@ -39,11 +39,11 @@ If you want to **see the current initiative's status**:
 
 If you want the **source task description**:
 
-- `../../task.md` (at the repository root) — the original specification for this initiative.
+- [`task.md`](task.md) (in this folder) — the original specification for this initiative.
 
-## Not the same as existing `docs/`
+## Sibling initiative
 
-The existing `docs/` subfolder (one level up) tracks earlier token-optimization and feature initiatives (passes 1–5 on 2026-10-07). This subfolder is a separate namespace for the skills experiment. Nothing in the earlier initiative tracking was modified.
+The sibling folder [`../token-optimization/`](../token-optimization/README.md) tracks the earlier optimization passes (2026-10-07) on the production files. Nothing in that initiative's tracking was modified by the skills experiment.
 
 ## Status
 

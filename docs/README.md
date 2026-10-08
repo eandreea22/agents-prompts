@@ -1,27 +1,33 @@
 # Improvement documentation
 
-This folder tracks improvements to the GitHub Copilot customization files in `.github/`. It is for maintainers of the agent/prompts/instructions, not for end users (end users should read `guide/`).
+This folder tracks initiatives that improve the production Copilot customization in `.github/`. Each initiative lives in its own subfolder with its own README, task list, progress log, and change log.
 
-## Current initiative — 2026-10-07
+This folder is for maintainers of the toolkit. End users should read [`guide/`](../guide/README.md).
 
-Two parallel improvements:
+## Initiatives
 
-1. **Token optimization** — reduce the context cost of agent invocations and prompt runs without weakening any rule, format, or workflow. Baseline: `/document-program` consumed ~7% of the context window.
-2. **Zowe bracket-folder rule** — give the agent a rule for workspace folders added temporarily via Zowe Explorer "Add to Workspace", which appear as `[QUALIFIER]DATASET.NAME` (e.g., `[SDEV]HLQ.SRC.COBOL`).
+| Folder | Dates | Summary |
+|---|---|---|
+| [`token-optimization/`](token-optimization/README.md) | 2026-10-07 | Five optimization passes on the agent, prompts, and instruction files: condensed response modes, de-duplicated rules, added Zowe `[QUALIFIER]DATASET.NAME` folder handling, added dependency-analysis reuse, trimmed chat answers to stop duplicating file content, added French-language rule. Combined effect: production files ~15% leaner with no quality or feature loss. |
+| [`skills-experiment/`](skills-experiment/README.md) | 2026-10-07 / 2026-10-08 | Isolated evaluation of a skills-based architecture. Preserved the production implementation in `.github/`; added two parallel folders at the repo root: [`simple-agents/`](../simple-agents/README.md) (snapshot) and [`copilot-skills-lab/`](../copilot-skills-lab/README.md) (experimental). Produced side-by-side guides, mapping, honest comparison, and staged migration recommendations. |
 
-## Files in this folder
+The production implementation in `.github/` continues to work exactly as before.
 
-| File | Purpose |
-|---|---|
-| `TASKS.md` | The task list for the current initiative. Checked off as each task completes |
-| `PROGRESS.md` | Status log with timestamps for each change |
-| `CHANGES.md` | Detailed before/after documentation of every rule change, with reasoning |
-| `BASELINE.md` | Pre-change metrics (file sizes, token estimates) for comparison |
-| `README.md` | This file |
+## Pattern for a new initiative
 
-## How to use
+When you start a new initiative:
 
-- When starting new improvements, update `TASKS.md` with the new task list.
-- Record progress in `PROGRESS.md` as items complete, with the date.
-- Document each change in `CHANGES.md` with the reasoning so future maintainers understand the intent.
-- Keep `BASELINE.md` as the historical record; do not rewrite it.
+1. Create a new subfolder under `docs/` named after the initiative.
+2. Inside, add at minimum:
+   - `README.md` — overview and navigation.
+   - `TASKS.md` — the task list, with T-N IDs continuing from the last initiative's final ID so numbering stays stable across initiatives.
+   - `PROGRESS.md` — status log with timestamps per phase.
+   - `CHANGES.md` — detailed before/after excerpts for every rule change, with reasoning.
+3. Optional, when useful:
+   - `BASELINE.md` — pre-change metrics (file sizes, token estimates). Append-only; do not rewrite.
+   - `IMPLEMENTATION.md` — full file inventory with per-layer rationale (used in large initiatives like `skills-experiment/`).
+   - `RISKS.md` — risks, limitations, and compatibility caveats.
+   - A source-spec file (e.g., `task.md`) if the user placed one.
+4. Register the initiative in this `README.md`'s Initiatives table.
+
+Future initiatives extend this folder; the two existing ones (`token-optimization/`, `skills-experiment/`) are the pattern.

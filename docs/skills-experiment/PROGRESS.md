@@ -4,7 +4,7 @@ Status log for the skills-experiment initiative. See `TASKS.md` for the task lis
 
 ## 2026-10-07
 
-- Initiative scoped from `task.md` placed by the user at the repository root.
+- Initiative scoped from `task.md` placed by the user (originally at the repo root; now co-located as `task.md` in this folder after the 2026-10-08 docs reorganization).
 - Planning session: three Explore agents launched in parallel to characterize (1) the workflow decomposition across the five production prompts, (2) the content of each instruction file, and (3) how the current approach is documented in the existing `guide/`. Reports fed the design.
 - Plan written to `C:\Users\Andreea\.claude\plans\ok-a-little-background-vectorized-simon.md` and approved.
 - Decision: single-agent commits per phase to allow mid-task recovery; file-based tracking in `docs/skills-experiment/` continuing the pattern from the earlier initiatives.

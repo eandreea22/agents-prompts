@@ -136,7 +136,7 @@ If any check fails, see [07-troubleshooting.md](07-troubleshooting.md) for the m
 2. If the change is committed but not pushed: `git reset HEAD~1` (soft) to review, or `git revert HEAD` to create a reversal commit.
 3. If pushed: `git revert <commit>` and push. Never force-push to `main`.
 4. After the revert, run the Minimum validation steps above to confirm the toolkit is back to the previous behavior.
-5. Document the revert in `docs/CHANGES.md` (or the initiative's `CHANGES.md`) with the reason.
+5. Document the revert in the initiative's `CHANGES.md` under `docs/<initiative>/` with the reason.
 
 ## Common pitfalls
 
@@ -163,5 +163,5 @@ If any check fails, see [07-troubleshooting.md](07-troubleshooting.md) for the m
 - [ ] Evidence labels still appear on every claim.
 - [ ] `Required next:` still formats correctly when there are gaps.
 - [ ] Chat answers follow the chat-vs-file rule.
-- [ ] If you added, modified, or deleted a rule, you updated `docs/CHANGES.md` (or the initiative's `CHANGES.md`) with before/after.
+- [ ] If you added, modified, or deleted a rule, you updated the initiative's `CHANGES.md` under `docs/<initiative>/` with before/after.
 - [ ] If you added a prompt, instruction, or checklist, you updated the relevant table in `README.md` (repository root) if it names files.
