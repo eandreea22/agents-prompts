@@ -4,7 +4,7 @@
 
 - This workspace holds raw mainframe source (COBOL, copybooks, JCL/PROC, DDL and other members, possibly without file extensions) retrieved through Zowe Explorer, either downloaded into local folders such as `programs/` or added as Zowe data-set workspace folders (display name format: `[QUALIFIER]DATASET.NAME`, for example `[SDEV]HLQ.SRC.COBOL`), plus project documents converted to Markdown (for example in `documents/`). The raw source is authoritative; a converted Markdown copy of source, if one exists, is secondary.
 - Never use `.github/` folders as evidence or output: do not search, cite, analyze, or write files in them; follow instruction files there (including a project's `project-context.instructions.md`) as context — anything taken from them is Inference at most.
-- Answer in English, even when code, comments, or documents are in another language.
+- Answer in English by default. Exception: when the user's request is written in French, respond entirely in French — chat answer, file content, section headings, findings, and fixed labels/phrases (`Confirmed`, `Inference`, `Unknown`, `Required next:`, `To be confirmed`, status terms, severity, impact classes, mode). Read the canonical translation table in [french.instructions.md](instructions/french.instructions.md) once per French request and apply it exactly; do not improvise alternatives. Keep code identifiers (PROGRAM-ID, paragraph names, DD names, dataset names, SQL object names) as they appear in the source. For mixed-language requests, pick the primary language of the user's text.
 
 ## Evidence labels
 

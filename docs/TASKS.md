@@ -54,6 +54,14 @@ User reported tokens still too high after T17; diagnosis: each prompt's "Final a
 - [x] **T23** — `revalidate-analysis.prompt.md` Final answer: Inputs compared list → count + only sources with version/date changes named.
 - [x] **T24** — Update docs; commit and push. `log-anomaly.prompt.md` unchanged (already a single compact line).
 
+## Follow-up — French response for French requests
+
+Bilingual team (English + French speakers). Rule: default English; when the user's request is in French, respond entirely in French — chat answer, file content, section headings, fixed labels and phrases. User chose full translation (including labels) over "prose only" or "chat only" to maximize naturalness; canonical translation table added to avoid label drift across runs.
+
+- [x] **T25** — `copilot-instructions.md`: replace the "Answer in English" rule with a conditional rule — default English; French when the request's primary language is French; apply the canonical translations from `french.instructions.md`; keep code identifiers in the source language.
+- [x] **T26** — Create `.github/instructions/french.instructions.md` — canonical translation table for evidence labels, fixed phrases, status terms, impact classes, mode, priority, confidence bands, finding fields, Required-next categories, anomaly status, project-set labels, and section headings. Loaded on demand only for French requests (no `applyTo`).
+- [x] **T27** — Update docs; commit and push.
+
 ## Future (not in this initiative)
 
 - Measure actual token consumption with the Copilot token counter after `/document-program` and `/project-analysis` test runs — baselines here are estimated from line counts.

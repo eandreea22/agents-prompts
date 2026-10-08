@@ -145,3 +145,37 @@ Modest line reduction. Additional ~250 characters/tokens freed by inline tighten
 2. Confirm `analysis-index.md` still contains the full impact classification, reviewed artifacts, and areas for future review.
 3. Confirm `Required next:` is still in chat with full Blocking entries.
 4. Repeat with `/project-analysis` and compare.
+
+## 2026-10-08 (fifth pass) — French response for French requests
+
+- Scope: bilingual team support. When the user's request is in French, respond entirely in French.
+- User chose "full translation including labels" to maximize naturalness. To prevent label drift across runs (e.g., "Inférence" vs "Déduction"), a canonical translation table is required.
+- Phase 1 (exploration) skipped — all relevant files already in-session context.
+- Phase 2 (design) complete: one-line rule change in `copilot-instructions.md` + new `french.instructions.md` loaded only when the agent needs it.
+- Phase 3 (implementation) complete: 1 rule edit, 1 new file (~110 lines).
+- Phase 4 (verification) deferred to live Copilot test (manual).
+
+### Task status
+
+| Task | Status | Timestamp |
+|---|---|---|
+| T25 — French exception in copilot-instructions.md | Done | 2026-10-08 |
+| T26 — Create french.instructions.md with canonical table | Done | 2026-10-08 |
+| T27 — Update docs, commit, push | In progress | 2026-10-08 |
+
+### Expected impact
+
+- English requests: no behavioral change; `french.instructions.md` is not loaded.
+- French requests: full-French output (chat + files + headings + labels); consistent terminology across runs because the agent reads the canonical table.
+- Zero token impact on English runs (new file is on-demand). Minor overhead on French runs (one extra read of ~110 lines).
+
+### Pending validation (live test required)
+
+1. English request: run `/document-program ZZPROG1 analyze its purpose` — verify output stays in English, no translation table consulted.
+2. French request: run `/document-program ZZPROG1 analyser son objectif et ses dépendances` — verify:
+   - Agent reads `french.instructions.md` once.
+   - Chat answer and `programs/ZZPROG1.md` are entirely in French.
+   - Fixed labels appear as `Confirmé` / `Inférence` / `Inconnu`.
+   - `Prochaines étapes requises :` block is in French.
+   - COBOL identifiers (PROGRAM-ID, paragraph names) stay as in the source.
+3. Mixed test (English change id, French description): verify agent picks French as primary and responds in French.

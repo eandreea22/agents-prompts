@@ -559,3 +559,56 @@ Per-document and per-artifact detail lives in `01_overview.md`, `02_analysis.md`
 - `.github/agents/cobol-analyst.agent.md` — the Writing outputs section already says "answer simple questions in chat only"; the global rule in Style and the prompt-level structures cover the rest.
 - The per-program and per-set templates in `analysis-output.instructions.md` and `project-output.instructions.md` — the files still hold everything that was moved out of chat.
 - Evidence labels, Required next format, Confidence rules — unchanged semantics.
+
+---
+
+## 2026-10-08 (fifth pass) — French response for French requests
+
+Bilingual team (English and French speakers). The repo had a strict English-only rule; new behavior: default English, but when the request is in French, respond entirely in French — chat, file content, section headings, fixed labels, phrases. User chose full translation (labels included) to maximize naturalness. A canonical translation table prevents label drift across runs.
+
+### Change 19 — French exception in copilot-instructions.md Scope (T25)
+
+**File:** `.github/copilot-instructions.md`
+**Impact:** 1 line → 1 longer line in the Scope section
+**Reason:** The prior rule (`Answer in English, even when code, comments, or documents are in another language.`) was absolute. Changed to a default-plus-exception rule that triggers only when the request is in French, and routes the agent to the canonical translation table.
+
+**Before:**
+```markdown
+- Answer in English, even when code, comments, or documents are in another language.
+```
+
+**After:**
+```markdown
+- Answer in English by default. Exception: when the user's request is written in French, respond entirely in French — chat answer, file content, section headings, findings, and fixed labels/phrases (`Confirmed`, `Inference`, `Unknown`, `Required next:`, `To be confirmed`, status terms, severity, impact classes, mode). Read the canonical translation table in [french.instructions.md](instructions/french.instructions.md) once per French request and apply it exactly; do not improvise alternatives. Keep code identifiers (PROGRAM-ID, paragraph names, DD names, dataset names, SQL object names) as they appear in the source. For mixed-language requests, pick the primary language of the user's text.
+```
+
+### Change 20 — Canonical French translation table (T26)
+
+**File (new):** `.github/instructions/french.instructions.md` (~110 lines)
+**Impact:** +1 instruction file, loaded on demand only when the agent is responding to a French request
+**Reason:** Without a canonical table, the agent would drift between synonyms across runs (e.g., `Inférence` vs `Déduction`, `Revu` vs `Examiné`, `Clos` vs `Fermé`), making French analyses inconsistent with each other and hard to cross-reference. The file is deliberately **not** attached via `applyTo`, so it costs zero tokens on English requests and loads only when the Scope rule tells the agent to consult it.
+
+**Content categories:**
+- Evidence labels (`Confirmed` → `Confirmé`, `Inference` → `Inférence`, `Unknown` → `Inconnu`, with their modifiers)
+- Fixed phrases (`Required next:` → `Prochaines étapes requises :`, `To be confirmed` → `À confirmer`, `Not validated in the current environment.` → `Non validé dans l'environnement actuel.`, etc.)
+- Status terms (`Implemented`, `Reviewed`, `Compiled`, `Tested`, `Production validated`)
+- Impact classes (direct, indirect, potentiel), modes (complet / partiel)
+- Priority (Bloquant / Non bloquant / Majeur / Mineur / Cosmétique)
+- Confidence bands (très faible → très élevé)
+- Finding fields, Required-next categories, anomaly status
+- Project-set labels and section headings (01–07 and per-program/per-job)
+- Dates (YYYY-MM-DD) and IDs (REQ-, Q-, TSK-, ANO-) stay unchanged
+
+### Impact
+
+- English requests: zero change — the new file is not auto-attached; the Scope rule's exception branch does not trigger.
+- French requests: full-French output (chat + files + headings + labels); terminology is consistent across runs because the agent reads the same canonical table.
+- Minor one-time overhead on French requests: the agent reads `french.instructions.md` once (~110 lines, loaded on demand per the Scope rule).
+
+### What was deliberately NOT changed (fifth pass)
+
+- `.github/agents/cobol-analyst.agent.md` — the agent follows `copilot-instructions.md` automatically; no agent-level duplication needed.
+- Prompt files — all five delegate to the agent; the rule applies through the agent.
+- Code identifiers (PROGRAM-ID, paragraph names, DD names, dataset names) stay as in the source regardless of language — they are not prose.
+- COBOL/JCL/DB2/VSAM/CICS/MQ technical verbs (EXEC SQL, PERFORM, MQOPEN, …) stay in English — they are source-code constructs.
+- Date and ID formats (YYYY-MM-DD, REQ-nn, Q-nn, TSK-nn, ANO-nnn) stay unchanged.
