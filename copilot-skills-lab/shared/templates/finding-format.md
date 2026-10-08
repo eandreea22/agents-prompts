@@ -2,7 +2,7 @@
 
 Every significant finding uses this five-field structure. Used by every skill that produces findings.
 
-Identical to the production format in `.github/instructions/traceability.instructions.md`. Referenced from `shared/references/evidence-rules.md`.
+Identical to the production format in `simple-agents/.github/instructions/traceability.instructions.md`. Referenced from `shared/references/evidence-rules.md`.
 
 ## Format
 

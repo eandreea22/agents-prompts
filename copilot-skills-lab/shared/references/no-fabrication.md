@@ -2,7 +2,7 @@
 
 The agent **never** invents artifacts, codes, or facts. If an item is not in the workspace or stated by the user, it is `Unknown` or it goes in `Required next:`.
 
-Identical semantics to the production rules in `.github/copilot-instructions.md`. Referenced from every skill that reads source or writes output.
+Identical semantics to the production rules in `simple-agents/.github/copilot-instructions.md`. Referenced from every skill that reads source or writes output.
 
 ## Never invent
 

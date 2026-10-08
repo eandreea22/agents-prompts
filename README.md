@@ -15,9 +15,9 @@ This repository holds GitHub Copilot customization files for evidence-based anal
 
 ## 3. Setup
 
-**Primary: multi-root workspace.** Clone this repository once. In VS Code, open your analysis folder, then run **File > Add Folder to Workspace...** and add the `agents-prompts` folder. Save the workspace (**File > Save Workspace As...**) so you can reopen it. VS Code discovers `.github/` at the root of each workspace folder, so the agent, prompts, and instructions load without copying, and `git pull` keeps them current.
+**Primary: multi-root workspace.** Clone this repository once. In VS Code, open your analysis folder, then run **File > Add Folder to Workspace...** and add the `agents-prompts/simple-agents` folder (not the repo root). Save the workspace (**File > Save Workspace As...**) so you can reopen it. VS Code discovers `.github/` at the root of each workspace folder, so with `simple-agents/` added the agent, prompts, and instructions load without copying, and `git pull` keeps them current.
 
-**Fallback: copy.** If the multi-root setup does not load the instructions (see section 10), copy the `.github/` folder of this repository to the root of your analysis folder. Copies do not update themselves: copy again after every `git pull`.
+**Fallback: copy.** If the multi-root setup does not load the instructions (see section 10), copy the `simple-agents/.github/` folder of this repository to the root of your analysis folder (so it sits there as `.github/`). Copies do not update themselves: copy again after every `git pull`.
 
 **Workspace trust.** Trust the workspace when VS Code asks (**Manage Workspace Trust**). Several chat settings are ignored in an untrusted workspace.
 
@@ -58,7 +58,7 @@ You can also chat with `cobol-analyst` directly. Simple questions get a chat ans
 
 ## 7. Outputs
 
-The agent picks the output folder in this order: a path you give in the request; an existing analysis for the same subject (found by its `analysis-index.md`); otherwise `analysis/<slug>/` at the root of your analysis folder, where `<slug>` comes from the change id, program, or job name. The full order is defined in `analysis-output.instructions.md`. It never writes into `.github/`, never overwrites an earlier analysis in another format (it creates a new set that links to it), and it does not edit sources or documents during analysis.
+The agent picks the output folder in this order: a path you give in the request; an existing analysis for the same subject (found by its `analysis-index.md`); otherwise `analysis/<slug>/` at the root of your analysis folder, where `<slug>` comes from the change id, program, or job name. The full order is defined in `analysis-output.instructions.md`. It never writes into `.github/` folders, never overwrites an earlier analysis in another format (it creates a new set that links to it), and it does not edit sources or documents during analysis.
 
 | File | Appears when |
 |---|---|
@@ -100,7 +100,7 @@ Fixed phrases: `To be confirmed` accompanies an Unknown value that needs confirm
 
 ## 9. Adjusting `applyTo`
 
-The domain checklists in `.github/instructions/` carry `applyTo` patterns. They are a bonus: the agent reads the right checklist from the content it sees (`PROGRAM-ID`, `EXEC SQL`, `EXEC CICS`, and so on), so analysis works even if no pattern matches. The patterns cover raw source extensions (such as `**/*.cbl`), folders named after a data set qualifier for extensionless members (such as `**/*.cobol/*`), and converted Markdown names kept for older workspaces (such as `**/*.cbl.md`).
+The domain checklists in `simple-agents/.github/instructions/` carry `applyTo` patterns. They are a bonus: the agent reads the right checklist from the content it sees (`PROGRAM-ID`, `EXEC SQL`, `EXEC CICS`, and so on), so analysis works even if no pattern matches. The patterns cover raw source extensions (such as `**/*.cbl`), folders named after a data set qualifier for extensionless members (such as `**/*.cobol/*`), and converted Markdown names kept for older workspaces (such as `**/*.cbl.md`).
 
 Once you know your own file names and folders (for example the extension you chose in **Download All Members...**), edit the `applyTo` line of each checklist to match them:
 
@@ -114,7 +114,7 @@ More cases and how to report issues: [guide/07-troubleshooting.md](guide/07-trou
 
 | Symptom | Check |
 |---|---|
-| `cobol-analyst` or the prompts are missing | `agents-prompts` (or the copied `.github/`) must be a workspace-folder root, not a subfolder. The workspace must be trusted. Reload the window |
+| `cobol-analyst` or the prompts are missing | `agents-prompts` (or the copied `simple-agents/.github/`) must be a workspace-folder root, not a subfolder. The workspace must be trusted. Reload the window |
 | Answers ignore the rules; References does not list `copilot-instructions.md` | Check that the setting `github.copilot.chat.codeGeneration.useInstructionFiles` is enabled (default). In a multi-root workspace, attach `copilot-instructions.md` manually (**Add Context**) or use the copy fallback (section 3) |
 | A domain checklist is not used | Ask the agent to read it, for example "read the DB2 checklist". Then adjust `applyTo` (section 9) |
 | A tool is disabled or missing in the tool picker | Your organization may restrict it. Enable it in **Configure Tools** if allowed; otherwise report it to your administrator |
@@ -125,17 +125,17 @@ More cases and how to report issues: [guide/07-troubleshooting.md](guide/07-trou
 
 | Path | Purpose |
 |---|---|
-| [.github/copilot-instructions.md](.github/copilot-instructions.md) | Global evidence, no-fabrication, missing-artifact, wording, security, and style rules; attached to every chat request |
-| [.github/agents/cobol-analyst.agent.md](.github/agents/cobol-analyst.agent.md) | The `cobol-analyst` agent: workflow, impact classification, checklist routing, response modes, change control |
-| [.github/prompts/analyze-change.prompt.md](.github/prompts/analyze-change.prompt.md) | `/analyze-change` |
-| [.github/prompts/document-program.prompt.md](.github/prompts/document-program.prompt.md) | `/document-program` |
-| [.github/prompts/revalidate-analysis.prompt.md](.github/prompts/revalidate-analysis.prompt.md) | `/revalidate-analysis` |
-| [.github/prompts/project-analysis.prompt.md](.github/prompts/project-analysis.prompt.md) | `/project-analysis` |
-| [.github/prompts/log-anomaly.prompt.md](.github/prompts/log-anomaly.prompt.md) | `/log-anomaly` |
-| [.github/instructions/traceability.instructions.md](.github/instructions/traceability.instructions.md) | Provenance, citation formats, traceability chain, full `Required next:` and finding formats |
-| [.github/instructions/analysis-output.instructions.md](.github/instructions/analysis-output.instructions.md) | Output location, file selection, templates, version history |
-| [.github/instructions/project-output.instructions.md](.github/instructions/project-output.instructions.md) | Project set (`01`-`07` files) and its templates |
-| `.github/instructions/{cobol,jcl,db2,vsam,cics,mq}.instructions.md` | Domain review checklists |
+| [simple-agents/.github/copilot-instructions.md](simple-agents/.github/copilot-instructions.md) | Global evidence, no-fabrication, missing-artifact, wording, security, and style rules; attached to every chat request |
+| [simple-agents/.github/agents/cobol-analyst.agent.md](simple-agents/.github/agents/cobol-analyst.agent.md) | The `cobol-analyst` agent: workflow, impact classification, checklist routing, response modes, change control |
+| [simple-agents/.github/prompts/analyze-change.prompt.md](simple-agents/.github/prompts/analyze-change.prompt.md) | `/analyze-change` |
+| [simple-agents/.github/prompts/document-program.prompt.md](simple-agents/.github/prompts/document-program.prompt.md) | `/document-program` |
+| [simple-agents/.github/prompts/revalidate-analysis.prompt.md](simple-agents/.github/prompts/revalidate-analysis.prompt.md) | `/revalidate-analysis` |
+| [simple-agents/.github/prompts/project-analysis.prompt.md](simple-agents/.github/prompts/project-analysis.prompt.md) | `/project-analysis` |
+| [simple-agents/.github/prompts/log-anomaly.prompt.md](simple-agents/.github/prompts/log-anomaly.prompt.md) | `/log-anomaly` |
+| [simple-agents/.github/instructions/traceability.instructions.md](simple-agents/.github/instructions/traceability.instructions.md) | Provenance, citation formats, traceability chain, full `Required next:` and finding formats |
+| [simple-agents/.github/instructions/analysis-output.instructions.md](simple-agents/.github/instructions/analysis-output.instructions.md) | Output location, file selection, templates, version history |
+| [simple-agents/.github/instructions/project-output.instructions.md](simple-agents/.github/instructions/project-output.instructions.md) | Project set (`01`-`07` files) and its templates |
+| `simple-agents/.github/instructions/{cobol,jcl,db2,vsam,cics,mq}.instructions.md` | Domain review checklists |
 | [.gitattributes](.gitattributes) | Normalizes text files to LF line endings and marks common binary types as binary (D-009) |
 | [guide/](guide/README.md) | User and maintainer guides (01-08); not loaded by Copilot |
 | `README.md` | This short reference; not loaded by Copilot |

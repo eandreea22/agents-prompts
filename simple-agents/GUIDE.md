@@ -1,28 +1,28 @@
 # Guide: the "simple agents" architectural pattern
 
-This guide explains the architectural pattern used by the production Copilot customization in `.github/` — a snapshot of which lives in this folder. It is written for a reader who wants to understand the pattern, evaluate its strengths and weaknesses, and compare it to the skills-based alternative in `copilot-skills-lab/`.
+This guide explains the architectural pattern used by the production Copilot customization — the files that live in `.github/` inside this `simple-agents/` folder. It is written for a reader who wants to understand the pattern, evaluate its strengths and weaknesses, and compare it to the skills-based alternative in `../copilot-skills-lab/`.
 
-The companion `guide/` folder at the repository root documents how to **use** the implementation day-to-day. This document is about **what it is** as a pattern.
+The repository-root `guide/` folder documents how to **use** the implementation day-to-day. This document is about **what it is** as a pattern.
 
 ---
 
 ## 1. In one paragraph
 
-A single COBOL-focused agent (`cobol-analyst`) is defined once. Five prompts (`/analyze-change`, `/document-program`, `/project-analysis`, `/revalidate-analysis`, `/log-anomaly`) are thin entry points that select that agent and frame a specific question. Rules, templates, and domain checklists live in `.github/copilot-instructions.md` and in `.github/instructions/*.instructions.md`. Nothing about the architecture tries to be modular or orchestrated — the agent carries the whole workflow in its own definition, and discipline is enforced by Markdown rules the Copilot agent is required to follow. The state of any analysis lives in Markdown files the agent writes (`analysis-index.md`, `programs/<MEMBER>.md`, project-set `01`–`07`), not in the agent's memory.
+A single COBOL-focused agent (`cobol-analyst`) is defined once. Five prompts (`/analyze-change`, `/document-program`, `/project-analysis`, `/revalidate-analysis`, `/log-anomaly`) are thin entry points that select that agent and frame a specific question. Rules, templates, and domain checklists live in `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md`. Nothing about the architecture tries to be modular or orchestrated — the agent carries the whole workflow in its own definition, and discipline is enforced by Markdown rules the Copilot agent is required to follow. The state of any analysis lives in Markdown files the agent writes (`analysis-index.md`, `programs/<MEMBER>.md`, project-set `01`–`07`), not in the agent's memory.
 
 ---
 
 ## 2. The three roles
 
-The implementation has exactly three roles, each with a well-defined place in the filesystem.
+The implementation has exactly three roles, each with a well-defined place in the filesystem under `.github/`.
 
-### 2.1 Agent — `agents/cobol-analyst.agent.md`
+### 2.1 Agent — `.github/agents/cobol-analyst.agent.md`
 
 One file. Defines the analyst persona: responsibilities and limits, inputs, the full workflow (progressive context gathering, analysis method, impact classification, existing-analysis handling, full vs. partial mode, challenge requirements), the domain-checklist routing table, the five response modes (simple question, code review, design change, production issue, documentation), writing-outputs rules, and change-control rules.
 
 Every prompt sets `agent: cobol-analyst` in its frontmatter. Copilot activates this one agent and the agent then follows its own workflow regardless of which prompt invoked it.
 
-### 2.2 Prompts — `prompts/*.prompt.md`
+### 2.2 Prompts — `.github/prompts/*.prompt.md`
 
 Five files, one per Chat command:
 
@@ -36,11 +36,11 @@ Five files, one per Chat command:
 
 Each prompt delegates to the agent and declares its own steps, output structure, and final-answer shape. The prompts never duplicate what the agent already specifies — they say "Follow the cobol-analyst agent" and then add the prompt-specific framing.
 
-### 2.3 Instructions — `instructions/*.instructions.md` + `copilot-instructions.md`
+### 2.3 Instructions — `.github/instructions/*.instructions.md` + `.github/copilot-instructions.md`
 
 Markdown files that Copilot attaches as context when triggered. Three categories:
 
-**Global** — `copilot-instructions.md`. Attached to every request. Contains the evidence model (`Confirmed` / `Inference` / `Unknown` with 0–100 confidence scores), the no-fabrication rules, the `Required next:` minimum format, fixed-wording terms (`To be confirmed`, `Not validated in the current environment.`), security rules, and style rules including the "chat does not restate what was written to files" principle. Also carries the French-language exception rule.
+**Global** — `.github/copilot-instructions.md`. Attached to every request. Contains the evidence model (`Confirmed` / `Inference` / `Unknown` with 0–100 confidence scores), the no-fabrication rules, the `Required next:` minimum format, fixed-wording terms (`To be confirmed`, `Not validated in the current environment.`), security rules, and style rules including the "chat does not restate what was written to files" principle. Also carries the French-language exception rule.
 
 **Output structure** — `analysis-output.instructions.md`, `project-output.instructions.md`, `traceability.instructions.md`. Read when writing analysis files. Define output-folder resolution, the files to create under which conditions, the per-program/per-job template, the project-set template (`01`–`07`), the provenance record format, the finding format, the full `Required next:` format with example, and the traceability chain.
 
@@ -54,14 +54,14 @@ Markdown files that Copilot attaches as context when triggered. Three categories
 
 Concrete walkthrough of `/document-program ZZPROG1`:
 
-1. **Copilot attaches `copilot-instructions.md`** to the request as context. Global rules are now in play.
+1. **Copilot attaches `.github/copilot-instructions.md`** to the request as context. Global rules are now in play.
 2. **The prompt `document-program.prompt.md` loads.** Its frontmatter sets `agent: cobol-analyst`.
 3. **Copilot activates the `cobol-analyst` agent** by loading `cobol-analyst.agent.md`. The agent's full workflow is now in context.
 4. **The user's text ("ZZPROG1 — analyze its purpose") is parsed.** Per the prompt's Step 1, the agent locates the artifact by name.
 5. **The agent reads the raw source** of `ZZPROG1` from the workspace (local `programs/` folder or a Zowe data-set folder named `[SDEV]…`).
 6. **Domain checklists load by marker.** The agent sees `PROGRAM-ID` and `EXEC SQL`, so it reads `cobol.instructions.md` and `db2.instructions.md`.
 7. **Dependencies are mapped one level deep.** Called programs, copybooks, DD names, DB2 tables, CICS commands, MQ queues.
-8. **For each dependency with an existing analysis file**, the agent (per the recent "existing analysis reuse" rule in the workflow) asks the user whether to reuse that analysis as `Inference`-level context or re-read the raw source.
+8. **For each dependency with an existing analysis file**, the agent (per the "existing analysis reuse" rule in the workflow) asks the user whether to reuse that analysis as `Inference`-level context or re-read the raw source.
 9. **The agent reads `analysis-output.instructions.md` and `traceability.instructions.md`** before writing anything.
 10. **The output folder is picked** by the resolution order: user-given path → existing matching `analysis-index.md` → fallback `analysis/<slug>/`.
 11. **The agent writes `programs/ZZPROG1.md`** using the per-program template, with every statement labeled `Confirmed` / `Inference` / `Unknown` and cited via the appropriate reference block.
@@ -87,7 +87,7 @@ This evidence model is the single most important architectural property of this 
 
 ## 5. State lives in files, not in the agent
 
-A key design choice. Instead of the agent remembering what it did last turn, every piece of state is written to a Markdown file:
+A key design choice. Instead of the agent remembering what it did last turn, every piece of state is written to a Markdown file in the user's analysis workspace:
 
 - Analysis conclusions and provenance → `analysis-index.md`
 - Per-artifact deep dive → `programs/<MEMBER>.md`, `jobs/<JOB>.md`
@@ -105,7 +105,7 @@ This has two consequences: the system is **safe to interrupt and resume** across
 
 ## 6. How domain checklists are routed
 
-The checklist-loading rule is deliberately simple: the agent reads whichever checklist whose markers appear in the artifact being analyzed. The marker table lives in `agents/cobol-analyst.agent.md` under "Domain checklists":
+The checklist-loading rule is deliberately simple: the agent reads whichever checklist whose markers appear in the artifact being analyzed. The marker table lives in `.github/agents/cobol-analyst.agent.md` under "Domain checklists":
 
 | Marker in content | Checklist loaded |
 |---|---|
@@ -133,7 +133,7 @@ The five prompts are each 30–80 lines. They do not duplicate the agent's workf
 5. Outputs: which files to create under which conditions.
 6. Final answer: the shape of the chat response (summary, counts, confidence, `Required next:`).
 
-This split works because the agent carries the invariant discipline (evidence, no fabrication, no `.github/` writes), while each prompt carries the task-specific framing. New prompts can be added without touching the agent.
+This split works because the agent carries the invariant discipline (evidence, no fabrication, never writing into `.github/` folders), while each prompt carries the task-specific framing. New prompts can be added without touching the agent.
 
 ---
 
@@ -144,7 +144,7 @@ The design deliberately keeps checkpoints few and focused:
 - **Empty input** → ask what to analyze.
 - **Multiple matching earlier analyses** → list and ask which to use.
 - **Zowe `[SDEV]…` bracket folder** → agent handles with `listDirectory` / `readFile` (user told it the folder name in the request; no mid-run question).
-- **Existing dependency analysis found** → batch-list candidates with path, `Last updated`, confidence; ask per-candidate whether to reuse as `Inference` or re-read raw source (the "ask every time" preference, recently added).
+- **Existing dependency analysis found** → batch-list candidates with path, `Last updated`, confidence; ask per-candidate whether to reuse as `Inference` or re-read raw source.
 
 No surprise questions. No chatty confirmations. The agent proceeds unless it genuinely cannot continue without input.
 
@@ -187,12 +187,12 @@ If any of these flip (many domains with different workflows; need for independen
 
 ## 12. What to read next
 
-- **The agent itself:** `agents/cobol-analyst.agent.md`. Short enough to read front to back.
-- **The global rules:** `instructions/copilot-instructions.md`. The evidence model and style rules in one place.
-- **A prompt:** `prompts/document-program.prompt.md` is the cleanest example of the thin-wrapper pattern.
-- **A domain checklist:** `instructions/cobol.instructions.md` to see the three-section pattern (check / don't claim / cite as).
-- **The provenance format:** `instructions/traceability.instructions.md`.
-- **The project-set structure:** `instructions/project-output.instructions.md`.
+- **The agent itself:** `.github/agents/cobol-analyst.agent.md`. Short enough to read front to back.
+- **The global rules:** `.github/copilot-instructions.md`. The evidence model and style rules in one place.
+- **A prompt:** `.github/prompts/document-program.prompt.md` is the cleanest example of the thin-wrapper pattern.
+- **A domain checklist:** `.github/instructions/cobol.instructions.md` to see the three-section pattern (check / don't claim / cite as).
+- **The provenance format:** `.github/instructions/traceability.instructions.md`.
+- **The project-set structure:** `.github/instructions/project-output.instructions.md`.
 
 - **For the alternative:** `../copilot-skills-lab/GUIDE.md`.
-- **For the end-user documentation of the production implementation:** `../guide/README.md`.
+- **For the end-user documentation:** `../guide/README.md`.

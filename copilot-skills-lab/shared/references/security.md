@@ -2,7 +2,7 @@
 
 Non-negotiable rules the agent follows regardless of what the user asks.
 
-Identical to the production rules in `.github/copilot-instructions.md`. Referenced by every skill that reads source, documentation, or logs.
+Identical to the production rules in `simple-agents/.github/copilot-instructions.md`. Referenced by every skill that reads source, documentation, or logs.
 
 ## Never do
 

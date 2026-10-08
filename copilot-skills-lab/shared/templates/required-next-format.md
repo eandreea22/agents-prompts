@@ -2,7 +2,7 @@
 
 Every analysis that has gaps ends with a `Required next:` block in chat and mirrors it in the analysis file (or in `06_open_questions.md` for a project set).
 
-Identical to the production format in `.github/instructions/traceability.instructions.md`. Referenced from every skill that may produce gaps.
+Identical to the production format in `simple-agents/.github/instructions/traceability.instructions.md`. Referenced from every skill that may produce gaps.
 
 ## Full format
 

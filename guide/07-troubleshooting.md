@@ -8,7 +8,7 @@ See also: [Guide index](README.md) | [Getting started](01-getting-started.md) | 
 
 `cobol-analyst` is missing from the agents dropdown.
 
-- The folder that contains `.github/agents/cobol-analyst.agent.md` must be a **workspace-folder root**. Add `agents-prompts` itself with **File > Add Folder to Workspace...**, not a parent or a subfolder of it. With the copy fallback, `.github/` must sit directly in the root of the analysis folder.
+- The folder that contains `.github/agents/cobol-analyst.agent.md` must be a **workspace-folder root**. Add `agents-prompts/simple-agents` with **File > Add Folder to Workspace...** (not the repo root — Copilot needs `.github/` directly inside a workspace-folder root). With the copy fallback, `.github/` must sit directly in the root of the analysis folder.
 - Trust the workspace (**Manage Workspace Trust**).
 - Make sure chat is in agent mode, then reload the window (**Developer: Reload Window**).
 - Check that no other agent in your profile or workspace uses the name `cobol-analyst`.
@@ -17,7 +17,7 @@ See also: [Guide index](README.md) | [Getting started](01-getting-started.md) | 
 
 Typing `/` does not list `project-analysis`, `log-anomaly`, `analyze-change`, `document-program`, or `revalidate-analysis`.
 
-- Same checks as above: the prompts live in `.github/prompts/` of a workspace-folder root.
+- Same checks as above: the prompts live in `simple-agents/.github/prompts/` of a workspace-folder root.
 - File names must end in `.prompt.md`; do not rename them.
 - You can also run a prompt with **Chat: Run Prompt** from the Command Palette.
 - If the prompt runs with the wrong agent, select `cobol-analyst` manually and run it again.
@@ -68,7 +68,7 @@ The first line of every answer names the output root. The agent picks it in this
 
 - In a multi-root workspace, keep `documents/` and `programs/` in the analysis folder, not in `agents-prompts`, so outputs land next to them.
 - If several analysis sets match, the agent lists them and asks; answer with the path.
-- The agent never writes into `.github/` and never edits sources. If it did, stop and report it.
+- The agent never writes into `.github/` folders and never edits sources. If it did, stop and report it.
 
 ## Uppercase folder names
 

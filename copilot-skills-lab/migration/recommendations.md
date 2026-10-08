@@ -8,11 +8,11 @@ The structure matches `task.md` Phase 10: Keep As-Is / Convert Later / Merge / D
 
 Components that should remain unchanged in production. Not because the lab failed to improve them, but because moving them would add risk or complexity without proportional benefit.
 
-- **`.github/copilot-instructions.md`** — global rules, loaded on every request. Already optimized; the lab references these rules rather than replacing them.
-- **`.github/instructions/french.instructions.md`** — canonical French translation table, loaded on demand only when the request is in French. No benefit from decomposition.
-- **`.github/prompts/log-anomaly.prompt.md`** — narrow workflow, invoked rarely, with little reuse value. Decomposing it into a skill adds surface area without reducing cognitive load.
-- **`.github/instructions/analysis-output.instructions.md`** and **`project-output.instructions.md`** — output-structure definitions. The lab provides an alternative organization in `documentation-generation/references/output-structure.md`, but the production files are the canonical form and are referenced by all four production prompts. Switching the canonical form requires updating every prompt simultaneously.
-- **`.github/instructions/traceability.instructions.md`** — provenance, reference blocks, finding format, Required-next format. Same reasoning as above: canonical. The lab mirrors it in `shared/` for the experimental orchestration, but production should continue to use the single file.
+- **`simple-agents/.github/copilot-instructions.md`** — global rules, loaded on every request. Already optimized; the lab references these rules rather than replacing them.
+- **`simple-agents/.github/instructions/french.instructions.md`** — canonical French translation table, loaded on demand only when the request is in French. No benefit from decomposition.
+- **`simple-agents/.github/prompts/log-anomaly.prompt.md`** — narrow workflow, invoked rarely, with little reuse value. Decomposing it into a skill adds surface area without reducing cognitive load.
+- **`simple-agents/.github/instructions/analysis-output.instructions.md`** and **`project-output.instructions.md`** — output-structure definitions. The lab provides an alternative organization in `documentation-generation/references/output-structure.md`, but the production files are the canonical form and are referenced by all four production prompts. Switching the canonical form requires updating every prompt simultaneously.
+- **`simple-agents/.github/instructions/traceability.instructions.md`** — provenance, reference blocks, finding format, Required-next format. Same reasoning as above: canonical. The lab mirrors it in `shared/` for the experimental orchestration, but production should continue to use the single file.
 
 ## Convert Later
 
@@ -51,7 +51,7 @@ Before migrating anything:
 
 ### Stage 2 — Convert one domain checklist as a skill-local reference
 
-Pick the most-used checklist (likely COBOL). Create `skills/cobol-analysis/references/cobol-rules.md` as the production checklist's skill-equivalent. Keep `.github/instructions/cobol.instructions.md` in place. Have the lab reference the skill-local version; have production continue using the `.github/` version. Observe for a sprint.
+Pick the most-used checklist (likely COBOL). Create `skills/cobol-analysis/references/cobol-rules.md` as the production checklist's skill-equivalent. Keep `simple-agents/.github/instructions/cobol.instructions.md` in place. Have the lab reference the skill-local version; have production continue using the `simple-agents/.github/` version. Observe for a sprint.
 
 ### Stage 3 — Convert the `impact-analysis` workflow
 

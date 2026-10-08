@@ -1,6 +1,6 @@
 # Maintenance: adding, modifying, deleting toolkit files
 
-Purpose: how to safely evolve the `.github/` toolkit — agent, prompts, instruction files — in this repository. Written for maintainers of `agents-prompts`. End users adapting the toolkit to their application should see [06-customization.md](06-customization.md); end users hitting errors should see [07-troubleshooting.md](07-troubleshooting.md).
+Purpose: how to safely evolve the `simple-agents/.github/` toolkit — agent, prompts, instruction files — in this repository. Written for maintainers of `agents-prompts`. End users adapting the toolkit to their application should see [06-customization.md](06-customization.md); end users hitting errors should see [07-troubleshooting.md](07-troubleshooting.md).
 
 See also: [Guide index](README.md) | [02-agent.md](02-agent.md) | [03-prompts.md](03-prompts.md) | [06-customization.md](06-customization.md) | [07-troubleshooting.md](07-troubleshooting.md)
 
@@ -30,23 +30,23 @@ Which file to edit depends on what you want to change:
 
 | Change | Where | Impact |
 |---|---|---|
-| A new domain checklist (IMS, Natural, Easytrieve) | `.github/instructions/<name>.instructions.md` + agent marker row | Loaded when the marker appears in an artifact |
-| A new prompt (`/compare-sources`, `/audit-security`) | `.github/prompts/<name>.prompt.md` | Available as a slash command |
-| A new global rule (evidence, no-fabrication, style) | `.github/copilot-instructions.md` | Loaded on every request |
-| Agent workflow (progressive gathering, response modes, change control) | `.github/agents/cobol-analyst.agent.md` | Loaded on every agent run |
-| Output file shape (new field in a template) | `.github/instructions/analysis-output.instructions.md` or `project-output.instructions.md` | Affects every file the agent writes |
-| Citation / traceability format | `.github/instructions/traceability.instructions.md` | Affects every citation |
-| French translations | `.github/instructions/french.instructions.md` | Loaded on French requests only |
+| A new domain checklist (IMS, Natural, Easytrieve) | `simple-agents/.github/instructions/<name>.instructions.md` + agent marker row | Loaded when the marker appears in an artifact |
+| A new prompt (`/compare-sources`, `/audit-security`) | `simple-agents/.github/prompts/<name>.prompt.md` | Available as a slash command |
+| A new global rule (evidence, no-fabrication, style) | `simple-agents/.github/copilot-instructions.md` | Loaded on every request |
+| Agent workflow (progressive gathering, response modes, change control) | `simple-agents/.github/agents/cobol-analyst.agent.md` | Loaded on every agent run |
+| Output file shape (new field in a template) | `simple-agents/.github/instructions/analysis-output.instructions.md` or `project-output.instructions.md` | Affects every file the agent writes |
+| Citation / traceability format | `simple-agents/.github/instructions/traceability.instructions.md` | Affects every citation |
+| French translations | `simple-agents/.github/instructions/french.instructions.md` | Loaded on French requests only |
 
 ## Playbook: add a new instruction file
 
 Typical example: a new domain checklist (IMS DL/I, Natural, Easytrieve, a DB2 federation layer).
 
-1. **Create** `.github/instructions/<topic>.instructions.md`.
+1. **Create** `simple-agents/.github/instructions/<topic>.instructions.md`.
 2. **Frontmatter** — `description` (one line, shown in the model's instruction list) and `applyTo` (narrow glob matching the file extensions and folder names for your domain). Never use `**` or `**/*` for a checklist; follow the `applyTo` rules in [06-customization.md](06-customization.md#adjusting-applyto-of-the-checklists).
 3. **Three sections** — `Check when present`, `Do not claim without evidence`, `Cite as` (point at a reference block in `traceability.instructions.md`). Mirror the structure of the existing checklists.
 4. **If a new citation form is needed**, add a reference block to `traceability.instructions.md`.
-5. **Marker routing** — add a row to the Domain checklists table in `.github/agents/cobol-analyst.agent.md` with the content marker(s) that should trigger the new checklist.
+5. **Marker routing** — add a row to the Domain checklists table in `simple-agents/.github/agents/cobol-analyst.agent.md` with the content marker(s) that should trigger the new checklist.
 6. **Validate** — see Validating a change below.
 
 ## Playbook: modify an existing instruction file
@@ -65,7 +65,7 @@ Risk sliders by file:
 
 ## Playbook: delete an instruction file
 
-1. **Confirm nothing references it.** Grep `.github/` for the filename. Expect references in `agents/cobol-analyst.agent.md` (marker table) and possibly in prompts' step text.
+1. **Confirm nothing references it.** Grep `simple-agents/.github/` for the filename. Expect references in `agents/cobol-analyst.agent.md` (marker table) and possibly in prompts' step text.
 2. **Delete the file.**
 3. **Remove the marker-table row** in `cobol-analyst.agent.md`.
 4. **Remove or update any prompt that linked to it.**
@@ -75,11 +75,11 @@ Common pitfall: removing the file but leaving an `applyTo` reference or a marker
 
 ## Playbook: add a new prompt
 
-1. **Create** `.github/prompts/<name>.prompt.md`.
+1. **Create** `simple-agents/.github/prompts/<name>.prompt.md`.
 2. **Frontmatter** — `name`, `description`, `argument-hint`, `agent: cobol-analyst`, `tools: ['read', 'search', 'edit', 'todo']`.
 3. **Delegate to the agent** — the prompt body opens with "Follow the cobol-analyst agent: its Inputs, Workflow, Domain checklists, and Writing outputs apply here and are not repeated." Then declare the prompt-specific Input, Steps, Outputs, and Final answer sections.
 4. **Do not duplicate the agent's workflow.** The prompt frames the task; the agent carries the discipline.
-5. **Final answer section** must follow the chat-vs-file rule from [copilot-instructions.md](../.github/copilot-instructions.md) Style — summary + action items in chat, enumerations in the files.
+5. **Final answer section** must follow the chat-vs-file rule from [copilot-instructions.md](../simple-agents/.github/copilot-instructions.md) Style — summary + action items in chat, enumerations in the files.
 6. **Validate** by typing `/` in Copilot Chat and running the prompt on a small member.
 
 ## Playbook: modify an existing prompt
@@ -153,7 +153,7 @@ If any check fails, see [07-troubleshooting.md](07-troubleshooting.md) for the m
 
 - If the change crosses more than one playbook (e.g., new prompt + new instruction file + new rule), split into two commits so each is independently reversible.
 - If the change weakens a rule (e.g., allows `Inference` where `Confirmed` was required), stop and request review from another maintainer.
-- If the change is intended as an experiment, put it in a separate initiative under `docs/` with a tracker (see the pattern in `docs/skills-experiment/`), not directly in `.github/`.
+- If the change is intended as an experiment, put it in a separate initiative under `docs/` with a tracker (see the pattern in `docs/skills-experiment/`), not directly in `simple-agents/.github/`.
 
 ## Checklist before you commit
 

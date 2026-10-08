@@ -12,7 +12,7 @@ See also: [Guide index](README.md) | [Getting started](01-getting-started.md) | 
 
 Its guiding rule: never guess. Anything it cannot see in the workspace is labelled Unknown and listed under `Required next:` so that you can retrieve it.
 
-Definition: [.github/agents/cobol-analyst.agent.md](../.github/agents/cobol-analyst.agent.md).
+Definition: [simple-agents/.github/agents/cobol-analyst.agent.md](../simple-agents/.github/agents/cobol-analyst.agent.md).
 
 ## How to select it
 
@@ -73,22 +73,22 @@ A root cause is never stated as Confirmed without sufficient evidence, and imple
 
 ## How it chooses checklists
 
-Domain checklists live in `.github/instructions/`. Before reviewing an artifact, the agent reads every checklist whose marker appears in the content. It reads the checklist file itself; it does not rely on automatic attachment.
+Domain checklists live in `simple-agents/.github/instructions/`. Before reviewing an artifact, the agent reads every checklist whose marker appears in the content. It reads the checklist file itself; it does not rely on automatic attachment.
 
 | Marker in the content | Checklist |
 |---|---|
-| `IDENTIFICATION DIVISION`, `PROGRAM-ID`, `COPY`, `01`/`05` levels with `PIC` | [cobol](../.github/instructions/cobol.instructions.md) |
-| `//name JOB`, `EXEC PGM=`, `PROC`, `DD` statements | [jcl](../.github/instructions/jcl.instructions.md) |
-| `EXEC SQL`, `DECLARE ... CURSOR`, `SQLCODE`, DCLGEN | [db2](../.github/instructions/db2.instructions.md) |
-| `ORGANIZATION IS INDEXED`, `RECORD KEY`, `DEFINE CLUSTER`, `IDCAMS` | [vsam](../.github/instructions/vsam.instructions.md) |
-| `EXEC CICS`, `DFHCOMMAREA`, `EIBCALEN`, BMS maps | [cics](../.github/instructions/cics.instructions.md) |
-| `MQOPEN`, `MQPUT`, `MQPUT1`, `MQGET`, `MQCONN` | [mq](../.github/instructions/mq.instructions.md) |
+| `IDENTIFICATION DIVISION`, `PROGRAM-ID`, `COPY`, `01`/`05` levels with `PIC` | [cobol](../simple-agents/.github/instructions/cobol.instructions.md) |
+| `//name JOB`, `EXEC PGM=`, `PROC`, `DD` statements | [jcl](../simple-agents/.github/instructions/jcl.instructions.md) |
+| `EXEC SQL`, `DECLARE ... CURSOR`, `SQLCODE`, DCLGEN | [db2](../simple-agents/.github/instructions/db2.instructions.md) |
+| `ORGANIZATION IS INDEXED`, `RECORD KEY`, `DEFINE CLUSTER`, `IDCAMS` | [vsam](../simple-agents/.github/instructions/vsam.instructions.md) |
+| `EXEC CICS`, `DFHCOMMAREA`, `EIBCALEN`, BMS maps | [cics](../simple-agents/.github/instructions/cics.instructions.md) |
+| `MQOPEN`, `MQPUT`, `MQPUT1`, `MQGET`, `MQCONN` | [mq](../simple-agents/.github/instructions/mq.instructions.md) |
 
 One artifact often matches several (for example a COBOL program with `EXEC SQL` gets both cobol and db2). The checklists also carry `applyTo` patterns, but these are only a bonus; adjusting them is covered in [Customization](06-customization.md). If a checklist seems ignored, ask: "read the DB2 checklist".
 
 ## Global rules (summary)
 
-The full rules are in [.github/copilot-instructions.md](../.github/copilot-instructions.md), attached to every chat request. In a multi-root workspace it may not be attached automatically; the agent then reads it itself. In short:
+The full rules are in [simple-agents/.github/copilot-instructions.md](../simple-agents/.github/copilot-instructions.md), attached to every chat request. In a multi-root workspace it may not be attached automatically; the agent then reads it itself. In short:
 
 - **Labels.** Confirmed = evidenced in the code, JCL/PROC, copybook, or DDL itself, with a citation. Anything supported only by documents, comments, earlier analyses, or your statement is Inference at most. Unknown = not determinable; `To be confirmed` accompanies it.
 - **Conflicts.** Code is authoritative for current behavior. A document/code conflict is recorded with both sides and raised as a stakeholder decision.
@@ -98,8 +98,8 @@ The full rules are in [.github/copilot-instructions.md](../.github/copilot-instr
 
 Related rule files:
 
-- [traceability.instructions.md](../.github/instructions/traceability.instructions.md) - provenance, citation formats, `Required next:` full format, finding format.
-- [analysis-output.instructions.md](../.github/instructions/analysis-output.instructions.md) - output folder, which files to create, templates, version history.
-- [project-output.instructions.md](../.github/instructions/project-output.instructions.md) - the project set (`01`-`07`), IDs, snippets, anomaly statuses.
+- [traceability.instructions.md](../simple-agents/.github/instructions/traceability.instructions.md) - provenance, citation formats, `Required next:` full format, finding format.
+- [analysis-output.instructions.md](../simple-agents/.github/instructions/analysis-output.instructions.md) - output folder, which files to create, templates, version history.
+- [project-output.instructions.md](../simple-agents/.github/instructions/project-output.instructions.md) - the project set (`01`-`07`), IDs, snippets, anomaly statuses.
 
 What the output files contain is explained in [Reading the outputs](05-reading-the-outputs.md).

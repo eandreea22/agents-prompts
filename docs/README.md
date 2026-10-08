@@ -1,6 +1,6 @@
 # Improvement documentation
 
-This folder tracks initiatives that improve the production Copilot customization in `.github/`. Each initiative lives in its own subfolder with its own README, task list, progress log, and change log.
+This folder tracks initiatives that improve the production Copilot customization in `simple-agents/.github/`. Each initiative lives in its own subfolder with its own README, task list, progress log, and change log.
 
 This folder is for maintainers of the toolkit. End users should read [`guide/`](../guide/README.md).
 
@@ -9,9 +9,9 @@ This folder is for maintainers of the toolkit. End users should read [`guide/`](
 | Folder | Dates | Summary |
 |---|---|---|
 | [`token-optimization/`](token-optimization/README.md) | 2026-10-07 | Five optimization passes on the agent, prompts, and instruction files: condensed response modes, de-duplicated rules, added Zowe `[QUALIFIER]DATASET.NAME` folder handling, added dependency-analysis reuse, trimmed chat answers to stop duplicating file content, added French-language rule. Combined effect: production files ~15% leaner with no quality or feature loss. |
-| [`skills-experiment/`](skills-experiment/README.md) | 2026-10-07 / 2026-10-08 | Isolated evaluation of a skills-based architecture. Preserved the production implementation in `.github/`; added two parallel folders at the repo root: [`simple-agents/`](../simple-agents/README.md) (snapshot) and [`copilot-skills-lab/`](../copilot-skills-lab/README.md) (experimental). Produced side-by-side guides, mapping, honest comparison, and staged migration recommendations. |
+| [`skills-experiment/`](skills-experiment/README.md) | 2026-10-07 / 2026-10-08 | Isolated evaluation of a skills-based architecture. Preserved the production implementation in `simple-agents/.github/`; added two parallel folders at the repo root: [`simple-agents/`](../simple-agents/README.md) (snapshot) and [`copilot-skills-lab/`](../copilot-skills-lab/README.md) (experimental). Produced side-by-side guides, mapping, honest comparison, and staged migration recommendations. |
 
-The production implementation in `.github/` continues to work exactly as before.
+The production implementation in `simple-agents/.github/` continues to work exactly as before.
 
 ## Pattern for a new initiative
 

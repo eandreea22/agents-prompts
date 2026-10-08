@@ -14,22 +14,22 @@ See also: [Guide index](README.md) | [The agent](02-agent.md) | [Prompts](03-pro
 
 ## 2. Workspace setup
 
-The agent, the prompts, and the instructions live in `agents-prompts/.github/`. VS Code finds them only when that `.github/` folder sits at the root of a workspace folder.
+The agent, the prompts, and the instructions live in `agents-prompts/simple-agents/.github/`. VS Code finds them only when the `simple-agents/` folder (the one that contains `.github/`) sits at the root of a workspace folder.
 
 **Option A (recommended): multi-root workspace**
 
 1. Open your analysis folder in VS Code (**File > Open Folder...**).
-2. Run **File > Add Folder to Workspace...** and add the `agents-prompts` folder.
+2. Run **File > Add Folder to Workspace...** and add the `agents-prompts/simple-agents` folder (not the repo root — Copilot needs `simple-agents/.github/` at a workspace-folder root).
 3. Save the workspace (**File > Save Workspace As...**) so you can reopen both folders together.
 4. Trust the workspace when VS Code asks (**Manage Workspace Trust**). Several chat settings are ignored in an untrusted workspace.
 
 `git pull` in `agents-prompts` keeps the files current; nothing needs to be copied.
 
-**Option B (fallback): copy `.github/`**
+**Option B (fallback): copy `simple-agents/.github/`**
 
 Use this if the multi-root setup does not load the instructions (see [Troubleshooting](07-troubleshooting.md#instructions-are-not-applied)).
 
-1. Copy the `.github/` folder of `agents-prompts` to the root of your analysis folder.
+1. Copy the `simple-agents/.github/` folder of `agents-prompts` to the root of your analysis folder.
 2. Open only the analysis folder and trust it.
 3. Copy again after every `git pull`; copies do not update themselves.
 
@@ -47,7 +47,7 @@ Keep this layout at the root of your analysis folder. Use lowercase folder names
 - **Source stays raw.** Do not convert `.cbl`, `.cpy`, `.jcl` or extensionless members to Markdown. Raw source is authoritative and lets the agent cite source lines.
 - **Only documents are converted.** The agent reads Markdown and plain text. Other formats (for example `.docx`, `.pdf`) are listed as `Unknown (not analyzed)` with a request to convert them.
 - **Outputs go to `analysis/`.** `/project-analysis` writes its set directly into `analysis/`; the other prompts use `analysis/<slug>/` unless you give a path. Details are in [Reading the outputs](05-reading-the-outputs.md).
-- The agent never writes into `.github/` and never edits sources or documents during analysis.
+- The agent never writes into `.github/` folders and never edits sources or documents during analysis.
 
 ## 4. Getting sources with Zowe Explorer
 

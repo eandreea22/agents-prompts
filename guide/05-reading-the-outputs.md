@@ -1,14 +1,14 @@
 # Reading the outputs
 
 How to read, check, and act on the files the agent writes into `analysis/`, and how to answer its questions.
-See also: [guide index](README.md), [04-project-workflow.md](04-project-workflow.md), [03-prompts.md](03-prompts.md), [project-output rules](../.github/instructions/project-output.instructions.md), [traceability rules](../.github/instructions/traceability.instructions.md).
+See also: [guide index](README.md), [04-project-workflow.md](04-project-workflow.md), [03-prompts.md](03-prompts.md), [project-output rules](../simple-agents/.github/instructions/project-output.instructions.md), [traceability rules](../simple-agents/.github/instructions/traceability.instructions.md).
 
 ## Where the files are
 
 - The first line of every chat answer that writes files names the output root. Start there.
 - A project set (`/project-analysis`, `/log-anomaly`) goes flat into `analysis/` next to `documents/`, or into `analysis/<project-slug>/` if `analysis/` already holds another project.
 - Other prompts write to a path you give, to an existing analysis of the same subject, or to `analysis/<slug>/` (slug from the change id, program, or job name).
-- Nothing is ever written into `.github/` or your source folders. If you find output there, see [07-troubleshooting.md](07-troubleshooting.md).
+- Nothing is ever written into `.github/` folders or your source folders. If you find output there, see [07-troubleshooting.md](07-troubleshooting.md).
 
 ## Project set, file by file
 
@@ -29,7 +29,7 @@ Suggested reading order: `analysis-index.md`, `06_open_questions.md` (what block
 
 An artifact the agent only saw through a reference, a search hit, or a partial read gets a row in `02_analysis.md`, not its own file. A section without evidence says `Unknown - To be confirmed` and links the `Q-nn` that would resolve it. There are no empty or "N/A" files.
 
-Outside project mode, a set holds `analysis-index.md` plus only what is needed: `impact.md` or `traceability.md` when the section is too long for the index, `programs/`/`jobs/` files for in-depth analysis, `implementation.md` or `tasks.md` only when you ask, and `diagrams.md`. Open questions then stay in the index `Required next` section ([analysis-output rules](../.github/instructions/analysis-output.instructions.md)).
+Outside project mode, a set holds `analysis-index.md` plus only what is needed: `impact.md` or `traceability.md` when the section is too long for the index, `programs/`/`jobs/` files for in-depth analysis, `implementation.md` or `tasks.md` only when you ask, and `diagrams.md`. Open questions then stay in the index `Required next` section ([analysis-output rules](../simple-agents/.github/instructions/analysis-output.instructions.md)).
 
 ## Labels and confidence
 
@@ -101,6 +101,6 @@ Proposals in `03_implementation_plan.md` and rows of `Required modifications` ar
 - `Confirmed` with no citation, or citing only a document or comment.
 - A dataset, table, return code, or abend code you cannot find in the source or in your own input.
 - `Compiled`, `Tested`, or `Closed` without `reported by user`.
-- Renumbered or missing IDs, empty files, or files written into `.github/` or source folders.
+- Renumbered or missing IDs, empty files, or files written into `.github/` folders or source folders.
 
 If you see one, ask the agent to recheck with `/revalidate-analysis`, and report it as described in [07-troubleshooting.md](07-troubleshooting.md).

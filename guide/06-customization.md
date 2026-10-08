@@ -13,9 +13,9 @@ See also: [README](README.md) | [01 Getting started](01-getting-started.md) | [0
 | Application and project context (naming, libraries, key programs, glossary) | `project-context.instructions.md` in **your analysis workspace** | You |
 | Checklist attachment to your file names | `applyTo` line of the checklists | You, in your copy; or ask the maintainers |
 | A new domain checklist (for example IMS) | New `*.instructions.md` file plus a routing row in the agent | Maintainers of `agents-prompts` |
-| Global rules, agent, prompts | `agents-prompts/.github/` | Maintainers only |
+| Global rules, agent, prompts | `agents-prompts/simple-agents/.github/` | Maintainers only |
 
-Avoid editing the files in your `agents-prompts` clone: `git pull` conflicts with local changes, and the copy fallback (copying `.github/` into your analysis folder) overwrites them on the next copy. The one local edit the [repository README](../README.md#9-adjusting-applyto) allows is the `applyTo` line of a checklist (see below). Put your own context in the analysis workspace and send toolkit change requests to the maintainers.
+Avoid editing the files in your `agents-prompts` clone: `git pull` conflicts with local changes, and the copy fallback (copying `simple-agents/.github/` into your analysis folder) overwrites them on the next copy. The one local edit the [repository README](../README.md#9-adjusting-applyto) allows is the `applyTo` line of a checklist (see below). Put your own context in the analysis workspace and send toolkit change requests to the maintainers.
 
 ## Project context file
 
@@ -74,7 +74,7 @@ Useful content: naming conventions, the data set names of your libraries (so `Re
 Do not put in it:
 
 - passwords, user IDs, tokens, connection details, production data, or personal data;
-- rules that change the evidence model (for example "treat the specification as Confirmed") or that contradict the global rules in [copilot-instructions.md](../.github/copilot-instructions.md);
+- rules that change the evidence model (for example "treat the specification as Confirmed") or that contradict the global rules in [copilot-instructions.md](../simple-agents/.github/copilot-instructions.md);
 - long copies of documents: keep documents in `documents/`, where they are read and cited;
 - statements you have not verified. The agent treats the content like a user statement: context and Inference at most, never Confirmed evidence about code behavior.
 
@@ -92,13 +92,13 @@ Current patterns (shortened; see each file for the full list):
 
 | Checklist | Matches, for example |
 |---|---|
-| [cobol](../.github/instructions/cobol.instructions.md) | `**/*.cbl`, `**/*.cpy`, `**/*.cobol/*`, `**/*.copy/*`, `**/*.copylib/*`, `**/*.cbl.md` |
-| [jcl](../.github/instructions/jcl.instructions.md) | `**/*.jcl`, `**/*.proc`, `**/*.prc`, `**/*.jcl/*`, `**/*.cntl/*`, `**/*.proclib/*` |
-| [db2](../.github/instructions/db2.instructions.md) | `**/*.sql`, `**/*.ddl`, `**/*.dclgen`, `**/*.ddl/*`, `**/*.dclgen/*` |
-| [vsam](../.github/instructions/vsam.instructions.md) | `**/*.idcams`, `**/*.idcams/*`, `**/vsam/**/*.md` |
-| [cics](../.github/instructions/cics.instructions.md) | `**/*.bms`, `**/*.bms/*`, `**/cics/**/*.md` |
-| [mq](../.github/instructions/mq.instructions.md) | `**/mq/**/*` |
-| [analysis-output](../.github/instructions/analysis-output.instructions.md) | `**/analysis-index.md` |
+| [cobol](../simple-agents/.github/instructions/cobol.instructions.md) | `**/*.cbl`, `**/*.cpy`, `**/*.cobol/*`, `**/*.copy/*`, `**/*.copylib/*`, `**/*.cbl.md` |
+| [jcl](../simple-agents/.github/instructions/jcl.instructions.md) | `**/*.jcl`, `**/*.proc`, `**/*.prc`, `**/*.jcl/*`, `**/*.cntl/*`, `**/*.proclib/*` |
+| [db2](../simple-agents/.github/instructions/db2.instructions.md) | `**/*.sql`, `**/*.ddl`, `**/*.dclgen`, `**/*.ddl/*`, `**/*.dclgen/*` |
+| [vsam](../simple-agents/.github/instructions/vsam.instructions.md) | `**/*.idcams`, `**/*.idcams/*`, `**/vsam/**/*.md` |
+| [cics](../simple-agents/.github/instructions/cics.instructions.md) | `**/*.bms`, `**/*.bms/*`, `**/cics/**/*.md` |
+| [mq](../simple-agents/.github/instructions/mq.instructions.md) | `**/mq/**/*` |
+| [analysis-output](../simple-agents/.github/instructions/analysis-output.instructions.md) | `**/analysis-index.md` |
 
 `traceability` and `project-output` have no `applyTo`; the agent and the prompts link them explicitly.
 
@@ -117,7 +117,7 @@ You may edit the patterns locally (repository README section 9), but a local edi
 A new checklist (for example IMS DL/I or a house framework) needs two parts:
 
 1. **The file** `.github/instructions/<topic>.instructions.md` with a one-line `description`, a narrow `applyTo`, and the same three sections as the existing ones: `Check when present`, `Do not claim without evidence`, `Cite as`.
-2. **The routing row** in the Domain checklists table of [cobol-analyst.agent.md](../.github/agents/cobol-analyst.agent.md): the content marker (for example `EXEC DLI`, `CBLTDLI`) and the link. Without this row the agent reads the checklist only if the model picks it from the instruction list by its description (expected, not guaranteed).
+2. **The routing row** in the Domain checklists table of [cobol-analyst.agent.md](../simple-agents/.github/agents/cobol-analyst.agent.md): the content marker (for example `EXEC DLI`, `CBLTDLI`) and the link. Without this row the agent reads the checklist only if the model picks it from the instruction list by its description (expected, not guaranteed).
 
 Both parts change shared toolkit files, so request them from the maintainers with: the marker strings, the checks, the "do not claim" rules, and a synthetic example member. Until then, a project-only checklist can live in your analysis workspace `.github/instructions/` with a narrow `applyTo`; mention it in your request ("read the IMS checklist") when you need it.
 
@@ -127,4 +127,4 @@ Both parts change shared toolkit files, so request them from the maintainers wit
 - [ ] Frontmatter has `description` and `applyTo` in single quotes.
 - [ ] References of an answer lists the file.
 - [ ] No secrets, production data, or personal data.
-- [ ] Nothing in it contradicts [copilot-instructions.md](../.github/copilot-instructions.md).
+- [ ] Nothing in it contradicts [copilot-instructions.md](../simple-agents/.github/copilot-instructions.md).

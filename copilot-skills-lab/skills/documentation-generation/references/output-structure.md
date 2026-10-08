@@ -7,10 +7,10 @@ Rules for where outputs go and which files are created.
 Three steps, in order. The first match wins.
 
 1. **A path the user gives in the request.** Example: "write to `analysis/CR-2026-089/`". Honor it verbatim.
-2. **An existing `analysis-index.md` whose title or request matches the current subject.** Search `**/analysis-index.md` across the workspace (excluding `.github/`). If one matches, update in place. If several match, list the candidates and ask the user which to use.
+2. **An existing `analysis-index.md` whose title or request matches the current subject.** Search `**/analysis-index.md` across the workspace (excluding `simple-agents/.github/`). If one matches, update in place. If several match, list the candidates and ask the user which to use.
 3. **Fallback.** `analysis/<slug>/` at the root of the workspace folder that holds the analyzed sources (or the folder with `documents/`, if present). `<slug>` is the change id in lowercase kebab-case if given, otherwise the program/job name, otherwise a short topic slug.
 
-**Never** write outputs into `.github/`. **Never** edit source files during analysis.
+**Never** write outputs into `simple-agents/.github/`. **Never** edit source files during analysis.
 
 **State** the chosen output root in the first line of the chat answer.
 

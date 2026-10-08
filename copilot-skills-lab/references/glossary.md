@@ -8,8 +8,8 @@ Repository-wide reference. Terms used across the lab and the production implemen
 - **Prompt** — a Copilot Chat slash command, defined in a `*.prompt.md` file. Thin in both patterns; the production prompts carry task-specific steps, the lab prompts carry only entry-skill selection.
 - **Skill** — in the lab, a self-contained workflow module (`SKILL.md` + `references/` + `templates/` + `examples/`). The production approach has no "skills"; its workflow is in the agent file.
 - **Instruction file** — Markdown attached to Copilot requests as context (`*.instructions.md`). Carries rules, templates, and domain checklists.
-- **Reference** — in the lab, lazy-loaded knowledge inside a skill or in `shared/`. In the production approach, the corresponding content lives in `.github/instructions/`.
-- **Template** — reusable output structure. In the lab under `templates/`; in production under `.github/instructions/analysis-output.instructions.md` and `project-output.instructions.md`.
+- **Reference** — in the lab, lazy-loaded knowledge inside a skill or in `shared/`. In the production approach, the corresponding content lives in `simple-agents/.github/instructions/`.
+- **Template** — reusable output structure. In the lab under `templates/`; in production under `simple-agents/.github/instructions/analysis-output.instructions.md` and `project-output.instructions.md`.
 
 ## Evidence model
 

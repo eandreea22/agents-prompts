@@ -4,7 +4,7 @@ One section per prompt: what it is for, what to type, what it reads and writes, 
 
 See also: [Guide index](README.md) | [The agent](02-agent.md) | [Project workflow](04-project-workflow.md) | [Reading the outputs](05-reading-the-outputs.md) | [Troubleshooting](07-troubleshooting.md)
 
-> Status: the behavior below is taken from the prompt files in `.github/prompts/`. It has not yet been checked end to end in a real corporate Copilot run (test T-023 pending). Treat it as expected behavior. Names in the examples (`CR-SYN-001`, `CUSTBAT`, `CUSTREC`, `CUSTJOB`, `TC-RPT-02`) are synthetic.
+> Status: the behavior below is taken from the prompt files in `simple-agents/.github/prompts/`. It has not yet been checked end to end in a real corporate Copilot run (test T-023 pending). Treat it as expected behavior. Names in the examples (`CR-SYN-001`, `CUSTBAT`, `CUSTREC`, `CUSTJOB`, `TC-RPT-02`) are synthetic.
 
 ## How prompts work
 

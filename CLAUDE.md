@@ -14,7 +14,7 @@ There are no build commands, tests, or dependencies to install. Changes here aff
 
 ## Repository structure
 
-**`.github/`** — Copilot's auto-discovery folder:
+**`simple-agents/.github/`** — Copilot's auto-discovery folder:
 - `copilot-instructions.md` — Global rules (evidence labels, no-fabrication, traceability, security, wording standards); attached to every request
 - `agents/` — Agent definitions; loaded when selected in Copilot Chat
 - `prompts/` — Prompt definitions; available as `/commands` in chat
@@ -39,7 +39,7 @@ There are no build commands, tests, or dependencies to install. Changes here aff
 
 **No fabrication.** The agent will not invent programs, tables, datasets, or return codes. Missing artifacts are listed in `Required next:` with `Blocking` (must have) and `Non-blocking` (nice to have) classifications. Users then retrieve them and re-run the prompt.
 
-**Multi-root workspace pattern.** Users clone this repo once and add their analysis folder as a second workspace root in VS Code. This lets Copilot discover `.github/` without copying (and without getting out of sync). Fallback: copy `.github/` into the analysis folder root if multi-root does not work.
+**Multi-root workspace pattern.** Users clone this repo once and add their analysis folder as a second workspace root in VS Code. This lets Copilot discover `simple-agents/.github/` without copying (and without getting out of sync). Fallback: copy `simple-agents/.github/` into the analysis folder root if multi-root does not work.
 
 **Output file formats.** Analysis outputs are Markdown files placed in a user-specified or auto-discovered folder. Each file serves a distinct purpose: `analysis-index.md` for overview/traceability/missing items, `programs/` or `jobs/` subdirs for detailed artifacts, `impact.md` / `tasks.md` / `diagrams.md` when needed. For projects, a flat structure (`01_overview.md` through `07_anomalies.md`) replaces the single-artifact structure.
 

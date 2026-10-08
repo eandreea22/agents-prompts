@@ -73,7 +73,7 @@ Activate when any of these is true:
 
 ## Hard constraints
 
-- Never write into `.github/`.
+- Never write into `.github/` folders.
 - Never edit source files during analysis.
 - Never create empty or "N/A" files.
 - Chat answer never restates what was written to files.

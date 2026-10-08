@@ -1,6 +1,6 @@
 # Skills-experiment initiative — overview
 
-This folder tracks the **skills-based architecture experiment** performed on 2026-10-07/08. The initiative preserves the production Copilot customization in `.github/` unchanged and adds two parallel folders at the repository root:
+This folder tracks the **skills-based architecture experiment** performed on 2026-10-07/08. The initiative preserves the production Copilot customization in `simple-agents/.github/` unchanged and adds two parallel folders at the repository root:
 
 - **`../../simple-agents/`** — a verbatim snapshot of the production implementation (17 files + 2 docs). Not loaded by Copilot; captured for comparison.
 - **`../../copilot-skills-lab/`** — an experimental skills-based alternative (49 files). Not loaded by Copilot; intended as a design artifact for evaluation.

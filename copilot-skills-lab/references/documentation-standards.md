@@ -42,7 +42,7 @@ The output root is chosen in this order:
 2. An existing `analysis-index.md` folder whose title or request matches the current subject.
 3. Fallback: `analysis/<slug>/` at the root of the workspace folder that holds the analyzed sources.
 
-**Never** write into `.github/`. **Never** edit sources during analysis.
+**Never** write into `.github/` folders. **Never** edit sources during analysis.
 
 ## Required rules in every analysis file
 

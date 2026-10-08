@@ -1,7 +1,7 @@
 # User guides
 
 These guides show mainframe developers how to use the `cobol-analyst` agent and its prompts in VS Code with GitHub Copilot Chat and Zowe Explorer.
-See also: [repository README](../README.md), [global rules](../.github/copilot-instructions.md).
+See also: [repository README](../README.md), [global rules](../simple-agents/.github/copilot-instructions.md).
 
 ## The toolkit in one paragraph
 
@@ -18,7 +18,7 @@ This repository holds GitHub Copilot customization files: one custom agent (`cob
 | [05-reading-the-outputs.md](05-reading-the-outputs.md) | Each output file, labels and confidence, `Required next:` (Blocking / Non-blocking), `REQ-`/`Q-`/`TSK-`/`ANO-` IDs, answering questions, reviewing code snippets safely | You open the files in `analysis/` |
 | [06-customization.md](06-customization.md) | Project-specific instructions file, adjusting `applyTo` patterns, adding checklists, reporting needed rule changes | You adapt the toolkit to your application |
 | [07-troubleshooting.md](07-troubleshooting.md) | Agent or prompt missing, instructions not applied, incomplete Zowe search, wrong labels, wrong output folder, how to report issues | Something does not work as described |
-| [08-maintenance.md](08-maintenance.md) | Playbooks for adding, modifying, and deleting instructions, prompts, and the agent; validating changes; reverting; common pitfalls | You maintain the `.github/` toolkit itself |
+| [08-maintenance.md](08-maintenance.md) | Playbooks for adding, modifying, and deleting instructions, prompts, and the agent; validating changes; reverting; common pitfalls | You maintain the `simple-agents/.github/` toolkit itself |
 
 ## Reading order
 
@@ -26,10 +26,10 @@ This repository holds GitHub Copilot customization files: one custom agent (`cob
 2. Project leads and developers on a change project: add 04, then keep 05 open while reviewing the outputs.
 3. Before adapting anything to your application: 02 and 06.
 4. When something fails: 07 first, then the repository README troubleshooting table.
-5. When you maintain the toolkit (add / modify / delete files in `.github/`): 08, with 02 and 06 as background.
+5. When you maintain the toolkit (add / modify / delete files in `simple-agents/.github/`): 08, with 02 and 06 as background.
 
 ## Status of these guides
 
-The guides describe the behavior defined in the `.github/` files of this repository. Behavior marked "expected behavior" has not yet been verified in a real corporate Copilot run (test T-023 pending). If what you see differs, follow [07-troubleshooting.md](07-troubleshooting.md) and report it.
+The guides describe the behavior defined in the `simple-agents/.github/` files of this repository. Behavior marked "expected behavior" has not yet been verified in a real corporate Copilot run (test T-023 pending). If what you see differs, follow [07-troubleshooting.md](07-troubleshooting.md) and report it.
 
-The `.github/` files are the source of truth. These guides live outside `.github/` so that Copilot does not load them as instructions.
+The `simple-agents/.github/` files are the source of truth. These guides live outside `simple-agents/.github/` so that Copilot does not load them as instructions.

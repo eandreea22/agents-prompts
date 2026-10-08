@@ -165,7 +165,7 @@ The point of the lab is to change *how the agent works internally*, not *what th
 
 ## What is explicitly out of scope
 
-- **Migration tooling.** No scripts to convert `.github/` to this structure.
+- **Migration tooling.** No scripts to convert `simple-agents/.github/` to this structure.
 - **Automated validation.** No tests or linters for skills.
 - **Multi-agent coordination.** Only one orchestrator; it drives skills sequentially.
 - **Dynamic skill registration.** Skills are known at design time; the orchestrator reads them from a fixed list.

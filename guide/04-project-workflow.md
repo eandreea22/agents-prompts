@@ -17,7 +17,7 @@ See also: [README](README.md) | [01 Getting started](01-getting-started.md) | [0
 | 5. Test | Report anomalies and retests | `/log-anomaly` | `07_anomalies.md`, `04`, `05`, `06`, index |
 | 6. Close | Confirm everything is resolved | `/project-analysis` with a closing note | `01_overview.md`, `05_progress.md`, index |
 
-The phase recorded in the set is one of `Analysis`, `Development`, `Testing`, `Closed` ([project-output](../.github/instructions/project-output.instructions.md)).
+The phase recorded in the set is one of `Analysis`, `Development`, `Testing`, `Closed` ([project-output](../simple-agents/.github/instructions/project-output.instructions.md)).
 
 ## Worked example (synthetic)
 
