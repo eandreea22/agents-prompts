@@ -137,5 +137,5 @@ More cases and how to report issues: [guide/07-troubleshooting.md](guide/07-trou
 | [.github/instructions/project-output.instructions.md](.github/instructions/project-output.instructions.md) | Project set (`01`-`07` files) and its templates |
 | `.github/instructions/{cobol,jcl,db2,vsam,cics,mq}.instructions.md` | Domain review checklists |
 | [.gitattributes](.gitattributes) | Normalizes text files to LF line endings and marks common binary types as binary (D-009) |
-| [guide/](guide/README.md) | User guides (01-07); not loaded by Copilot |
+| [guide/](guide/README.md) | User and maintainer guides (01-08); not loaded by Copilot |
 | `README.md` | This short reference; not loaded by Copilot |
