@@ -6,7 +6,7 @@ agent: orchestrator
 tools: ['read', 'search', 'edit', 'todo']
 ---
 
-Produce or update analysis documentation. Routes to the orchestrator in `copilot-skills-lab/agents/orchestrator.agent.md`.
+Produce or update analysis documentation. Routes to the orchestrator in `copilot-skills-lab/.github/agents/orchestrator.agent.md`.
 
 Two modes:
 - **Fresh** — the subject has no existing analysis. Entry skill is `cobol-analysis` or `jcl-analysis` (orchestrator picks by content), with `documentation-generation` as the terminal step.

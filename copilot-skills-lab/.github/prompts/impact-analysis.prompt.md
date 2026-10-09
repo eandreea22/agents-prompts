@@ -6,7 +6,7 @@ agent: orchestrator
 tools: ['read', 'search', 'edit', 'todo']
 ---
 
-Classify impact for the change named by the user. Routes to the orchestrator in `copilot-skills-lab/agents/orchestrator.agent.md`, which activates `impact-analysis` as the entry skill.
+Classify impact for the change named by the user. Routes to the orchestrator in `copilot-skills-lab/.github/agents/orchestrator.agent.md`, which activates `impact-analysis` as the entry skill.
 
 ## Input
 

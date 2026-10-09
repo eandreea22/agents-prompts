@@ -10,8 +10,9 @@ The goal is to evaluate a modular skills + orchestrator pattern against the curr
 |---|---|
 | `architecture.md` | Technical description of the skills pattern — how skills, references, templates, and the orchestrator fit together |
 | `GUIDE.md` | Detailed architectural guide: progressive disclosure, separation of workflow from knowledge, strengths and weaknesses, when to prefer this approach |
-| `agents/orchestrator.agent.md` | Thin agent that routes a request to the right skill(s) |
-| `prompts/` | Three Copilot Chat commands that select the orchestrator and pre-activate an entry skill |
+| `.github/copilot-instructions.md` | Global rules attached to every request when this folder is a workspace root (lab-edition; references the shared/ files for detail) |
+| `.github/agents/orchestrator.agent.md` | Thin agent that routes a request to the right skill(s) |
+| `.github/prompts/` | Three Copilot Chat commands that select the orchestrator and pre-activate an entry skill |
 | `skills/` | Five self-contained skill modules (COBOL, copybook, JCL, impact, documentation generation) |
 | `shared/` | Cross-skill rules (evidence model, no-fabrication, security) and reusable formats |
 | `references/` | Repository-wide knowledge: glossary, rule summaries, documentation standards |

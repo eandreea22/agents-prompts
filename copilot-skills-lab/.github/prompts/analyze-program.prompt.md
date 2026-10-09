@@ -6,7 +6,7 @@ agent: orchestrator
 tools: ['read', 'search', 'edit', 'todo']
 ---
 
-Analyze the program or job named by the user. Routes to the orchestrator in `copilot-skills-lab/agents/orchestrator.agent.md`. The orchestrator selects the entry skill based on content: `cobol-analysis` for COBOL, `jcl-analysis` for JCL.
+Analyze the program or job named by the user. Routes to the orchestrator in `copilot-skills-lab/.github/agents/orchestrator.agent.md`. The orchestrator selects the entry skill based on content: `cobol-analysis` for COBOL, `jcl-analysis` for JCL.
 
 ## Input
 
@@ -28,6 +28,6 @@ Start with the output root path. Then:
 2. **Files written:** created or updated files.
 3. **Dependencies:** counts (`N found locally, M not available`). Name only the not-available dependencies; those feed `Required next:`.
 4. **Confidence:** label and 0-100 score, with a one-line justification.
-5. **`Required next:`** in the full format from `../shared/templates/required-next-format.md`, Blocking first.
+5. **`Required next:`** in the full format from `../../shared/templates/required-next-format.md`, Blocking first.
 
 Full dependency list, per-dependency labels, and findings live in the files; do not restate them in chat.

@@ -38,7 +38,7 @@ Each prompt is 15–30 lines: frontmatter + a one-paragraph description + "activ
 
 ## Layer 2 — orchestrator agent
 
-One file: `agents/orchestrator.agent.md`. Role:
+One file: `.github/agents/orchestrator.agent.md`. Role:
 
 1. Parse the user's request.
 2. Identify entry artifact(s) and content markers.

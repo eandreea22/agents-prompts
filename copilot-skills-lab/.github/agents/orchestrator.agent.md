@@ -55,10 +55,10 @@ Produced by `documentation-generation` according to the entry prompt's Final ans
 
 ## References
 
-- `../skills/cobol-analysis/SKILL.md`
-- `../skills/copybook-analysis/SKILL.md`
-- `../skills/jcl-analysis/SKILL.md`
-- `../skills/impact-analysis/SKILL.md`
-- `../skills/documentation-generation/SKILL.md`
-- `../shared/references/evidence-rules.md`
-- `../shared/references/no-fabrication.md`
+- `../../skills/cobol-analysis/SKILL.md`
+- `../../skills/copybook-analysis/SKILL.md`
+- `../../skills/jcl-analysis/SKILL.md`
+- `../../skills/impact-analysis/SKILL.md`
+- `../../skills/documentation-generation/SKILL.md`
+- `../../shared/references/evidence-rules.md`
+- `../../shared/references/no-fabrication.md`

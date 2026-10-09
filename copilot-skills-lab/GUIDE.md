@@ -76,8 +76,8 @@ Each layer has a distinct role. A reviewer can learn the pattern by reading one 
 
 Request: `/analyze-program ZZPROG1`.
 
-1. **Prompt loads** (`prompts/analyze-program.prompt.md`). Says: activate orchestrator, entry skill = `cobol-analysis`.
-2. **Orchestrator loads** (`agents/orchestrator.agent.md`). ~40 lines of routing rules.
+1. **Prompt loads** (`.github/prompts/analyze-program.prompt.md`). Says: activate orchestrator, entry skill = `cobol-analysis`.
+2. **Orchestrator loads** (`.github/agents/orchestrator.agent.md`). ~40 lines of routing rules.
 3. **Entry skill loads** (`skills/cobol-analysis/SKILL.md`). ~60 lines. Lists trigger conditions, execution steps, and reference pointers.
 4. The agent reads **ZZPROG1's raw source** from the workspace.
 5. **Marker detection.** The source contains `EXEC SQL`. SKILL.md says: "If `EXEC SQL`, read `references/embedded-exec.md`." The agent reads it.
