@@ -5,7 +5,7 @@ description: 'Provenance record, source citation formats, traceability chain, fu
 
 All names below (`ZZ...`, `SYN...`) are synthetic placeholders that show a format. Never copy them into an analysis.
 
-Global rules (evidence labels, raw-source authoritativeness, no fabrication) come from `copilot-instructions.md`. One rule specific to this file: use a member name, paragraph, step, DD, or line number only when it is visible in the file read; otherwise write `Unknown - To be confirmed`.
+Global rules (evidence labels, raw-source authoritativeness, no fabrication) come from `copilot-instructions.md`. Rules specific to this file: do not rely on converter internals; use a member name, paragraph, step, DD, or line number only when it is visible in the file read; otherwise write `Unknown - To be confirmed`.
 
 ## Provenance record
 
@@ -15,7 +15,7 @@ Keep one row per analyzed artifact in a Sources table of the analysis output:
 |---|---|---|
 | Artifact | Name as used in the analysis (program ID, copybook, JCL/PROC member, ...) | Required; never guessed |
 | Type | COBOL, COPYBOOK, JCL, PROC, DB2 DDL/SQL, VSAM definition, CICS definition, MQ definition, document, other | `Unknown` |
-| Mainframe source | Dataset and member as retrieved through Zowe, or the temporary DSN used | `Unknown - To be confirmed` |
+| Mainframe source | Dataset and member as retrieved through Zowe, or the temporary DSN used; add the Zowe profile when a `[...]` workspace folder prefix shows it | `Unknown - To be confirmed` |
 | Retrieved | Retrieval date (YYYY-MM-DD) and, if known, who retrieved it | `Unknown - To be confirmed` |
 | Local original | Workspace path (local folder or Zowe workspace folder) of the raw source file read | `Not kept` |
 | Converted Markdown (if any) | Workspace path of a converted Markdown copy of the source | `None` (cite the raw source) |
@@ -112,6 +112,7 @@ Non-blocking
    Owner: Unknown
 ```
 
+- `Blocking`: without the item, no Confirmed or Inference conclusion can be reached on an in-scope question. `Non-blocking`: every other item; it only improves confidence or completeness.
 - Never list IBM-supplied or system members (for example SQLCA, DSNTIAR, DFHAID, IDCAMS, CSQ* copybooks) as missing; name them as system-supplied.
 - Category is one of: missing source artifact, missing documentation, dependency question, stakeholder decision, environment/runtime question.
 - Retrieve names the dataset/member or Zowe path only if it is visible; otherwise write `Unknown - To be confirmed`. Never invent a library name. Owner is suggested only if inferable; otherwise write `Unknown`.

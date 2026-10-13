@@ -1,6 +1,6 @@
 # Improvement documentation
 
-This folder tracks improvements to the GitHub Copilot customization files in `.github/`. It is for maintainers of the agent/prompts/instructions, not for end users (end users should read `guide/`).
+This folder tracks improvements to the GitHub Copilot customization files in `.github/` (pre-move path; since 09c275c they live in `simple-agents/.github/`). It is for maintainers of the agent/prompts/instructions, not for end users (end users should read `guide/`).
 
 ## Current initiative — 2026-10-07
 

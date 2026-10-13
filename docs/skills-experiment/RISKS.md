@@ -20,13 +20,16 @@ Copilot's native pattern is one agent per persona plus `.prompt.md` and `.instru
 
 Mitigation: for a real deployment, the lab's `SKILL.md` files would likely need to be renamed to `.instructions.md` or `.prompt.md` with appropriate `applyTo` glob patterns, and the orchestrator's "activate skill" step would need to be rewritten as "read this instruction file". Not done because this is a design document, not a working deployment.
 
-### R3 — The lab is not loaded by Copilot
+Update 2026-10-13: superseded by 13d605d. The lab now keeps skills in `.github/skills/<name>/SKILL.md`, the location VS Code 1.108.2 discovers when `chat.useAgentSkills` is on, with a router-table fallback when it is off ([ADDING-A-SKILL.md](../../copilot-skills-lab/ADDING-A-SKILL.md)). Not validated in the current environment.
 
-The lab lives outside `.github/`. Copilot does not auto-attach any file in `simple-agents/` or `copilot-skills-lab/`. These folders are inert from Copilot's perspective.
+### R3 — Two loadable rule sets (updated 2026-10-13)
 
-Consequence: the "simple-agents" snapshot cannot be run as an alternative to `.github/`. It is purely for reading and comparison.
+Original risk (2026-10-08): the lab and the snapshot lived outside `.github/` and were inert. This no longer holds:
 
-The lab cannot be used as a drop-in replacement either. Adopting any portion requires moving files into `.github/` (and probably renaming/restructuring to match Copilot's expectations). The lab's current form is a *design artifact*.
+- Since 09c275c, `simple-agents/` is the production folder; Copilot loads `simple-agents/.github/` when `simple-agents/` is a workspace-folder root.
+- Since 13d605d (branch `fix/skills-lab`), `copilot-skills-lab/` is an opt-in workspace folder with its own `.github/` (orchestrator agent, three prompts, five skills in `.github/skills/`). Copilot loads it when the lab folder is a workspace-folder root; skill discovery also needs `chat.useAgentSkills` (see [copilot-skills-lab/README.md](../../copilot-skills-lab/README.md)).
+
+New risk: if both folders are added to one VS Code window, two conflicting rule sets load (Inference, 80). Mitigation: add exactly one of `simple-agents/` or `copilot-skills-lab/` per window. Lab behavior in Copilot: Not validated in the current environment.
 
 ## Design risks
 
@@ -92,23 +95,21 @@ Mitigation: convert to skills only when the gains (per-domain versioning, reuse)
 
 Every example (`skills/*/examples/example-*.md`) uses `ZZ…` prefixed synthetic member names. They illustrate what the skill does but have not been run against real COBOL. Treat them as educational, not canonical.
 
-### R9 — References may drift from `.github/` content
+### R9 — Lab references may drift from `simple-agents/.github/` content
 
-If `.github/instructions/cobol.instructions.md` is updated (e.g., a new check added), the lab's `skills/cobol-analysis/references/cobol-rules.md` and the root `references/cobol-rules.md` will not auto-update. Both lab references are independent copies written from first principles, not generated from `.github/`.
+If `simple-agents/.github/instructions/cobol.instructions.md` is updated (e.g., a new check added), the lab's skill references and `shared/` files will not auto-update. Lab content is written independently, not generated from `simple-agents/.github/`.
 
-Mitigation: if the user adopts the lab, treat `.github/` as the source of truth and periodically reconcile the lab references. If the user does not adopt the lab, this is not a concern — the lab is a design document, not operational.
+Mitigation: treat `simple-agents/.github/` as the production source of truth and periodically reconcile the lab, which is opt-in and runnable as its own workspace folder since 13d605d.
 
-### R10 — Snapshot staleness
+### R10 — Snapshot staleness (closed)
 
-`simple-agents/` is a point-in-time copy. If `.github/` is modified later, the snapshot diverges. The snapshot captures the state as of 2026-10-08.
-
-Mitigation: if a fresh snapshot is needed, re-run the copy commands documented in `PROGRESS.md`. The folder structure is stable; only the file contents update.
+Originally `simple-agents/` was a point-in-time copy of the root `.github/` that could diverge. Closed by 09c275c: the root `.github/` moved into `simple-agents/.github/` and the flat copies were removed, so there is one production copy and no snapshot.
 
 ## Process risks
 
 ### R11 — This evaluation is not a decision
 
-The initiative deliberately stops at *producing design artifacts*. The user has not committed to migrate. The lab is not activated. `migration/recommendations.md` explicitly recommends validating with real Copilot runs before any migration.
+The initiative deliberately stops at *producing design artifacts*. The user has not committed to migrate. The lab is opt-in only (its own workspace folder), not a replacement for `simple-agents/`. `migration/recommendations.md` explicitly recommends validating with real Copilot runs before any migration.
 
 If the lab is adopted later, treat `recommendations.md` Safe Migration Sequence as the plan. Stages 2–5 depend on Stage 1 validation.
 

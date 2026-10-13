@@ -26,7 +26,9 @@ In VS Code, open a multi-root workspace that contains:
 
 Copilot discovers `simple-agents/.github/` and attaches its contents. The `cobol-analyst` agent appears in the agent picker; the five slash commands become available in Copilot Chat.
 
-See `../guide/01-getting-started.md` for the full setup walkthrough.
+**One rule set per window.** Add exactly one of `simple-agents/` or `copilot-skills-lab/` as a workspace folder per VS Code window; both together load two conflicting rule sets. The skills lab is opt-in: see [../copilot-skills-lab/README.md](../copilot-skills-lab/README.md) and [../copilot-skills-lab/ADDING-A-SKILL.md](../copilot-skills-lab/ADDING-A-SKILL.md).
+
+See [../guide/01-getting-started.md](../guide/01-getting-started.md) for the full setup walkthrough.
 
 ## Where to go next
 

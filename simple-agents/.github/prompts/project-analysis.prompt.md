@@ -72,7 +72,7 @@ Start with the output root path. Then, in this order:
 3. **Inputs:** counts in one line — for example `4 documents read, 1 not analyzed; 12 sources read (local), 3 sources read (Zowe)` (full list in `02_analysis.md` Sources).
 4. **Files written:** created or updated files.
 5. **Impact:** counts in one line — for example `8 direct, 4 indirect, 2 potential (details in 02_analysis.md)`.
-6. **Conflicts:** count or "None found" (details in `02_analysis.md`).
+6. **Conflicts:** count or "None found in the reviewed artifacts" (details in `02_analysis.md`).
 7. **Overall confidence:** label and 0-100 score, with a one-line justification.
 8. **`Required next:`** the Blocking items in the full format from [traceability](../instructions/traceability.instructions.md), the count of Non-blocking items, and a link to `06_open_questions.md`, which holds the full register.
 

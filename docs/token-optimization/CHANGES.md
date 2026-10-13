@@ -4,6 +4,15 @@ Detailed before/after for every rule change. For each change: file, task referen
 
 Entries are appended as changes are applied. Do not rewrite earlier entries.
 
+> **Note (2026-10-13).** Paths are pre-move: root `.github/` became `simple-agents/.github/` in 09c275c. Excerpts are verbatim and keep their original relative links; they sit in code blocks and are not live links from this folder.
+>
+> **Corrections (2026-10-13).**
+>
+> - Line counts: the baseline recounted from git 2ee9f10 is 104 + 170 + 135 = 409 lines (not 412), so the first pass saved 58 lines, not 61. The summary tables below are corrected.
+> - "Zero rules removed" was not accurate. These rules were removed or moved during the passes: the "do not rely on converter internals" rule and the Blocking definition in `traceability.instructions.md`; "Never edit sources" in `project-output.instructions.md` (Change 10); the language clause "even when code, comments, or documents are in another language" in `copilot-instructions.md`. All four are restored on branch `fix/skills-lab`.
+> - Change 15 claimed every dropped section was "already written to `analysis-index.md`". The index template then had no Conflicts or Review areas section; they are added on branch `fix/skills-lab`.
+> - Token and quality figures in this file are Inference (estimates, no measured runs). Not validated in the current environment.
+
 ---
 
 ## 2026-10-07 — Token optimization + Zowe bracket-folder rule
@@ -119,7 +128,7 @@ Use the smallest mode that answers the request. A shorter answer must never omit
 
 **Before** (lines 68–78):
 
-```markdown
+````markdown
 ## Significant findings
 
 - Report significant findings in this form; the full rules are in [traceability.instructions.md](instructions/traceability.instructions.md):
@@ -131,7 +140,7 @@ Impact:
 Confidence:
 Recommendation:
 ```
-```
+````
 
 **After** (lines 68–70):
 
@@ -212,10 +221,12 @@ Global rules (evidence labels, raw-source authoritativeness, no fabrication) com
 
 | File | Before | After | Delta |
 |---|---|---|---|
-| `.github/copilot-instructions.md` | 105 | 96 | −9 |
-| `.github/agents/cobol-analyst.agent.md` | 171 | 125 | −46 |
-| `.github/instructions/traceability.instructions.md` | 136 | 130 | −6 |
-| **Total** | **412** | **351** | **−61 (−14.8%)** |
+| `.github/copilot-instructions.md` | 104 | 96 | −8 |
+| `.github/agents/cobol-analyst.agent.md` | 170 | 125 | −45 |
+| `.github/instructions/traceability.instructions.md` | 135 | 130 | −5 |
+| **Total** | **409** | **351** | **−58 (−14.2%)** |
+
+Corrected 2026-10-13 (originally 412 → 351, −61): "Before" recounted from git 2ee9f10 with the same method as "After".
 
 ## What was deliberately NOT changed (first pass)
 
@@ -274,21 +285,21 @@ Edit only files inside the project root.
 
 **Before** (previous lines 48–52):
 
-```markdown
+````markdown
 ```
 
 Keep the template's Version history section; one entry per run.
 
 ## Required modifications (programs/<MEMBER>.md, jobs/<JOB>.md)
-```
+````
 
 **After:**
 
-```markdown
+````markdown
 ```
 
 ## Required modifications (programs/<MEMBER>.md, jobs/<JOB>.md)
-```
+````
 
 ---
 
@@ -350,16 +361,18 @@ Evidence: <only the user's logs and messages>
 
 | File | Before | After | Delta |
 |---|---|---|---|
-| `.github/copilot-instructions.md` | 105 | 96 | −9 |
-| `.github/agents/cobol-analyst.agent.md` | 171 | 125 | −46 |
-| `.github/instructions/traceability.instructions.md` | 136 | 130 | −6 |
-| `.github/instructions/project-output.instructions.md` | 131 | 128 | −3 |
-| **Total** | **543** | **479** | **−64 (−11.8%)** |
+| `.github/copilot-instructions.md` | 104 | 96 | −8 |
+| `.github/agents/cobol-analyst.agent.md` | 170 | 125 | −45 |
+| `.github/instructions/traceability.instructions.md` | 135 | 130 | −5 |
+| `.github/instructions/project-output.instructions.md` | 130 | 128 | −2 |
+| **Total** | **539** | **479** | **−60 (−11.1%)** |
 
-**Context loaded per invocation:**
-- Every agent/prompt call: `copilot-instructions.md` + `cobol-analyst.agent.md` → 276 → 221 (−55, −19.9%)
-- Any call that writes outputs: + `traceability.instructions.md` → 412 → 351 (−61, −14.8%)
-- `/project-analysis` and `/log-anomaly`: + `project-output.instructions.md` → 543 → 479 (−64, −11.8%)
+Corrected 2026-10-13 (originally 543 → 479, −64): "Before" recounted from git 2ee9f10.
+
+**Context loaded per invocation (corrected):**
+- Every agent/prompt call: `copilot-instructions.md` + `cobol-analyst.agent.md` → 274 → 221 (−53, −19.3%)
+- Any call that writes outputs: + `traceability.instructions.md` → 409 → 351 (−58, −14.2%)
+- `/project-analysis` and `/log-anomaly`: + `project-output.instructions.md` → 539 → 479 (−60, −11.1%)
 
 ## What was deliberately NOT changed (follow-up)
 
@@ -372,7 +385,7 @@ Evidence: <only the user's logs and messages>
 
 ## 2026-10-07 (third pass) — dependency-analysis reuse
 
-Diagnosis from passes 1 and 2: raw source reading dominates per-run cost; instruction-level cuts yielded only ~1% end-to-end savings. New lever: let the agent reuse an existing analysis file for a dependency instead of re-reading the dependency's full raw source. User constraints: no quality drop; user asked per-dependency.
+Diagnosis from passes 1 and 2: raw source reading dominates per-run cost; instruction-level cuts yielded only ~1% end-to-end savings (Inference, estimate; Not validated in the current environment.). New lever: let the agent reuse an existing analysis file for a dependency instead of re-reading the dependency's full raw source. User constraints: no quality drop; user asked per-dependency.
 
 ### Change 13 — Add dependency-reuse step to agent Progressive context gathering (T17)
 
@@ -420,6 +433,8 @@ Diagnosis from passes 1 and 2: raw source reading dominates per-run cost; instru
 
 ### Expected impact
 
+All figures below are Inference (estimates). Not validated in the current environment.
+
 - No savings on fresh-workspace analyses.
 - On repeat/related analyses: approximately 5–10K tokens saved per dependency the user chooses to reuse (replaces ~800 lines of raw source with ~100 lines of analysis file).
 - Savings compound as the workspace accumulates analyses.
@@ -450,6 +465,8 @@ Diagnosis: each prompt's "Final answer" restates in chat what was just written t
 **File:** `.github/prompts/analyze-change.prompt.md`
 **Impact:** −4 enumerated items; biggest chat-output saver
 **Reason:** The three Directly/Indirectly/Potentially impacted sections, the Reviewed artifacts list, and the Areas for future review section all duplicate content already written to `analysis-index.md`. Collapsing the three impact subsections into a single counts line, and dropping the two file-only sections from chat, trims the chat answer from ~80–200 lines (typical multi-artifact change) to ~20–40 lines.
+
+**Correction (2026-10-13):** not all of it was already in `analysis-index.md`. The index template had no Conflicts or Review areas section, so conflict details and areas for future review could be lost; impact details may also live in `impact.md`. The template gains `## Conflicts` and `## Review areas` on branch `fix/skills-lab`.
 
 **Before** (11 items):
 ```markdown
@@ -547,11 +564,13 @@ Per-document and per-artifact detail lives in `01_overview.md`, `02_analysis.md`
 
 ## Summary of impact (fourth pass)
 
+All figures below are Inference (estimates). Not validated in the current environment.
+
 - `/analyze-change` chat length (typical multi-artifact run): ~80–200 lines → ~20–40 lines. Per-turn savings: ~1500–3000 tokens.
 - `/project-analysis`: similar magnitude.
 - `/document-program`, `/revalidate-analysis`: smaller but consistent savings.
 - Multi-turn effect: chat output becomes input context on subsequent turns; trimmed chat compounds across a conversation.
-- No analysis-quality change: all enumerations still produced in the files.
+- No analysis-quality change intended: enumerations are meant to stay in the files (Inference; see the Change 15 correction for the Conflicts and Review areas gap).
 
 ### What was deliberately NOT changed (fourth pass)
 
@@ -600,6 +619,8 @@ Bilingual team (English and French speakers). The repo had a strict English-only
 - Dates (YYYY-MM-DD) and IDs (REQ-, Q-, TSK-, ANO-) stay unchanged
 
 ### Impact
+
+Inference (expected behavior). Not validated in the current environment. The French rule itself is superseded on branch `fix/skills-lab`: analysis files stay English and only chat prose follows French.
 
 - English requests: zero change — the new file is not auto-attached; the Scope rule's exception branch does not trigger.
 - French requests: full-French output (chat + files + headings + labels); terminology is consistent across runs because the agent reads the same canonical table.

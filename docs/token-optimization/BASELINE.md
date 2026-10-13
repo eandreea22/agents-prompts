@@ -37,3 +37,7 @@ The following content exists in more than one file and can be removed from the d
 
 - Trim ~55–65 lines across the three files loaded most often, reducing agent/prompt invocation cost by an estimated 5–8%.
 - Zero removal of rules, templates, formats, or required behaviors.
+
+## Correction (appended 2026-10-13)
+
+Recounted from git 2ee9f10 with the same method as the post-change counts: `copilot-instructions.md` 104, `cobol-analyst.agent.md` 170, `traceability.instructions.md` 135, `analysis-output.instructions.md` 116 (the table above counts one extra line per file). Paths are pre-move (`simple-agents/.github/` since 09c275c). The zero-removal target was not met; see the corrections in `CHANGES.md`.

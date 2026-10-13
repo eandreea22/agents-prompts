@@ -16,9 +16,9 @@ Scope: token optimization + Zowe bracket-folder rule.
 
 ## Verification
 
-- [x] **T7** — Re-read all three edited files; confirm no rules, templates, formats, or required behaviors were lost.
+- [x] **T7** — Re-read all three edited files; confirm no rules, templates, formats, or required behaviors were lost. Corrected 2026-10-13: some rules were lost; see the corrections in `CHANGES.md`.
 - [x] **T8** — Update `PROGRESS.md` with completion timestamps and `CHANGES.md` with the before/after for every change.
-- [x] **T9** — Measure new file sizes; compare against `BASELINE.md`. Result: −61 lines across the three files (14.8% reduction in loaded context).
+- [x] **T9** — Measure new file sizes; compare against `BASELINE.md`. Result: −61 lines across the three files (14.8% reduction in loaded context). Corrected 2026-10-13: −58 lines from a 409-line baseline (14.2%); see `CHANGES.md`.
 
 ## Follow-up — project-output.instructions.md optimization
 

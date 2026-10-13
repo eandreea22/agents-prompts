@@ -14,8 +14,7 @@ This is the only resolution order; the agent and every prompt follow it. Excepti
 2. An existing analysis folder for this topic: a folder whose `analysis-index.md` matches the subject on title or request (search `**/analysis-index.md`). If there are several candidates, list them and ask which one to use.
 3. Fallback: `analysis/<slug>/` at the root of the workspace folder that holds the analyzed sources. `<slug>` is the change id in lowercase kebab-case if given, otherwise the program or job name, otherwise a short topic.
 
-- Never write outputs into `.github/`. Edit only files inside the output root; never edit sources during analysis.
-- State the chosen output root in the first line of the chat answer.
+- Never write outputs into `.github/`. Edit only files inside the output root; never edit sources during analysis. State the chosen output root in the first line of the chat answer.
 
 ## Earlier analyses
 
@@ -36,8 +35,7 @@ This is the only resolution order; the agent and every prompt follow it. Excepti
 | `diagrams.md` | A Mermaid diagram is supported by evidence (a partial diagram says so) | Not created |
 
 - A program is "analyzed in depth" when its source was read in full, its processing flow for the in-scope question was traced, and its copybooks, calls, and data accesses were each examined or listed in `Required next:`. A program only seen through a reference, a search hit, or a partial read gets a row in the index, not a file. A job is "analyzed step by step" when every step was read with its program, DD statements, and conditions.
-- Never create empty files or "N/A" files. Register every file you create in the index.
-- Put open questions in `Required next`, not in a separate file. Exception: in a project set, `06_open_questions.md` holds the full register (see Project set).
+- Never create empty files or "N/A" files. Register every file you create in the index. Put open questions in `Required next`, not in a separate file. Exception: in a project set, `06_open_questions.md` holds the full register (see Project set).
 
 ## Project set
 
@@ -66,14 +64,20 @@ This is the only resolution order; the agent and every prompt follow it. Excepti
 ## Findings
 <significant findings in the finding format; one row or link per program or job>
 
+## Conflicts
+<documentation/code conflicts with both sides and their sources, or "None found in the reviewed artifacts">
+
 ## Sources
-<provenance table, one row per analyzed artifact>
+<reviewed artifacts: provenance table, one row per analyzed artifact>
 
 ## Traceability
 <traceability chain table, or a link to traceability.md>
 
 ## Required next
 <mirror of the chat "Required next:" block, Blocking first>
+
+## Review areas
+<areas to validate in future review cycles>
 
 ## Version history
 ```

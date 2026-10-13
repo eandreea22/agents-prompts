@@ -34,7 +34,7 @@ Use the `todo` tool to track steps when the analysis spans several artifacts.
 
 Read [analysis-output](../instructions/analysis-output.instructions.md) and [traceability](../instructions/traceability.instructions.md) before writing. Choose the output root by the order in analysis-output. If the matching `analysis-index.md` says `Set type: project`, follow [project-output](../instructions/project-output.instructions.md) instead: no `implementation.md` or `tasks.md`; update `03_implementation_plan.md` and `04_tasks.md`. Otherwise write only what the task needs:
 
-- `analysis-index.md` in the output root: always, when anything is written. It holds request and scope, mode and status, summary, impact classification, findings, sources (provenance table), traceability, `Required next:`, and the version-history entry.
+- `analysis-index.md` in the output root: always, when anything is written. It holds request and scope, mode and status, summary, impact classification, findings, conflicts, sources (provenance table), traceability, `Required next:`, review areas, and the version-history entry.
 - `programs/<MEMBER>.md`: for each directly impacted program analyzed in depth (per-program template). `jobs/<JOB>.md` for each job analyzed step by step.
 - `impact.md`, `traceability.md`: only when the section would be too long for the index (thresholds in analysis-output).
 - `implementation.md`, `tasks.md`: only when the user asks for implementation implications or a task breakdown.
@@ -49,9 +49,9 @@ Start with the output root path (or "No files written"). Then, in this order:
 1. **Analyzed:** objective and scope, in two to four lines.
 2. **Mode:** full or partial, with the reason.
 3. **Files written:** created or updated files in the output root.
-4. **Impact:** counts in one line — for example `3 direct, 5 indirect, 2 potential (details in analysis-index.md)`.
-5. **Conflicts:** count or "None found" (details in `analysis-index.md`).
+4. **Impact:** counts in one line — for example `3 direct, 5 indirect, 2 potential (details in analysis-index.md)`, or `impact.md` when that file was created.
+5. **Conflicts:** count or "None found in the reviewed artifacts" (details in `analysis-index.md`, Conflicts).
 6. **Overall confidence:** label and 0-100 score, with a one-line justification.
 7. **`Required next:`** in the full format from [traceability](../instructions/traceability.instructions.md), Blocking first. Omit it only when nothing is missing.
 
-Reviewed-artifact list, full per-artifact impact entries, and areas for future review live in `analysis-index.md`; do not restate them in chat.
+Reviewed artifacts (`analysis-index.md`, Sources), full per-artifact impact entries (Impact classification, or `impact.md`), and areas for future review (Review areas) live in the files; do not restate them in chat.

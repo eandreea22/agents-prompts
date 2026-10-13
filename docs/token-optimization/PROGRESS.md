@@ -2,6 +2,8 @@
 
 Status log for the token optimization + Zowe bracket-folder initiative. See `TASKS.md` for the task list and `CHANGES.md` for before/after details.
 
+> **Corrections (2026-10-13).** Paths are pre-move (root `.github/` became `simple-agents/.github/` in 09c275c). Line counts recounted from git 2ee9f10: baseline 409 (not 412), first pass −58 (−14.2%), both passes 539 → 479 (−60, −11.1%), agent-loaded context 274 → 221 (−53, −19.3%). "Zero rules removed" and "every rule preserved" were not accurate: see the corrections at the top of `CHANGES.md` for the four removed rules, now restored on branch `fix/skills-lab`. Token and quality figures are Inference. Not validated in the current environment.
+
 ## 2026-10-07
 
 - Initiative opened.

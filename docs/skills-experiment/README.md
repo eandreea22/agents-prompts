@@ -1,11 +1,11 @@
 # Skills-experiment initiative — overview
 
-This folder tracks the **skills-based architecture experiment** performed on 2026-10-07/08. The initiative preserves the production Copilot customization in `simple-agents/.github/` unchanged and adds two parallel folders at the repository root:
+This folder tracks the **skills-based architecture experiment** performed on 2026-10-07/08. The initiative kept the production Copilot customization unchanged and added two parallel folders at the repository root. The layout has changed since then:
 
-- **`../../simple-agents/`** — a verbatim snapshot of the production implementation (17 files + 2 docs). Not loaded by Copilot; captured for comparison.
-- **`../../copilot-skills-lab/`** — an experimental skills-based alternative (49 files). Not loaded by Copilot; intended as a design artifact for evaluation.
+- **`../../simple-agents/`** — originally a verbatim snapshot (17 files + 2 docs). Since 09c275c it is the **production** folder: the Copilot files live in `simple-agents/.github/` and load when you add `simple-agents/` as a workspace folder.
+- **`../../copilot-skills-lab/`** — the experimental skills-based alternative (49 files at the time). It is now an **opt-in** workspace folder with its own `.github/` (agent, prompts and `.github/skills/`), fixed in commit 13d605d on branch `fix/skills-lab`. See [copilot-skills-lab/README.md](../../copilot-skills-lab/README.md) to open it and [ADDING-A-SKILL.md](../../copilot-skills-lab/ADDING-A-SKILL.md) to extend it.
 
-The production implementation continues to work exactly as before.
+Add only one of the two folders per VS Code window; both together load two conflicting rule sets. Users of the old layout must now add `simple-agents/` instead of the repository root.
 
 ## What's in this folder
 
@@ -47,6 +47,6 @@ The sibling folder [`../token-optimization/`](../token-optimization/README.md) t
 
 ## Status
 
-Initiative complete as of 2026-10-08. All deliverables shipped (verifiable in `IMPLEMENTATION.md`). Nothing in the production implementation changed.
+Initiative complete as of 2026-10-08. All deliverables shipped (verifiable in `IMPLEMENTATION.md`). Nothing in the production rules changed during the initiative; the later layout move (09c275c) and the lab fixes (13d605d) are logged in `PROGRESS.md`.
 
 Next step is user-driven: decide whether to adopt any portion of the lab per `../../copilot-skills-lab/migration/recommendations.md`.
