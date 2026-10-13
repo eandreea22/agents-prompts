@@ -1,8 +1,6 @@
 # Shared terminology — mainframe glossary
 
-Short definitions of mainframe terms used across skills. Reference-only: skills do not need to read this unless an uncommon term appears in a user request.
-
-For a longer, repo-wide glossary with cross-links to rules and standards, see `../../references/glossary.md`.
+Short definitions of mainframe and lab terms used across skills. Reference-only: skills do not need to read this unless an uncommon term appears in a user request.
 
 ## Programming artifacts
 
@@ -61,5 +59,42 @@ For a longer, repo-wide glossary with cross-links to rules and standards, see `.
 ## Zowe and workspace
 
 - **Zowe Explorer** — VS Code extension that connects to z/OS. Can download members locally or add a data-set folder to the workspace.
-- **`[QUALIFIER]DATASET.NAME`** — the display-name convention of a temporarily-added Zowe data-set folder in the workspace (e.g., `[SDEV]HLQ.SRC.COBOL`).
+- **Zowe data-set folder** — a workspace folder added via Zowe Explorer "Add to Workspace" (`zowe-ds` scheme). Display name `[QUALIFIER]DATASET.NAME` (e.g., `[SDEV]HLQ.SRC.COBOL`). Read via `listDirectory` + `readFile`; search coverage there is Unknown. See `shared/references/workspace-inputs.md`.
+- **`documents/`** — usual folder for business documents converted to Markdown.
+- **`analysis/`** — usual folder where documentation-generation writes analysis files.
 - **Workspace** — VS Code's multi-root view. The analysis folder plus the Copilot customization folder, used as separate workspace roots.
+
+## Lab building blocks
+
+- **Agent** — a Copilot persona in a `*.agent.md` file. The lab has a thin router, `orchestrator`.
+- **Prompt** — a Copilot Chat slash command in a `*.prompt.md` file. Selects the agent and the entry skill.
+- **Skill** — a workflow module under `.github/skills/<name>/` (`SKILL.md` + optional `references/`, `templates/`, `examples/`).
+- **Shared reference** — a rule used by two or more skills, kept once under `shared/` and read on demand.
+
+## Evidence model
+
+- **Confirmed / Inference / Unknown** — the three labels, with an optional 0-100 confidence score. Definitions in `shared/references/evidence-rules.md`.
+- **Full mode** — documentation and relevant source are sufficiently available.
+- **Partial mode** — documentation or source is incomplete; analysis continues with limited scope and lower confidence.
+- **Status terms** (never interchanged): `Implemented`, `Reviewed`, `Compiled`, `Tested`, `Production validated`.
+
+## Output artifacts
+
+- **`analysis-index.md`** — one per analysis set: request and scope, mode, summary, impact classification, findings, Sources, traceability, `Required next:`, version history.
+- **`programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`** — per-artifact analysis files.
+- **Project set** — the `01`-`07` files: overview, analysis, implementation plan, tasks, progress, open questions, anomalies. Marked `Set type: project` in `analysis-index.md`.
+- **`Required next:`** — missing artifacts and decisions, Blocking then Non-blocking. Format in `shared/templates/required-next-format.md`.
+- **Finding format** — the five-field structure for significant findings. See `shared/templates/finding-format.md`.
+
+## Project-set IDs and states
+
+- **IDs:** `REQ-nn` (requirement; `REQ-01` is the change itself), `Q-nn` (open question), `TSK-nn` (task), `ANO-nnn` (anomaly). Never renumbered, never deleted.
+- **Phase:** `Analysis`, `Development`, `Testing`, `Closed`.
+- **Anomaly status:** `New` -> `Analyzing` -> `Fix proposed` -> `Awaiting retest` -> `Closed`; any status -> `Rejected` with a reason.
+- **Severity:** `Blocking`, `Major`, `Minor`, `Cosmetic`.
+
+## Fixed phrases
+
+- **`To be confirmed`** — accompanies an Unknown value needing confirmation.
+- **`Not validated in the current environment.`** — closes any recommendation or behavior claim not validated.
+- **`Original not checked - To be confirmed`** — accompanies a statement confirmed only in a Markdown copy of source.

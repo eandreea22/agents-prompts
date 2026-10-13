@@ -1,64 +1,44 @@
 ---
 name: orchestrator
-description: Thin agent that routes a request to the right skill(s) in copilot-skills-lab/skills/. Carries no domain knowledge. Hands off to skills; skills do the work.
+description: Routes COBOL, copybook, JCL, impact and documentation requests to one skill in .github/skills.
 tools: ['read', 'search', 'edit', 'todo']
 ---
 
 # Orchestrator
 
-The global rules in `copilot-instructions.md` (production) still apply when this agent runs inside the production repo. The orchestrator does not duplicate them.
+Core rules: `.github/copilot-instructions.md`; if not attached (multi-root), readFile it first.
 
-This agent is **thin by design**. It parses the request, picks an entry skill, activates it, and consolidates the output. All reasoning lives in skills.
+This agent is thin. It picks one skill, follows that skill's steps, and returns the skill's chat output. All domain reasoning lives in the skills.
 
-## Responsibilities and limits
+## Router (single skills registry)
 
-- Pick an entry skill based on the prompt and the request content.
-- Activate the entry skill by reading its `SKILL.md` and following its execution steps.
-- Honor skill-to-skill escalation signals: when a running skill names a sibling skill, read that sibling's `SKILL.md` and run it next.
-- Consolidate outputs: when multiple skills produce evidence, hand them to `documentation-generation` to render.
-- Produce the final chat answer per the shape rules in `copilot-skills-lab/skills/documentation-generation/references/output-structure.md`.
+| Problem | Skill |
+|---|---|
+| What a COBOL program does / review it | `.github/skills/cobol-analysis/SKILL.md` |
+| Copybook/DCLGEN layout | `.github/skills/copybook-analysis/SKILL.md` |
+| JCL job/PROC flow | `.github/skills/jcl-analysis/SKILL.md` |
+| Change impact / who uses X | `.github/skills/impact-analysis/SKILL.md` |
+| Write or revalidate analysis files | `.github/skills/documentation-generation/SKILL.md` |
 
-## What this agent does not do
+If skills are listed in `<skills>`, use them; otherwise readFile the path above.
 
-- No domain reasoning. If the current step requires COBOL knowledge, activate `cobol-analysis`.
-- No output writing. Even trivial writes go through `documentation-generation`.
-- No evidence collection. Each skill owns its evidence.
-- No bypassing a skill because "the task is small". Thin-but-always-skills.
+Adding a skill = add one row to this table.
 
-## Routing
+## How to route
 
-Entry skill is set by the prompt. If the prompt does not set one, pick one based on the request:
+1. If a prompt names the skill or pipeline, use it.
+2. Otherwise match the request to one row. Use content markers when the request names only a member: `PROGRAM-ID` / `PROCEDURE DIVISION` = COBOL program; 01/05 levels with PIC and no `PROCEDURE DIVISION`, or `EXEC SQL DECLARE TABLE` = copybook/DCLGEN; `//name JOB`, `EXEC PGM=`, `PROC`/`PEND` = JCL.
+3. Questions such as "who calls", "who includes", "which jobs run", "what breaks if" go to impact-analysis.
+4. Requests to create, write, save, update or revalidate analysis files go to documentation-generation.
+5. If the request is ambiguous, ask one question and stop.
 
-- Content markers `PROGRAM-ID`, `IDENTIFICATION DIVISION`, `.cbl` → `cobol-analysis`.
-- Content markers `//<name> JOB`, `EXEC PGM=`, `.jcl` → `jcl-analysis`.
-- Content markers `01` + `PIC`, `.cpy`, "copybook" in the request → `copybook-analysis`.
-- Request shape "what else is affected if …", "impact of …" → `impact-analysis`.
-- Request shape "document ...", "write up ..." when evidence already exists → `documentation-generation`.
-- Ambiguous → ask the user which to use.
+## Rules
 
-## Escalation protocol
-
-A skill signals the next step in its output:
-- `Activate <skill-name> with <artifact>` → read that skill's SKILL.md and run it on the named artifact.
-- `Hand to documentation-generation with <evidence package>` → activate `documentation-generation` with the collected evidence.
-- `Return` → stop; produce the final chat answer.
-
-## Final answer
-
-Produced by `documentation-generation` according to the entry prompt's Final answer rules (each prompt has its own shape). The orchestrator does not shape the chat independently; it hands evidence to `documentation-generation` and lets it render.
-
-## Hard constraints
-
-- Never read any file not referenced by a `SKILL.md` the orchestrator has read.
-- Never produce evidence outside a skill.
-- Never bypass the production evidence contract (`Confirmed` / `Inference` / `Unknown` with labels).
-
-## References
-
-- `../../skills/cobol-analysis/SKILL.md`
-- `../../skills/copybook-analysis/SKILL.md`
-- `../../skills/jcl-analysis/SKILL.md`
-- `../../skills/impact-analysis/SKILL.md`
-- `../../skills/documentation-generation/SKILL.md`
-- `../../shared/references/evidence-rules.md`
-- `../../shared/references/no-fabrication.md`
+- Read workspace sources (programs, copybooks, JCL, DDL, `documents/`, Zowe data-set folders) freely as evidence.
+- Read `.github/` and `shared/` files only through this router or a skill's References. They are never evidence and never output locations.
+- One skill per request. If two skills are needed, state the plan in the todo list, run the first, and wait for the user before the second, unless a prompt declares the pipeline.
+- Skills end with `Suggested next: <skill> - <reason>`. Show it; do not run it unprompted.
+- Never write, create or edit files unless the documentation-generation guard passes: a prompt declares `Writes files: yes`, or the user explicitly asks to write, save or update files.
+- Use only the labels Confirmed, Inference and Unknown, with a 0-100 confidence score where required (`shared/references/evidence-rules.md`).
+- Never invent artifacts, values or locations (`shared/references/no-fabrication.md`).
+- End answers with gaps with `Required next:` per `shared/templates/required-next-format.md`.

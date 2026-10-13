@@ -1,174 +1,140 @@
-# Architecture — copilot-skills-lab
+# Architecture - copilot-skills-lab
 
-Technical description of how the skills-based pattern is organized and how a request flows through it. For the "why" and the evaluation, see `GUIDE.md`. For a walkthrough of a single skill, see `skills/cobol-analysis/SKILL.md`.
+Technical description of how the lab is organized and how a request flows through it. For the rationale and evaluation, see [GUIDE.md](GUIDE.md). For the verified VS Code 1.108.2 facts, see [docs/research.md](docs/research.md). For extending it, see [ADDING-A-SKILL.md](ADDING-A-SKILL.md).
+
+All paths below are relative to the lab root, which is opened as its own workspace folder.
 
 ## Layers
 
-Six layers, each with a distinct role:
-
 ```
 ┌─────────────────────────────────────────────────────┐
+│ 0. Global rules   .github/copilot-instructions.md   │
+├─────────────────────────────────────────────────────┤
 │ 1. Prompt         Copilot slash command             │
 ├─────────────────────────────────────────────────────┤
-│ 2. Orchestrator   Thin agent that routes            │
+│ 2. Orchestrator   Router table = skill registry     │
 ├─────────────────────────────────────────────────────┤
-│ 3. Skill          Workflow module (SKILL.md)        │
+│ 3. Skill          .github/skills/<name>/SKILL.md    │
 ├─────────────────────────────────────────────────────┤
-│ 4. Reference      Lazy-loaded knowledge             │
+│ 4. Reference      Skill-local or shared/, on demand │
 ├─────────────────────────────────────────────────────┤
-│ 5. Template       Reusable output structure         │
+│ 5. Template       Writer skill only                 │
 ├─────────────────────────────────────────────────────┤
 │ 6. Example        Concrete illustration (optional)  │
 └─────────────────────────────────────────────────────┘
 ```
 
-A prompt invokes the orchestrator. The orchestrator picks one or more skills. Each skill has its own small SKILL.md that names the references, templates, and examples it may need; the agent loads those on demand.
+A request reaches the orchestrator (directly or through a prompt). The orchestrator picks **one** skill. The skill's steps name the references, checklists and templates it may need; the agent reads those on demand.
 
-## Layer 1 — prompts
+## Layer 0 - global rules
 
-Thin Copilot Chat command definitions, one per high-level user intent:
+`.github/copilot-instructions.md` (80 lines or fewer) is attached to every request in the workspace folder: scope, evidence labels with confidence bands, no-fabrication summary, fixed wording, security, style. Detail lives in `shared/`; the file points there. Inference (70): in a multi-root window it may not be attached for the lab root, so the orchestrator reads it with `readFile` first when it is missing.
 
-| Prompt | Entry skill | Purpose |
+## Layer 1 - prompts
+
+| Prompt | Entry skill | Writes files |
 |---|---|---|
-| `/analyze-program` | `cobol-analysis` (or `jcl-analysis` if JCL) | Analyze a single COBOL program or JCL job |
-| `/impact-analysis` | `impact-analysis` | Classify artifacts direct/indirect/potential for a change |
-| `/generate-documentation` | `documentation-generation` | Produce an analysis-index.md or project set |
+| `/analyze-program` | `cobol-analysis`, `copybook-analysis` or `jcl-analysis` by content | no |
+| `/impact-analysis` | `impact-analysis`, then writes through `documentation-generation` | yes |
+| `/generate-documentation` | `documentation-generation`; content skills re-validate | yes |
 
-Each prompt is 15–30 lines: frontmatter + a one-paragraph description + "activate orchestrator with entry skill = X". No workflow in the prompt itself.
+Each prompt selects `agent: orchestrator`. Confirmed ([research](docs/research.md#context-references-and-markdown-links-eager-link-finding)): Markdown links in a prompt file are attached eagerly, so a prompt links at most one `SKILL.md` and names others as backticked paths.
 
-## Layer 2 — orchestrator agent
+## Layer 2 - orchestrator
 
-One file: `.github/agents/orchestrator.agent.md`. Role:
+`.github/agents/orchestrator.agent.md`, tools `read`, `search`, `edit`, `todo`. Rules:
 
-1. Parse the user's request.
-2. Identify entry artifact(s) and content markers.
-3. Activate the entry skill named by the prompt.
-4. If the entry skill escalates (e.g., cobol-analysis finds an unresolved copybook and escalates to copybook-analysis), activate the next skill.
-5. Collect each skill's output.
-6. Produce the final consolidated chat answer per the global style rules (counts in chat, details in files).
+1. Read workspace sources freely. Read `.github/` and `shared/` files only through the router or a skill's References; they are never evidence or output.
+2. Pick one skill per request from the router table. If two are needed, state the plan in the todo list and run them one at a time on the user's say-so. If the request is ambiguous, ask one question.
+3. If skills are listed in `<skills>`, use them; otherwise `readFile` the router path.
+4. Never write unless the `documentation-generation` write guard passes.
 
-The orchestrator is **thin** by design. It carries no domain knowledge. All domain reasoning lives in skills.
+Router table (the single skill registry; adding a skill = adding one row):
 
-## Layer 3 — skills
+| Problem | Skill |
+|---|---|
+| What a COBOL program does / review it | `.github/skills/cobol-analysis/SKILL.md` |
+| Copybook/DCLGEN layout | `.github/skills/copybook-analysis/SKILL.md` |
+| JCL job/PROC flow | `.github/skills/jcl-analysis/SKILL.md` |
+| Change impact / who uses X | `.github/skills/impact-analysis/SKILL.md` |
+| Write or revalidate analysis files | `.github/skills/documentation-generation/SKILL.md` |
 
-A **skill** is a self-contained workflow module. Each skill lives in `skills/<name>/` with four parts:
+## Layer 3 - skills
 
 ```
-skills/<name>/
-├── SKILL.md          ← the only file always read when the skill activates
-├── references/       ← lazy-loaded knowledge (read on demand)
-├── templates/        ← output templates (read when producing output)
-└── examples/         ← concrete illustrations (optional)
+.github/skills/<name>/
+├── SKILL.md      read when the skill is chosen
+├── references/   skill-local knowledge, read on demand
+├── templates/    documentation-generation only
+└── examples/     illustrative runs, not rules
 ```
 
-`SKILL.md` itself stays small — target 40–80 lines — and contains only:
+Discovery (Confirmed, 1.108.2): with `chat.useAgentSkills` on, Copilot scans `.github/skills/<dir>/SKILL.md`, reads only `name` and `description`, injects a `<skills>` list, and the model reads the chosen file with `readFile`. Agent mode and `readFile` are required. With the flag off, the router table gives the same paths (router fallback).
 
-- **Purpose** — one paragraph on what the skill does.
-- **Trigger conditions** — when the orchestrator should activate it.
-- **Execution steps** — the ordered workflow, with conditional reference reads.
-- **References, templates, examples** — explicit paths.
+Contract: frontmatter `name` (= folder) and `description` only; description "Use when ... Read-only; answers in chat. Do not use for ... (use <skill>)"; body order Purpose, Inputs, Steps, Stop and ask points, Output (last line `Suggested next: <skill> - <reason>`), References, Hard constraints; 120 lines or fewer. Full contract: [ADDING-A-SKILL.md](ADDING-A-SKILL.md#the-contract-in-one-screen).
 
-The lab ships five skills: `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `documentation-generation`. Each is described in its own `SKILL.md`.
+| Skill | Mode | Reads on demand |
+|---|---|---|
+| `cobol-analysis` | read-only | `cobol-rules.md`, `call-resolution.md`; `shared/checklists/{db2,cics,mq,vsam}.md` by marker; "Forward edges" of `shared/references/dependency-search.md` |
+| `copybook-analysis` | read-only | `layout-rules.md`; forward and nested-COPY part of `shared/references/dependency-search.md` |
+| `jcl-analysis` | read-only | `jcl-rules.md`, `dataset-tracking.md`, `condition-handling.md`; `shared/checklists/vsam.md` for IDCAMS |
+| `impact-analysis` | read-only | `impact-classes.md`, `dependency-trace.md` (chain only); "Reverse lookups" of `shared/references/dependency-search.md`; `shared/templates/finding-format.md` |
+| `documentation-generation` | writer | `output-structure.md`, `provenance.md`, `templates/*.template.md`, `shared/templates/finding-format.md` |
 
-## Layer 4 — references
+All five also reference `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`.
 
-Each skill's `references/` folder holds Markdown files that answer "what are the rules" or "how do I resolve X". They are:
+## Layer 4 - references
 
-- **Not loaded by default.** The SKILL.md says "If condition, read: references/x.md".
-- **Independent.** Each reference is self-contained; it does not require others loaded first.
-- **Small.** 30–100 lines each. If a reference grows beyond that, split it.
+- **Skill-local** - `.github/skills/<name>/references/*.md`. Used by one skill only.
+- **Shared** - `shared/references/` (cross-skill rules), `shared/checklists/` (DB2, CICS, MQ, VSAM), `shared/terminology/` (glossary). A rule used by two or more skills lives here and is referenced, never copied.
 
-Example — `skills/cobol-analysis/references/call-resolution.md` describes how to resolve a `CALL` statement: static vs dynamic, literal vs variable, with examples of how to cite each case. The reference is read only when the skill actually encounters a CALL.
+Each reference is self-contained and 150 lines or fewer. Skills cite them as backticked lab-root-relative paths, never as Markdown links, so nothing is attached eagerly.
 
-Two tiers of references exist:
+## Layer 5 - templates
 
-- **Skill-local** — `skills/<name>/references/*.md`. Specific to one skill.
-- **Shared** — `shared/references/*.md`. Used by multiple skills. Contains cross-cutting rules: evidence model, no-fabrication, security.
+Only `documentation-generation` has `templates/` (program, copybook, job, impact, analysis-index). The shared formats every skill emits are in `shared/templates/`: `required-next-format.md` and `finding-format.md`. Templates are read only when writing.
 
-Plus a repo-wide layer:
+## Layer 6 - examples
 
-- **Root** — `references/*.md`. The glossary, rule summaries, and documentation standards. Stand-alone reference material a reader can consult without entering a skill.
-
-## Layer 5 — templates
-
-Templates define the structure of outputs. Two tiers:
-
-- **Skill-local** — `skills/<name>/templates/*.template.md`. Specific to one skill (e.g., the per-program documentation template owned by documentation-generation).
-- **Shared** — `shared/templates/*.md`. The finding format and the `Required next:` format, both inherited verbatim from the production implementation to keep output comparable.
-
-Templates are **read only when writing output**. They are not part of the skill's reasoning phase.
-
-## Layer 6 — examples
-
-Each skill has one example file (`examples/example-*.md`) that shows a concrete input and the output the skill produced. Examples are **illustrative, not authoritative** — they are not rules the agent follows. A new user reads them to understand what a skill does; the agent does not consult them during a run unless the user explicitly asks for a worked example.
+One `examples/example-01-*.md` per skill shows an illustrative run with synthetic `ZZ` names. Examples are not rules and are not read during a run unless the user asks.
 
 ## Progressive disclosure in practice
 
-The core design principle, implemented as a filesystem shape:
+Run of "explain ZZBILL01":
 
-- The orchestrator loads only `orchestrator.agent.md` and the invoked prompt.
-- The entry skill loads only `SKILL.md`.
-- References, templates, and other skills load **only when the SKILL.md tells the agent to**.
+1. Global rules attached; orchestrator body loaded.
+2. Router (or `<skills>` list) selects `cobol-analysis`; its `SKILL.md` is read.
+3. ZZBILL01's raw source is read per `shared/references/workspace-inputs.md`.
+4. `EXEC SQL` present: `shared/checklists/db2.md` is read. No `EXEC CICS`: the CICS checklist is not.
+5. `COPY` and `CALL` statements are listed via the "Forward edges" section of `shared/references/dependency-search.md`.
+6. Evidence rules and the `Required next:` format are applied.
+7. Chat answer ends with `Suggested next:`. Nothing is written.
 
-Example run of `/analyze-program ZZPROG1`:
+## Skill-to-skill handoff
 
-1. Orchestrator and prompt load. (~70 lines of context.)
-2. Entry skill `cobol-analysis/SKILL.md` loads. (~60 lines.)
-3. The agent reads ZZPROG1's raw source.
-4. The source contains `EXEC SQL`. SKILL.md says: "If `EXEC SQL` present, read `shared/references/db2-conventions.md`." The agent reads that reference (40 lines).
-5. The source contains `COPY ZZCUST01`. SKILL.md says: "If a referenced copybook is not yet analyzed, activate `copybook-analysis`." The orchestrator activates it. `copybook-analysis/SKILL.md` loads (~50 lines).
-6. When writing output, cobol-analysis says: "Use template `skills/cobol-analysis/templates/program-doc.template.md` and the finding format at `shared/templates/finding-format.md`." Those load (~60 lines).
-7. Shared `shared/references/evidence-rules.md` loads once (~40 lines) because every skill cites `Confirmed`/`Inference`/`Unknown`.
+Skills do not activate each other. Each skill ends with one `Suggested next: <skill> - <reason>` line. Examples:
 
-Total context: ~320 lines, selected by the content of the request. Compare the production approach, which loads the full agent (~130 lines) + the applicable domain checklist (~30 lines) + analysis-output (~130 lines) + traceability (~130 lines) + the prompt file (~40 lines) ≈ 460 lines on a comparable run, with less sensitivity to the request content.
+- `cobol-analysis` sees `COPY ZZCUST01` -> suggests `copybook-analysis`.
+- `jcl-analysis` sees `EXEC PGM=ZZBILL01` -> suggests `cobol-analysis`.
+- Any skill, when the user wants files -> suggests `documentation-generation`.
 
-## Escalation between skills
+The orchestrator does not run the suggestion unprompted. The only exception is a prompt's declared pipeline, for example `/impact-analysis` writing its result through `documentation-generation`.
 
-Skills can activate other skills by returning a signal to the orchestrator. The signal names the next skill and the artifact to pass. For example:
+## Write guard
 
-- `cobol-analysis` finds an unanalyzed copybook → signals `copybook-analysis` with the copybook member name.
-- `cobol-analysis` finds a job that invokes this program → signals `jcl-analysis` with the job name (only if the current task benefits from JCL context).
-- Any skill that produces findings → signals `documentation-generation` with the output artifacts to write.
-- `/analyze-program` on a change-impact question → signals `impact-analysis` after the entry skill completes.
-
-Escalation is **opt-in**. A skill does not blindly chain to another; it chains when its workflow explicitly needs the output of another skill. This keeps the context cost proportional to the task.
+`documentation-generation` is the only skill that writes. Its first step is the guard: proceed only when the invoking prompt declares `Writes files: yes` or the user explicitly asks to create, write, save, update or revalidate files. Otherwise answer in chat and stop.
 
 ## Shared evidence model
 
-Every skill labels its claims identically. The definitions live in `shared/references/evidence-rules.md`:
-
-- `Confirmed` — directly evidenced in raw source read during this run; citation required.
-- `Inference` — reasoned from evidence, from an earlier analysis, from documentation, or from a user statement. Carries 0–100 confidence.
-- `Unknown` — not determinable. Comes as `Unknown (not analyzed)` or `Unknown (assumed: …)`.
-
-This is the same model as the production approach; skills do not vary from it. See `shared/references/evidence-rules.md`.
-
-## Human checkpoints
-
-Preserved from the production design:
-
-- **Empty prompt input** → ask what to analyze.
-- **Multiple matching earlier analyses** → list and ask.
-- **Existing dependency analysis** → ask whether to reuse as Inference or re-read source.
-
-The orchestrator does not add new checkpoints. Skills do not add new checkpoints. Checkpoints only arise where the current design has them.
+Defined once in `shared/references/evidence-rules.md`: Confirmed (seen in raw source read in this run, with citation), Inference (reasoned, with 0-100 confidence), Unknown (not determinable; documentation gaps use `To be confirmed`).
 
 ## Output location and shape
 
-Identical to the production approach:
+Defined in `.github/skills/documentation-generation/references/output-structure.md`: output root resolution, `analysis-index.md`, `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`, `impact.md`, `traceability.md`, project set 01-06.
 
-- Output root: user-given path → existing matching `analysis-index.md` → fallback `analysis/<slug>/`.
-- Files: `analysis-index.md`, `programs/<MEMBER>.md`, `jobs/<JOB>.md`, project set `01`–`07` as appropriate.
-- Chat answer: output root path, counts, overall confidence, `Required next:`.
+## Out of scope
 
-The point of the lab is to change *how the agent works internally*, not *what the user sees*.
-
-## What is explicitly out of scope
-
-- **Migration tooling.** No scripts to convert `simple-agents/.github/` to this structure.
-- **Automated validation.** No tests or linters for skills.
-- **Multi-agent coordination.** Only one orchestrator; it drives skills sequentially.
-- **Dynamic skill registration.** Skills are known at design time; the orchestrator reads them from a fixed list.
-- **Caching or memoization.** Each run reads what it needs; no persistent cache across runs.
-
-See `GUIDE.md` for the evaluative discussion of this architecture — strengths, weaknesses, risks, and the question of whether to migrate.
+- Migration tooling and automated tests (static checks are listed in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#static-validation)).
+- Multi-agent coordination: one orchestrator, one skill at a time.
+- Dynamic skill registration: the router table is edited by hand.
+- Caching across runs.

@@ -2,7 +2,7 @@
 
 Every claim produced by any skill carries one of three labels. The agent cites the source and, for non-Confirmed items, gives a 0–100 confidence score with a one-line justification.
 
-Identical semantics to the production rules in `simple-agents/.github/copilot-instructions.md`. Lab-wide; referenced from every SKILL.md that writes output.
+Lab-wide; referenced from every SKILL.md.
 
 ## Labels
 

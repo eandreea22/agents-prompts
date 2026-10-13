@@ -18,7 +18,7 @@ Side-by-side evaluation of the two patterns against the dimensions in `task.md` 
 | Aspect | simple-agents | copilot-skills-lab |
 |---|---|---|
 | Evidence rules | In copilot-instructions.md + mentioned in each prompt. Minor restatement in some prompts (now resolved). | In `shared/references/evidence-rules.md`; every skill references it. No duplication. |
-| Required-next format | In copilot-instructions.md (minimum) + traceability.instructions.md (full). Deliberate dual-location for chat-only answers. | In `shared/templates/required-next-format.md` + `skills/documentation-generation/references/required-next-format.md` (operational detail). Deliberate split. |
+| Required-next format | In copilot-instructions.md (minimum) + traceability.instructions.md (full). Deliberate dual-location for chat-only answers. | In `shared/templates/required-next-format.md` only (numbering, "where it appears" and the question body merged there). Single home. |
 | Finding format | In copilot-instructions.md pointer + traceability.instructions.md detail. | In `shared/templates/finding-format.md`; skills reference it. No duplication. |
 
 **Verdict:** both approaches have **small, deliberate duplications**. The lab is cleaner in principle but introduces its own split (shared/ vs. skill-local). Difference is marginal.
@@ -30,7 +30,7 @@ Measured in loaded Markdown lines; actual token cost scales with content.
 | Scenario | simple-agents loaded context | copilot-skills-lab loaded context |
 |---|---|---|
 | `/document-program ZZPROG1` — plain COBOL batch, 2 copybooks, 0 CICS/DB2/MQ | ~400 lines (copilot-instructions + agent + prompt + cobol.instructions + analysis-output + traceability) | ~250 lines (orchestrator + prompt + cobol-analysis SKILL + cobol-rules reference + 1 shared reference + 1 template) |
-| `/document-program ZZPROG1` — CICS + DB2 + MQ + copybooks | ~550 lines (adds cics + db2 + mq instructions) | ~400 lines (adds embedded-exec reference) |
+| `/document-program ZZPROG1` — CICS + DB2 + MQ + copybooks | ~550 lines (adds cics + db2 + mq instructions) | ~400 lines (adds `shared/checklists/db2.md`, `cics.md`, `mq.md`) |
 | `/project-analysis <5-artifact change>` | ~700 lines (adds project-output) | ~500 lines (adds impact-analysis skill + documentation-generation references) |
 | Simple chat question, no files | ~250 lines (copilot-instructions + agent + no prompt required) | ~90 lines (orchestrator only, no skill activated) |
 
@@ -43,10 +43,10 @@ Measured in loaded Markdown lines; actual token cost scales with content.
 | X | simple-agents | copilot-skills-lab |
 |---|---|---|
 | The evidence model | `copilot-instructions.md` Evidence labels section | `shared/references/evidence-rules.md` |
-| COBOL review rules | `cobol.instructions.md` | `skills/cobol-analysis/references/cobol-rules.md` |
-| How CALL statements resolve | Scattered: cobol.instructions.md (brief) + no dedicated file | `skills/cobol-analysis/references/call-resolution.md` (dedicated) |
-| How a dependency is reused on a re-run | Agent's Workflow step 4 (added recently) | `skills/cobol-analysis/SKILL.md` step 4 + reused across skills |
-| How JCL condition handling works | `jcl.instructions.md` (brief) | `skills/jcl-analysis/references/condition-handling.md` (dedicated) |
+| COBOL review rules | `cobol.instructions.md` | `.github/skills/cobol-analysis/references/cobol-rules.md` |
+| How CALL statements resolve | Scattered: cobol.instructions.md (brief) + no dedicated file | `.github/skills/cobol-analysis/references/call-resolution.md` (dedicated) |
+| How a dependency is reused on a re-run | Agent's Workflow step 4 (added recently) | `.github/skills/cobol-analysis/SKILL.md` step 4 + reused across skills |
+| How JCL condition handling works | `jcl.instructions.md` (brief) | `.github/skills/jcl-analysis/references/condition-handling.md` (dedicated) |
 
 **Verdict:** **lab wins on discoverability** when the user knows the question kind. Each concern has a dedicated file. simple-agents concentrates the knowledge; lab spreads it. Spreading helps when the specific concern is clear, hurts when the user doesn't know where to start.
 
@@ -74,7 +74,7 @@ Measured in loaded Markdown lines; actual token cost scales with content.
 
 | simple-agents | copilot-skills-lab |
 |---|---|
-| Low: 1 agent file + 5 prompts + 11 instructions = 17 files. Each file has a clear role. | Medium–high: 1 orchestrator + 3 prompts + 5 skill folders (each with references, templates, examples) + shared + references = ~50 files. The layer pattern must be understood. |
+| Low: 1 agent file + 5 prompts + 11 instructions = 17 files. Each file has a clear role. | Medium–high: 1 orchestrator + 3 prompts + 5 skill folders (each with references, templates, examples) + shared = ~50 files. The layer pattern must be understood. |
 
 **Verdict:** **simple-agents wins on complexity.** Fewer concepts, fewer files, no orchestration logic to debug.
 
