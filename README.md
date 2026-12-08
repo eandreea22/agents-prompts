@@ -17,6 +17,8 @@ This repository holds GitHub Copilot customization files for evidence-based anal
 
 **Primary: multi-root workspace.** Clone this repository once. In VS Code, open your analysis folder, then run **File > Add Folder to Workspace...** and add the `agents-prompts/simple-agents` folder (not the repo root). Save the workspace (**File > Save Workspace As...**) so you can reopen it. VS Code discovers `.github/` at the root of each workspace folder, so with `simple-agents/` added the agent, prompts, and instructions load without copying, and `git pull` keeps them current.
 
+**One rule set per window.** Add exactly one of `simple-agents/` or `copilot-skills-lab/` as a workspace folder per VS Code window; both together load two conflicting rule sets. The skills lab is opt-in and experimental: see [copilot-skills-lab/README.md](copilot-skills-lab/README.md) to open it and [copilot-skills-lab/ADDING-A-SKILL.md](copilot-skills-lab/ADDING-A-SKILL.md) to extend it.
+
 **Fallback: copy.** If the multi-root setup does not load the instructions (see section 10), copy the `simple-agents/.github/` folder of this repository to the root of your analysis folder (so it sits there as `.github/`). Copies do not update themselves: copy again after every `git pull`.
 
 **Workspace trust.** Trust the workspace when VS Code asks (**Manage Workspace Trust**). Several chat settings are ignored in an untrusted workspace.
@@ -114,7 +116,7 @@ More cases and how to report issues: [guide/07-troubleshooting.md](guide/07-trou
 
 | Symptom | Check |
 |---|---|
-| `cobol-analyst` or the prompts are missing | `agents-prompts` (or the copied `simple-agents/.github/`) must be a workspace-folder root, not a subfolder. The workspace must be trusted. Reload the window |
+| `cobol-analyst` or the prompts are missing | `agents-prompts/simple-agents` (or `agents-prompts/copilot-skills-lab` for the lab, or the analysis folder holding the copied `.github/`) must be a workspace-folder root; the repo root itself does not work. Only one of `simple-agents/` and `copilot-skills-lab/` per window. The workspace must be trusted. Reload the window |
 | Answers ignore the rules; References does not list `copilot-instructions.md` | Check that the setting `github.copilot.chat.codeGeneration.useInstructionFiles` is enabled (default). In a multi-root workspace, attach `copilot-instructions.md` manually (**Add Context**) or use the copy fallback (section 3) |
 | A domain checklist is not used | Ask the agent to read it, for example "read the DB2 checklist". Then adjust `applyTo` (section 9) |
 | A tool is disabled or missing in the tool picker | Your organization may restrict it. Enable it in **Configure Tools** if allowed; otherwise report it to your administrator |

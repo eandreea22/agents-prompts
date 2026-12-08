@@ -2,21 +2,23 @@
 
 Complete inventory of files created and the rationale for each. For status over time, see `PROGRESS.md`. For the task breakdown, see `TASKS.md`.
 
+> **Layout update.** This inventory records the state of 2026-10-08. Commit 09c275c moved the production files from the repository root `.github/` into `simple-agents/.github/` and removed the flat snapshot copies, so `simple-agents/` is now the production folder, not a snapshot. Commit 13d605d (branch `fix/skills-lab`) restructured the lab into an opt-in workspace folder with `.github/agents/`, `.github/prompts/` and `.github/skills/`; the lab paths below are pre-restructure. Current lab layout: [copilot-skills-lab/README.md](../../copilot-skills-lab/README.md).
+
 ## File inventory
 
-### `simple-agents/` — snapshot (19 files)
+### `simple-agents/` — snapshot (19 files), now production
 
-Snapshot of the production implementation. Verbatim copies of 17 Copilot files plus two original documents.
+Originally a snapshot of the production implementation: verbatim copies of 17 Copilot files plus two original documents. Since 09c275c the flat copies are gone and the 17 Copilot files live under `simple-agents/.github/`.
 
-| File | Lines | Role | Source |
+| File (current path) | Lines | Role | Source |
 |---|---|---|---|
-| `simple-agents/README.md` | 32 | Snapshot explainer | New |
+| `simple-agents/README.md` | 32 | Folder explainer (was snapshot explainer) | New |
 | `simple-agents/GUIDE.md` | 240 | Architectural guide to the production pattern | New |
-| `simple-agents/agents/cobol-analyst.agent.md` | — | Snapshot | `.github/agents/cobol-analyst.agent.md` |
-| `simple-agents/prompts/*.prompt.md` (5) | — | Snapshot | `.github/prompts/*.prompt.md` |
-| `simple-agents/instructions/*.md` (11) | — | Snapshot | `.github/copilot-instructions.md` + `.github/instructions/*.instructions.md` |
+| `simple-agents/.github/agents/cobol-analyst.agent.md` | — | Production agent | Root `.github/agents/cobol-analyst.agent.md` (moved in 09c275c) |
+| `simple-agents/.github/prompts/*.prompt.md` (5) | — | Production prompts | Root `.github/prompts/*.prompt.md` (moved in 09c275c) |
+| `simple-agents/.github/copilot-instructions.md` + `simple-agents/.github/instructions/*.instructions.md` (11) | — | Production instructions | Root `.github/` (moved in 09c275c) |
 
-### `copilot-skills-lab/` — experimental architecture (46 files)
+### `copilot-skills-lab/` — experimental architecture (49 files)
 
 New content, zero duplication of production files.
 

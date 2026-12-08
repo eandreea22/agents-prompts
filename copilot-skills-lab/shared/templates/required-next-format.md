@@ -1,8 +1,6 @@
-# Shared template — Required next format
+# Shared template - Required next format
 
-Every analysis that has gaps ends with a `Required next:` block in chat and mirrors it in the analysis file (or in `06_open_questions.md` for a project set).
-
-Identical to the production format in `simple-agents/.github/instructions/traceability.instructions.md`. Referenced from every skill that may produce gaps.
+Every analysis that has gaps ends with a `Required next:` block in chat. When files are written (documentation-generation only), the block is mirrored in `analysis-index.md`, or in `06_open_questions.md` for a project set. Read before writing `Required next:`.
 
 ## Full format
 
@@ -21,19 +19,33 @@ Non-blocking
 2. ...
 ```
 
-## Rules
+## Fields
 
-- **Order:** `Blocking` first, `Non-blocking` second. Items are numbered continuously (`1`, `2`, …).
-- **Blocking** — without the item, no Confirmed or Inference conclusion can be reached on an in-scope question.
-- **Non-blocking** — every other missing item. Improves confidence or completeness but does not block the analysis.
-- **Type** — the artifact kind: `COBOL`, `Copybook`, `JCL`, `PROC`, `DB2`, `VSAM`, `CICS`, `MQ`, `Document`, `Decision`.
-- **Category** — one of the five values listed. Do not invent new categories.
-- **Retrieve** — name the dataset/member or Zowe path **only if visible** in the workspace or stated by the user. Otherwise write `Unknown - To be confirmed`. Never invent a library name.
-- **Owner** — suggest only if inferable. Otherwise `Unknown`.
+- **Type:** `COBOL`, `Copybook`, `JCL`, `PROC`, `DB2`, `VSAM`, `CICS`, `MQ`, `Document`, `Decision`. Do not invent types.
+- **Category:** exactly one of the five values; pick the closest, do not combine or invent.
+- **Reason:** where the item is referenced or why its absence matters (for example "called from ZZBILL01 / 2100-CALC-AMOUNT").
+- **Needed to determine:** the specific conclusion that cannot be reached without it (for example "whether ZZREPT02 uses the changed field").
+- **Retrieve:** the dataset/member or Zowe path only if visible in the workspace or stated by the user; otherwise `Unknown - To be confirmed`. Never invent a library name. For members in a Zowe data-set folder, see `shared/references/workspace-inputs.md`.
+- **Owner:** only if inferable (for example DBA for DDL, BA for business rules); otherwise `Unknown`.
 
-## Minimum format (chat-only, no files written)
+## Blocking vs Non-blocking
 
-For a simple chat answer where no file was created, the agent can use a shorter form:
+- **Blocking:** without the item, no Confirmed or Inference conclusion can be reached on an in-scope question.
+- **Non-blocking:** every other item; it improves confidence or completeness.
+- Err on the side of Non-blocking. Blocking means "I cannot finish".
+
+## Numbering
+
+- **Non-project runs:** continuous numbering `1`, `2`, ...; Blocking first, then Non-blocking. A re-run restarts at `1`.
+- **Project set** (`Set type: project` in `analysis-index.md`): stable `Q-nn` IDs replace the sequential numbers. Never renumbered; new items get the next free number; resolved items change Status instead of being deleted.
+
+## Where it appears
+
+- **Chat answer:** always, if gaps exist. Blocking items in full. When a file was written, Non-blocking items may be given as a count plus "see analysis-index.md".
+- **`analysis-index.md`:** the full register (Blocking and Non-blocking) under `## Required next`.
+- **Project set:** the full register in `06_open_questions.md`; chat and the index list Blocking items only, give the Non-blocking count, and point to `06_open_questions.md`.
+
+## Minimum format (chat only, no files written)
 
 ```text
 Required next:
@@ -47,12 +59,27 @@ Non-blocking
 2. ...
 ```
 
-Use the minimum format only when nothing was written to the workspace. If any file was created, the full format is required.
+Use the minimum format only when nothing was written. If any file was created, use the full format.
+
+## Project-set Q-nn body
+
+Each item in `06_open_questions.md` extends the full fields:
+
+```text
+Q-nn [Blocking | Non-blocking]
+<full Required next fields>
+Status: Open | Answered | Obsolete
+Answer: <filled by the user on re-run>
+Date: YYYY-MM-DD (raised) / YYYY-MM-DD (answered)
+```
+
+The user writes answers in `Answer:`. On the next run, documentation-generation reads this file first and applies the answers.
 
 ## Never request
 
-- IBM-supplied or system members. See `shared/references/no-fabrication.md` for the non-exhaustive list.
-- Items already in the Sources table or already analyzed in a prior run.
+- IBM-supplied or system members (list in `shared/references/no-fabrication.md`).
+- Items already in the Sources table or already analyzed.
+- Items resolved in an earlier entry; mark those `Answered` and move on.
 
 ## Example
 
@@ -64,7 +91,7 @@ Blocking
    Category: missing source artifact
    Reason: called from ZZBILL01 / 2100-CALC-AMOUNT
    Needed to determine: rate lookup and return-code behavior
-   Retrieve: Zowe Explorer > Data Sets > <library>(ZZRATE02) (library Unknown - To be confirmed); download to `programs/`
+   Retrieve: Zowe Explorer > Data Sets > <library>(ZZRATE02) (library Unknown - To be confirmed); add the data set to the workspace or download the member
    Owner: developer
 
 Non-blocking
@@ -75,7 +102,3 @@ Non-blocking
    Retrieve: ask the business analyst
    Owner: BA
 ```
-
-## Project set exception
-
-In a project set (`Set type: project` in `analysis-index.md`), the full register is maintained in `06_open_questions.md` with `Q-nn` IDs. Chat answers list Blocking items only, give the count of Non-blocking, and link to `06_open_questions.md`. IDs are never renumbered; items transition to `Answered` / `Obsolete` instead of being deleted.

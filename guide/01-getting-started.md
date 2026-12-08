@@ -25,6 +25,8 @@ The agent, the prompts, and the instructions live in `agents-prompts/simple-agen
 
 `git pull` in `agents-prompts` keeps the files current; nothing needs to be copied.
 
+**One rule set per window.** Add exactly one of `simple-agents/` or `copilot-skills-lab/` as a workspace folder per VS Code window; both together load two conflicting rule sets. The skills lab is opt-in and experimental: see [copilot-skills-lab/README.md](../copilot-skills-lab/README.md) to open it and [ADDING-A-SKILL.md](../copilot-skills-lab/ADDING-A-SKILL.md) to extend it.
+
 **Option B (fallback): copy `simple-agents/.github/`**
 
 Use this if the multi-root setup does not load the instructions (see [Troubleshooting](07-troubleshooting.md#instructions-are-not-applied)).

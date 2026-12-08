@@ -11,7 +11,7 @@ Used by `/project-analysis` and `/log-anomaly`, and by any prompt that finds `Se
 2. Otherwise `analysis/` at the root of the workspace folder that holds `documents/` (or the analyzed sources if there is no `documents/`); files go directly in it.
 3. If `analysis/analysis-index.md` exists for a different project, ask the user, or use `analysis/<project-slug>/`.
 
-Edit only files inside the project root.
+Never write into `.github/`. Never edit sources; write only in the output root (the project root).
 
 ## File set
 
@@ -67,7 +67,7 @@ Every row is backed by a reference block in `## Evidence`. No row without a requ
 - Cite `Source:`, `Paragraph:`, `Line: src:<n>` (`md:<n>` only if Markdown was read), then the current text verbatim, then the proposed text.
 - COBOL fixed format: columns 1-6 sequence area kept as in the source, column 7 indicator (`*`, `-`, `D`, or space), Area A columns 8-11 (division, section, paragraph names, FD, 01/77 levels), Area B columns 12-72 (statements, subordinate levels); nothing past column 72.
 - JCL: nothing past column 71; continue an operand by ending the line after a comma and resuming in columns 4-16 on a `//` line; comments as `//*`.
-- Snippet status never goes beyond `Proposed`.
+- Never edit sources. Snippet status never goes beyond `Proposed`.
 
 ## 04_tasks.md
 

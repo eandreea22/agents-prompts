@@ -1,47 +1,43 @@
 ---
 name: generate-documentation
-description: Produce or update an analysis-index.md and its sibling files from evidence already gathered or from a fresh walk. Thin wrapper that activates the orchestrator with documentation-generation as entry.
-argument-hint: Subject to document (program, job, change id) or path to an analysis to update
+description: Create or revalidate analysis files (analysis-index.md and its sibling files) for a program, copybook, job or change.
+argument-hint: Subject to document (program, copybook, job, change id) or path to an existing analysis-index.md
 agent: orchestrator
 tools: ['read', 'search', 'edit', 'todo']
 ---
 
-Produce or update analysis documentation. Routes to the orchestrator in `copilot-skills-lab/.github/agents/orchestrator.agent.md`.
+Create or update analysis documentation with the [documentation-generation](../skills/documentation-generation/SKILL.md) skill.
 
-Two modes:
-- **Fresh** — the subject has no existing analysis. Entry skill is `cobol-analysis` or `jcl-analysis` (orchestrator picks by content), with `documentation-generation` as the terminal step.
-- **Update** — an existing `analysis-index.md` matches the subject. Entry skill is `documentation-generation`; it loads the existing file as a hypothesis, re-validates with the content skills as needed, and writes updates in place.
+Writes files: yes
 
 ## Input
 
-- Subject is the text after `/generate-documentation`: a program id, a job name, a change id, or a path to an existing `analysis-index.md`.
+- Subject is the text after `/generate-documentation`: a program id, copybook, job name, change id, or a path to an existing `analysis-index.md`.
 - If empty, ask one question: what to document.
 
-## Flow (fresh mode)
+## Modes
 
-1. Orchestrator detects content markers.
-2. `cobol-analysis` (or `jcl-analysis`) activates. Executes its full workflow.
-3. Escalations as needed (copybook-analysis, impact-analysis).
-4. `documentation-generation` activates with the full evidence package.
-5. Writes files, registers each in the index, appends version-history entry, renders chat answer.
+- **Fresh:** no existing `analysis-index.md` matches the subject.
+- **Update:** an existing `analysis-index.md` matches; treat it as a hypothesis per `shared/references/evidence-rules.md`.
 
-## Flow (update mode)
+## Pipeline (declared)
 
-1. Orchestrator detects a matching `analysis-index.md`.
-2. `documentation-generation` activates in update mode.
-3. Loads the existing index + file set.
-4. Re-validates each conclusion against current sources (treats earlier analysis as hypothesis per `shared/references/evidence-rules.md`).
-5. Reclassifies conclusions as still confirmed / partly confirmed / changed / unsupported / obsolete.
-6. Updates files in place; appends version-history entry.
+1. Gather or re-validate evidence with the matching content skill:
+   - COBOL program: `.github/skills/cobol-analysis/SKILL.md`
+   - Copybook or DCLGEN: `.github/skills/copybook-analysis/SKILL.md`
+   - JCL job or PROC: `.github/skills/jcl-analysis/SKILL.md`
+   - Change or "who uses X": `.github/skills/impact-analysis/SKILL.md`
+2. Run `.github/skills/documentation-generation/SKILL.md` to write the files, register each in the index, and append a version-history entry.
+3. In update mode, reclassify each earlier conclusion as still confirmed, partly confirmed, changed, unsupported or obsolete, and update files in place.
 
 ## Final answer
 
 Start with the output root path. Then:
 
-1. **Documented** (fresh) or **Revalidated** (update): the subject + scope + mode.
+1. **Documented** (fresh) or **Revalidated** (update): subject, scope and mode.
 2. **Files written:** created or updated files.
-3. (Update only) **Results:** counts of still confirmed / partly confirmed / changed / unsupported / obsolete conclusions.
-4. **Overall confidence:** label and 0-100 score with justification; for update mode, show previous and current.
-5. **`Required next:`** full format, Blocking first.
+3. Update only: **Results:** counts per reclassification status.
+4. **Overall confidence:** label and 0-100 score with justification; in update mode, previous and current.
+5. **`Required next:`** per `shared/templates/required-next-format.md`, Blocking first.
 
-Full per-artifact details live in the files; do not restate in chat.
+Per-artifact detail stays in the files.

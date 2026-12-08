@@ -1,0 +1,106 @@
+# Adding a skill
+
+How to add a sixth (or later) skill to this lab without breaking routing. Read [README.md](README.md) first for the layout and [docs/research.md](docs/research.md) for the verified 1.108.2 facts behind the rules below.
+
+## Why skills live in `.github/skills/`
+
+- Confirmed ([research](docs/research.md#agent-skills-11082-versus-1109)): in VS Code 1.108.2, Copilot discovers Agent Skills only in `.github/skills/<dir>/SKILL.md` (plus `.claude/skills/` and user-profile folders, which this lab does not use). Discovery reads only `name` and `description` and injects a `<skills>` list; the model then reads the chosen `SKILL.md` with `readFile`.
+- Confirmed: discovery needs the experimental setting `chat.useAgentSkills` (default off), Agent mode, and the `readFile` tool. Inference (70): the organisation's "Editor preview features" policy must also allow it.
+- Router fallback: when the flag is off, nothing is discovered. The orchestrator's router table (`.github/agents/orchestrator.agent.md`) names the same `SKILL.md` paths, so the agent reads them with `readFile` anyway. The router table is the single skill registry; a skill missing from it is invisible when the flag is off.
+- That is why `skill-template/` sits outside `.github/skills/`: a template inside it would be discovered as a real skill.
+
+## The contract in one screen
+
+- Folder `.github/skills/<name>/` with `SKILL.md`, optional `references/`, `examples/`; `templates/` only for the writer (`documentation-generation`). `name` is kebab-case and equals the folder name.
+- Frontmatter has exactly two keys: `name` and `description`. No `triggers:`.
+- Description formula, at most 1024 characters (aim for 600 or fewer): `Use when <problem + content markers + typical asks>. <Read-only; answers in chat. | Writes files only when ...>. Do not use for <X> (use <skill>), ...`
+- Body order: Purpose (4 lines or fewer; read-only or writer), Inputs (point to `shared/references/workspace-inputs.md`), Steps (numbered; "If <marker>, read `<path>`"), Stop and ask points, Output (last line `Suggested next: <skill> - <reason>`), References (backticked lab-root-relative paths, no Markdown links), Hard constraints.
+- Every skill references `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`.
+- Write guard: only `documentation-generation` writes, and only when a prompt declares `Writes files: yes` or the user explicitly asks to write, save or update files.
+- No automatic chaining: a skill ends with `Suggested next:`; the orchestrator does not run it unprompted (a prompt's declared pipeline is the only exception).
+- Shared vs local: a rule used by two or more skills lives in `shared/` and is referenced, never copied.
+- Budgets: `SKILL.md` 120 lines or fewer; each reference 150 or fewer; agent body 100 or fewer; `copilot-instructions.md` 80 or fewer.
+- Paths: backticked, relative to the lab root (`.github/skills/...` or `shared/...`). No `../`.
+
+## Checklist
+
+1. Copy `skill-template/` to `.github/skills/<name>/`. Set `name` to the folder name. Delete `references/README.md` and every "Guidance:" line.
+2. Write the description with the formula. Compare it with the disjointness table below: the new "Use when" must not overlap any existing row. Add a row for the new skill.
+3. Update each overlapping neighbour's "Do not use for ... (use <name>)" clause so routing points both ways.
+4. Add one row to the router table in `.github/agents/orchestrator.agent.md`.
+5. Reference shared rules from `shared/` (the four mandatory files plus any checklist the skill reads by marker). If you need a rule another skill already holds locally, move it to `shared/` and update both skills.
+6. Check the size budgets.
+7. Decide read-only (default) or writer. A second writer is a design change: discuss it first; otherwise suggest `documentation-generation`.
+8. Add a test scenario row to the table below and run it (V1 and V2 in [README.md](README.md#verification)).
+9. Optional: add a prompt in `.github/prompts/` only if users need a fixed entry point. Set `agent: orchestrator`, state `Writes files: yes|no`, and link at most one `SKILL.md` (prompt links are attached eagerly).
+
+## Trigger disjointness table
+
+| Skill | Subject and markers | Owns | Hands off to |
+|---|---|---|---|
+| `cobol-analysis` | One COBOL program: `IDENTIFICATION DIVISION`, `PROGRAM-ID`, `PROCEDURE DIVISION` | Purpose, control flow, paragraphs, its own `CALL`/`COPY`, embedded DB2/CICS/MQ, VSAM file handling, error handling, review findings | Copybook/DCLGEN -> `copybook-analysis`; job/PROC -> `jcl-analysis`; callers, users, change effect -> `impact-analysis`; files -> `documentation-generation` |
+| `copybook-analysis` | One copybook or DCLGEN: 01/05 levels with `PIC` and no `PROCEDURE DIVISION`, or `EXEC SQL DECLARE TABLE` | Layout, offsets, byte sizes, COMP/COMP-3, `REDEFINES`, `OCCURS DEPENDING ON`, 88-levels, nested `COPY` | Program -> `cobol-analysis`; who includes it, what a change breaks -> `impact-analysis`; files -> `documentation-generation` |
+| `jcl-analysis` | One job or PROC: `//name JOB`, `EXEC PGM=`, `EXEC PROC`, `PROC`/`PEND`, `DD`, `INCLUDE MEMBER` | Steps, programs run (incl. `IKJEFT01` `RUN PROGRAM`, IDCAMS/SORT cards), DD-to-dataset, DISP and GDG, `COND`/`IF`, restart | Program a step runs -> `cobol-analysis`; which jobs run X or use dataset Y -> `impact-analysis`; files -> `documentation-generation` |
+| `impact-analysis` | A proposed change, or "who uses / what is affected by X" | Direct/indirect/potential classification, traceability chain, all reverse lookups | Explaining one artifact -> the matching content skill; files -> `documentation-generation` |
+| `documentation-generation` | Explicit request to create, write, save, update or revalidate analysis files | `analysis-index.md`, `programs/`, `copybooks/`, `jobs/`, `impact.md`, `traceability.md`, project set 01-06; the only writer | Any chat-only analysis -> the matching analysis skill |
+
+## Test scenarios
+
+The sample names come from the skills' `examples/` files. The lab ships no source: place synthetic members with these names in the workspace (for example `programs/`, `jcl/`, `proc/`, `documents/`) before testing. Results are Not validated in the current environment.
+
+| Skill | Request | Expected | Negative check |
+|---|---|---|---|
+| `cobol-analysis` | "Explain what ZZBILL01 does" | References shows `.github/skills/cobol-analysis/SKILL.md`; answer in chat; `COPY ZZCUST01`, `COPY ZZDAT01`, `CALL 'ZZRATE02'` listed; DB2 checklist read because of `EXEC SQL` | No files written |
+| `copybook-analysis` | "Show the record layout of ZZCUST01 with offsets" | `copybook-analysis` selected; offsets, COMP-3 size, 88-levels | Does not list including programs (that is impact-analysis) |
+| `jcl-analysis` | "Walk through the steps of job ZZBILJOB" | `jcl-analysis` selected; STEP02 `EXEC ZZBPROC` resolved or listed as Required next; DD-to-dataset table | Does not analyze ZZBILL01 logic; suggests `cobol-analysis` |
+| `impact-analysis` | "Who includes ZZCUST01?" / "Impact of widening CUST-STATUS in ZZCUST01" | `impact-analysis` selected; ZZBILL01, ZZREPT02 classified with labels; search coverage stated | No files written unless asked |
+| `documentation-generation` | `/generate-documentation ZZBILL01` | Guard passes (prompt declares `Writes files: yes`); `analysis-index.md` and `programs/ZZBILL01.md` written | "Explain ZZBILL01" without a write request never reaches this skill |
+
+## Suggested pilot: `trace-dependencies`
+
+A good first extension is a read-only `trace-dependencies` skill: "Use when the user asks for the forward dependency graph of one artifact (what a program, job or copybook pulls in: COPY, nested COPY, SQL INCLUDE, CALL, CICS LINK/XCTL, DD/DSN, tables, queues) ... Do not use for who uses an artifact (use impact-analysis) or for explaining one artifact (use cobol-analysis, copybook-analysis, jcl-analysis)."
+
+- Inference (70): its edge types and statuses already exist in the "Forward edges" section of `shared/references/dependency-search.md`, so the skill needs little local knowledge.
+- Watch the overlap: the content skills also list their own forward edges. Narrow them to "direct edges of one artifact" and give `trace-dependencies` the transitive graph, then update all four neighbours' "Do not use" clauses (checklist step 3).
+
+## Static validation
+
+Run from the lab root (the `copilot-skills-lab/` folder) in Git Bash. Each check should print nothing, unless noted.
+
+```bash
+# 1. Forbidden paths and keys (hits allowed only in README.md, GUIDE.md, migration/)
+git grep -n -E '\.\./|copilot-skills-lab/|simple-agents|^triggers:|db2-conventions' -- . \
+  ':!README.md' ':!GUIDE.md' ':!migration/' ':!docs/' ':!ADDING-A-SKILL.md'
+
+# 2. Every backticked .github/ or shared/ path exists
+git grep -h -o -E '`(\.github|shared)/[^`<>*{]+\.md`' -- . | tr -d '`' | sort -u \
+  | while read -r p; do [ -f "$p" ] || echo "missing: $p"; done
+
+# 3. name = folder, exactly 2 frontmatter keys, description rules
+for f in .github/skills/*/SKILL.md; do
+  d=$(basename "$(dirname "$f")")
+  fm=$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f' "$f")
+  [ "$(printf '%s\n' "$fm" | grep -c -E '^[a-z-]+:')" = 2 ] || echo "$f: frontmatter keys != 2"
+  printf '%s\n' "$fm" | grep -q "^name: $d\$" || echo "$f: name != $d"
+  desc=$(printf '%s\n' "$fm" | sed -n 's/^description: //p')
+  [ ${#desc} -le 1024 ] || echo "$f: description > 1024"
+  case "$desc" in *"Use when"*"Do not use"*) ;; *) echo "$f: formula";; esac
+done
+
+# 4. Router rows = skill folders (both lists should match)
+ls .github/skills
+grep -o -E '\.github/skills/[a-z-]+/SKILL\.md' .github/agents/orchestrator.agent.md | sort -u
+
+# 5. No Markdown links in skills or their references
+git grep -n -E '\]\([^)]+\)' -- .github/skills
+
+# 6. Budgets
+for f in .github/skills/*/SKILL.md; do [ $(wc -l < "$f") -le 120 ] || echo "$f"; done
+for f in .github/skills/*/references/*.md shared/*/*.md; do [ $(wc -l < "$f") -le 150 ] || echo "$f"; done
+wc -l .github/agents/orchestrator.agent.md .github/copilot-instructions.md   # <=100 body, <=80
+
+# 7. LF only
+git grep -l -I $'\r' -- .
+```
+
+Check 1 excludes the human docs that describe the forbidden patterns. Review their hits by hand: they must be prose about history or comparison, never live instructions.

@@ -1,215 +1,189 @@
 # Guide: the skills-based architectural pattern
 
-This guide explains the skills-based architectural pattern used in `copilot-skills-lab/` and compares it to the "simple agents" pattern used in production (snapshot in `../simple-agents/`, companion guide at `../simple-agents/GUIDE.md`).
+This guide explains the skills-based pattern used in this lab and compares it to the "simple agents" pattern in `simple-agents/` (its own guide is `simple-agents/GUIDE.md` in the repository).
 
-For the technical mechanics — layers, escalation, progressive disclosure in practice — see `architecture.md`. This document focuses on the pattern itself: why it exists, what it changes, where it helps, and where it may not.
+For the technical mechanics (layers, routing, progressive disclosure in practice) see [architecture.md](architecture.md). To extend the lab, see [ADDING-A-SKILL.md](ADDING-A-SKILL.md). This document focuses on the pattern itself: why it exists, what it changes, where it helps and where it may not.
 
 ---
 
 ## 1. In one paragraph
 
-Instead of one large agent that carries the entire workflow, the lab splits the workflow into **small skills**. Each skill is a self-contained Markdown module with a clear purpose, trigger conditions, and execution steps. Knowledge the skill may need — rules, reference material, templates — lives next to the skill but is **loaded only when the workflow requires it**. A thin orchestrator agent decides which skill to activate based on the request content; skills can escalate to each other when their workflow needs cross-domain help. The point is **progressive disclosure**: the agent reads only what the current question actually needs, not a monolithic agent file with every rule up front.
+Instead of one large agent that carries the entire workflow, the lab splits the workflow into **small skills** stored as Agent Skills in `.github/skills/<name>/SKILL.md`. Each skill is a Markdown module with a clear purpose, a description that says when to use it and when not to, and numbered steps. Knowledge a skill may need (rules, checklists, templates) lives next to it or in `shared/` and is **read only when a step asks for it**. A thin orchestrator agent picks one skill per request from its router table, which is the single skill registry. Skills never run each other: each ends with a `Suggested next:` line and the user decides. The point is **progressive disclosure**: the agent reads only what the current question needs.
 
 ---
 
 ## 2. The core design principles
 
-Six principles shape the pattern. All six come from `task.md` Phase 4 and are enforced throughout the lab.
-
 ### 2.1 Small core skills
 
-Each `SKILL.md` is 40–80 lines. It contains only purpose, trigger conditions, execution steps, and references to external material. Large knowledge bases do not live inside `SKILL.md` — they live in sibling `references/` files that are loaded only when the skill's workflow needs them.
+Each `SKILL.md` is 120 lines or fewer and follows a fixed order: Purpose, Inputs, Steps, Stop and ask points, Output, References, Hard constraints. Frontmatter holds only `name` and `description`, the two keys Copilot 1.108.2 reads. Large knowledge does not live in `SKILL.md`; it lives in `references/` files (150 lines or fewer each) read on demand.
 
-Why: the SKILL.md is read every time the skill activates. The references are read only when the workflow branches into their topic.
+Why: `SKILL.md` is read every time the skill is chosen. References are read only when the workflow branches into their topic.
 
 ### 2.2 Separate workflow from knowledge
 
-- **Skills** describe *what to do* and *when to do it*.
-- **References** describe *the rules* — COBOL conventions, JCL semantics, copybook layout rules, documentation standards.
-- **Templates** describe *output structure*.
-- **Examples** illustrate *what a run looks like*.
+- **Skills** describe *what to do* and *when*.
+- **References and checklists** describe *the rules*: COBOL conventions, JCL semantics, layout rules, DB2/CICS/MQ/VSAM checklists.
+- **Templates** describe *output structure*. Only the writer skill, `documentation-generation`, owns templates.
+- **Examples** illustrate *what a run looks like*. They are not rules.
 
-A reader looking for "how do I resolve a dynamic CALL in COBOL?" opens `skills/cobol-analysis/references/call-resolution.md`. A reader looking for "when does the agent read that reference?" opens `skills/cobol-analysis/SKILL.md`. The two questions are answered in different files.
+A reader asking "how do I resolve a dynamic CALL?" opens `.github/skills/cobol-analysis/references/call-resolution.md`. A reader asking "when does the agent read that reference?" opens `.github/skills/cobol-analysis/SKILL.md`.
 
 ### 2.3 Progressive disclosure
 
-Nothing is preloaded. The orchestrator loads the agent file and the prompt file. The entry skill loads its `SKILL.md`. From there, every reference, template, and sibling skill is read **only if the workflow explicitly calls for it**.
+Two levels, both model-driven:
 
-Example: `skills/cobol-analysis/SKILL.md` contains lines like `If the program contains EXEC SQL, read: shared/references/db2-conventions.md`. Programs without `EXEC SQL` never pay that reading cost.
+1. **Skill selection.** With `chat.useAgentSkills` on, Copilot lists every skill's `name` and `description`; the model reads only the matching `SKILL.md`. With the flag off, the orchestrator's router table does the same job.
+2. **Conditional reads inside a skill.** Steps say "If <marker>, read `<path>`". Example: `.github/skills/cobol-analysis/SKILL.md` says to read `shared/checklists/db2.md` only if the program contains `EXEC SQL`. Programs without `EXEC SQL` never pay that cost.
 
 ### 2.4 Explicit execution branches
 
-Skills name the branches in their workflow explicitly. Each branch names the reference or sibling skill it needs. This makes the workflow auditable: a reviewer can read a `SKILL.md` and see every path the agent could take, with the knowledge each path requires.
+Each conditional step names the reference it needs. A reviewer can read a `SKILL.md` and see every path the agent could take, with the knowledge each path requires.
 
-### 2.5 Strong terminology
+### 2.5 Disjoint triggers
 
-Concepts are introduced only when they improve consistency: *evidence-first*, *source of truth*, *dependency trace*, *impact radius*, *execution path*, *progressive disclosure*, *human-in-the-loop*, *vertical slice*. These terms appear in `SKILL.md` and references, where they shape behavior. They are not sprinkled through documentation for style.
+Each description states "Use when ..." and "Do not use for ... (use <skill>)". The five descriptions are written to be disjoint (see the table in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#trigger-disjointness-table)). Reverse lookups ("who uses X") belong only to `impact-analysis`; writing files belongs only to `documentation-generation`.
 
-### 2.6 Human checkpoints only where they matter
+### 2.6 Write guard and no automatic chaining
 
-Confirmation steps appear only when a user decision would materially change the result (empty prompt input, multiple candidate analyses, dependency reuse). Skills do not add chatter.
+- Four skills are read-only and answer in chat.
+- `documentation-generation` writes only when a prompt declares `Writes files: yes` or the user explicitly asks to write, save or update files.
+- A skill ends with `Suggested next: <skill> - <reason>`. The orchestrator does not run it unprompted; a prompt's declared pipeline is the only exception.
 
-### 2.7 Context efficiency
+### 2.7 Human checkpoints only where they matter
 
-Prefer references over duplication. Prefer modular workflows over monolithic prompts. Prefer reusable components over repeated instructions. Keep instruction sets small while maintaining reliability.
+Each skill has a short "Stop and ask points" section: no subject or an ambiguous subject, multiple candidate analyses, reuse of an earlier analysis. Skills do not add chatter.
 
-This is the operational consequence of the first six principles.
+### 2.8 Context efficiency
 
----
-
-## 3. The six layers
-
-Repeated from `architecture.md` because it's load-bearing for the rest of this guide:
-
-1. **Prompt** — Copilot slash command. Thin: ~20 lines.
-2. **Orchestrator agent** — routes requests to skills. Thin: ~40 lines.
-3. **Skill** (`SKILL.md`) — workflow module. Small: ~50 lines.
-4. **Reference** — lazy-loaded knowledge. Medium: 30–100 lines each.
-5. **Template** — output structure. Small-to-medium: 20–60 lines each.
-6. **Example** — concrete illustration. Optional. Medium: 50–100 lines.
-
-Each layer has a distinct role. A reviewer can learn the pattern by reading one file per layer in ~30 minutes.
+Prefer references over duplication: a rule used by two or more skills lives once in `shared/`. Keep each file inside its size budget.
 
 ---
 
-## 4. A worked example — how a request flows
+## 3. The layers
 
-Request: `/analyze-program ZZPROG1`.
+1. **Global instructions** - `.github/copilot-instructions.md`, 80 lines or fewer, attached to every request.
+2. **Prompt** - Copilot slash command. Thin: selects the orchestrator, names the entry skill, declares `Writes files`.
+3. **Orchestrator agent** - router table and rules. 100 lines or fewer.
+4. **Skill** (`SKILL.md`) - workflow module. 120 lines or fewer.
+5. **Reference / checklist** - knowledge read on demand. 150 lines or fewer each.
+6. **Template** - output structure, writer skill only.
+7. **Example** - concrete illustration, optional.
 
-1. **Prompt loads** (`.github/prompts/analyze-program.prompt.md`). Says: activate orchestrator, entry skill = `cobol-analysis`.
-2. **Orchestrator loads** (`.github/agents/orchestrator.agent.md`). ~40 lines of routing rules.
-3. **Entry skill loads** (`skills/cobol-analysis/SKILL.md`). ~60 lines. Lists trigger conditions, execution steps, and reference pointers.
-4. The agent reads **ZZPROG1's raw source** from the workspace.
-5. **Marker detection.** The source contains `EXEC SQL`. SKILL.md says: "If `EXEC SQL`, read `references/embedded-exec.md`." The agent reads it.
-6. **Copybook reference.** The source has `COPY ZZCUST01`. SKILL.md says: "For each referenced copybook, if an analysis file exists, offer reuse (per `shared/references/evidence-rules.md`); otherwise activate `copybook-analysis`." The agent asks the user; user says "re-read source". The orchestrator activates `copybook-analysis` with ZZCUST01.
-7. **Child skill runs.** `copybook-analysis/SKILL.md` loads, reads ZZCUST01's layout, returns a short result.
-8. **Documentation generation.** The parent skill (cobol-analysis) now has everything it needs. SKILL.md says: "Produce output using `documentation-generation`." The orchestrator activates documentation-generation.
-9. **Templates load.** `documentation-generation/SKILL.md` loads, then reads `templates/analysis-index.template.md` and `templates/finding.template.md` only when it actually starts writing.
-10. **Shared evidence rules.** `shared/references/evidence-rules.md` loads once — every skill cites `Confirmed`/`Inference`/`Unknown`.
-11. **Output written.** `analysis-index.md` + `programs/ZZPROG1.md`.
-12. **Chat answer.** Output root path, counts, confidence, `Required next:`. No restatement of file content.
+---
 
-Context cost at the end: ~320 lines of instruction (orchestrator + 3 skills + 4 references + 1 template + shared evidence rules), plus the actual source files read. If the request had been simpler (no `EXEC SQL`, no copybook), the embedded-exec and copybook-analysis layers would never have loaded.
+## 4. A worked example - how a request flows
+
+Request: `/analyze-program ZZBILL01` (chat only).
+
+1. **Prompt loads** (`.github/prompts/analyze-program.prompt.md`). It selects the orchestrator, declares `Writes files: no`, and names the three content skills by path.
+2. **Orchestrator** reads the source, sees `PROGRAM-ID`, and picks `cobol-analysis` from its router table (or Copilot's `<skills>` list offers it when the flag is on).
+3. **Skill loads** (`.github/skills/cobol-analysis/SKILL.md`).
+4. The agent reads **ZZBILL01's raw source** following `shared/references/workspace-inputs.md`.
+5. **Marker detection.** The source contains `EXEC SQL`; the skill reads `shared/checklists/db2.md`.
+6. **Forward edges.** `COPY ZZCUST01`, `COPY ZZDAT01`, `CALL 'ZZRATE02'` are listed using the "Forward edges" section of `shared/references/dependency-search.md`. Missing members go to `Required next:` per `shared/templates/required-next-format.md`.
+7. **Labels.** Every claim is Confirmed, Inference or Unknown per `shared/references/evidence-rules.md`.
+8. **Chat answer.** Purpose, flow, dependencies, findings, `Required next:`, and a last line such as `Suggested next: copybook-analysis - ZZCUST01 layout drives the billing fields`.
+9. **Nothing is written.** If the user then asks for files, `/generate-documentation ZZBILL01` routes to `documentation-generation`, whose guard passes because the prompt declares `Writes files: yes`.
+
+If the program had no `EXEC SQL`, the DB2 checklist would never load.
 
 ---
 
 ## 5. What stays identical to the simple-agents approach
 
-The lab deliberately preserves the properties that make the production implementation trustworthy:
+- **The evidence model** - Confirmed / Inference / Unknown with 0-100 confidence. See `shared/references/evidence-rules.md`.
+- **No fabrication** - same prohibitions. See `shared/references/no-fabrication.md`.
+- **`Required next:` format** - see `shared/templates/required-next-format.md`.
+- **Finding format** - see `shared/templates/finding-format.md`.
+- **Provenance record and traceability chain** - same columns.
+- **Output file structure** - `analysis-index.md`, per-artifact files, project set.
+- **French** - French request, French chat answer; files keep English labels and headings (`shared/references/french.md`).
+- **State in files, not in agent memory.**
 
-- **The evidence model** — `Confirmed` / `Inference` / `Unknown` with 0–100 confidence scores and a one-line justification. Identical. See `shared/references/evidence-rules.md`.
-- **No fabrication** — same prohibitions. See `shared/references/no-fabrication.md`.
-- **`Required next:` format** — same minimum and full formats. See `shared/templates/required-next-format.md`.
-- **Finding format** — same five fields. See `shared/templates/finding-format.md`.
-- **Provenance record** — same eight columns.
-- **Traceability chain** — same column order.
-- **Output file structure** — same `analysis-index.md`, same per-program/per-job files, same project-set `01`–`07`.
-- **Chat answer structure** — same at-a-glance signals + action items, same "no restating files in chat" rule.
-- **French-language rule** — same conditional: French request → French response using canonical translations.
-- **State in files, not in agent memory** — same core invariant. The lab moves what's in the agent file around; it does not change where state lives.
-
-Side-by-side comparison is fair precisely because outputs are shape-identical.
+Side-by-side comparison is fair because outputs are shape-identical.
 
 ---
 
 ## 6. What changes
 
-The *internals* of how the agent gets to the output.
+### Monolithic agent -> thin orchestrator + skills
 
-### Monolithic agent → thin orchestrator + skills
+The production `cobol-analyst` agent carries the whole workflow in one file. The lab splits it into an orchestrator (router + rules) and five skills. Only the chosen skill is read.
 
-The production `cobol-analyst` agent is a single ~130-line file. Every run loads all of it. The lab splits that into:
+### Rules in always-on instruction files -> rules read on demand
 
-- Orchestrator (~40 lines, always loaded).
-- Entry skill (~60 lines, always loaded for a given prompt).
-- Child skills (loaded only when escalated to).
+Production attaches output and traceability instructions whenever they apply. The lab keeps that detail in `shared/` and skill references, read only by the step that needs it.
 
-For simple requests, the lab loads less. For complex requests, the lab loads roughly the same as the current approach plus a small orchestrator overhead.
+### Domain checklists auto-attached -> checklists read by marker
 
-### Rules inline in instruction files → rules in references loaded on demand
+Production attaches `db2`, `cics`, `mq`, `vsam` instructions by `applyTo` pattern. The lab keeps them in `shared/checklists/` and reads each one only when its marker appears.
 
-The production approach reads `analysis-output.instructions.md` and `traceability.instructions.md` on every run that writes output — ~260 lines together. The lab splits those into smaller references loaded only when the current step touches them. For example, the provenance record is loaded only when the agent is about to write a Sources table.
+### Prompts carry workflow steps -> prompts carry routing and the write declaration
 
-### Domain checklists auto-attached → skills with explicit workflows
-
-The production design routes to `cobol.instructions.md` / `jcl.instructions.md` / etc. by content marker, but each checklist is attached as a whole. The lab recasts each domain as a skill with its own workflow, so the agent does not load (for example) the full JCL checklist when analyzing a pure COBOL program.
-
-### Prompts carry workflow steps → prompts carry nothing but routing
-
-Production prompts are 30–60 lines each with their own numbered steps. Lab prompts are ~20 lines: "activate orchestrator, entry skill = X". The workflow lives in skills.
+Lab prompts name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
 
 ---
 
 ## 7. Strengths
 
-- **Scales to more domains without bloating the agent.** Add a new skill folder; register it with the orchestrator. The agent file doesn't grow.
-- **Lazy loading is explicit.** You can trace what gets loaded under what conditions by reading the skills. No implicit `applyTo` guessing.
-- **Each layer has one job.** Reviewers can audit the pattern by reading one file per layer.
-- **Skills can be versioned independently.** A refined COBOL rule set affects only `skills/cobol-analysis/`.
-- **Easier to add specialized sub-workflows.** For example, a new `cobol-restructure-analysis` skill alongside `cobol-analysis` doesn't require touching the main agent.
-- **Natural fit for cross-cutting concerns.** The evidence model, finding format, and `Required next:` format live in `shared/` and are referenced by every skill without duplication.
-- **Progressive disclosure saves tokens on simple requests** — a program with no `EXEC SQL`, no copybooks, no JCL callers loads nothing beyond the entry skill.
+- **Scales to more domains without growing the agent.** Add a skill folder and one router row ([ADDING-A-SKILL.md](ADDING-A-SKILL.md)).
+- **Lazy loading is explicit.** Conditional reads are written in the steps.
+- **Each layer has one job.**
+- **Skills can be versioned independently.**
+- **Cross-cutting rules live once** in `shared/`.
+- **Native discovery when available.** With `chat.useAgentSkills` on, Copilot's own skill list supports routing; with it off, the router table still works.
+- **Safe by default.** Read-only unless the write guard passes.
 
 ---
 
 ## 8. Weaknesses and risks
 
-The lab's structural improvements come with real costs. The honest ones:
+- **Routing is a new failure mode.** The wrong skill can be picked. Disjoint descriptions and the router table reduce, not remove, the risk.
+- **Agent Skills are experimental in 1.108.2.** Confirmed: `chat.useAgentSkills` is default off and needs Agent mode with `readFile`. The router fallback covers the flag-off case.
+- **Progressive disclosure depends on model discipline.** If the model reads everything, the saving disappears. Not validated in the current environment.
+- **More files, more surface area** for a first-time reader.
+- **Cross-skill consistency requires discipline.** The shared/ rule and the static checks in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#static-validation) mitigate drift.
+- **No automatic chaining means more user turns** for multi-step work. This is deliberate: the user controls scope and writing.
+- **Testing is per skill** (V1-V3 in [README.md](README.md#verification)).
 
-- **Orchestration overhead.** Every run pays the orchestrator and prompt loading cost (~70 lines). On very simple requests the simple-agents approach can be lighter because the agent file subsumes the orchestrator's role.
-- **Routing is a new failure mode.** The orchestrator can route wrong (pick the wrong entry skill; fail to escalate when it should; over-escalate when it shouldn't). This is an entire class of bugs the production design cannot have.
-- **Progressive disclosure depends on agent discipline.** The agent must respect "read reference X only if condition Y". If Copilot's agent runtime pre-fetches or caches aggressively, the saving disappears. Lab behavior with a real Copilot agent is not yet validated.
-- **More files, more cognitive overhead.** The production design has ~17 files total. The lab has ~50. For a reader learning the system for the first time, that is more surface area.
-- **Cross-skill consistency requires discipline.** With five independent skills, two skills can drift (e.g., one calls a provenance field `Mainframe source`, another calls it `Dataset source`). The production approach has one source of truth per rule.
-- **Escalation can under-explore.** A skill may fail to escalate because its workflow doesn't name the escalation condition precisely enough. The production approach — "the agent carries the full workflow" — makes under-exploration less likely because every rule is in scope at all times.
-- **Harder to onboard new maintainers.** A one-afternoon read of the production files gives a full picture. The lab requires understanding the layer pattern plus five skills plus shared references.
-- **Testing is harder.** Validating that every skill reaches the same evidence contract requires per-skill verification, not one agent-wide pass.
-- **Possible duplication of knowledge.** If two skills both need "how to resolve a JCL symbolic", the knowledge may end up in both skills' references instead of in one shared place. The lab mitigates this with `shared/references/` but relies on discipline.
-
-The lab is not a Pareto improvement over the production approach. It is a different point in a design space.
+The lab is not a Pareto improvement over production. It is a different point in a design space.
 
 ---
 
 ## 9. When to prefer this pattern
 
-- You expect to add **many** workflows over time (ten-plus prompts, five-plus distinct domains).
-- You need **independent versioning** of components — e.g., the COBOL checklist and the JCL checklist evolve on different cycles.
-- Your users invoke specialized sub-workflows frequently and would benefit from clear skill boundaries.
-- You have the discipline to maintain cross-skill consistency without a central agent file.
-- Context cost on simple requests is a problem you cannot solve any other way.
+- You expect to add many workflows or domains over time.
+- You need independent versioning of components.
+- Users ask narrow questions that benefit from clear skill boundaries.
+- You can maintain cross-skill consistency with the shared/ rule and static checks.
+
+## 10. When to prefer the simple-agents pattern
+
+- One tightly scoped domain with a stable workflow.
+- Auditability over modularity.
+- Few maintainers.
+- You cannot enable `chat.useAgentSkills` and do not want to rely on the router fallback.
+
+The decision belongs in [migration/recommendations.md](migration/recommendations.md).
 
 ---
 
-## 10. When to prefer the simple-agents pattern instead
+## 11. Open questions
 
-- You have one tightly scoped domain with a shared workflow.
-- You value **auditability over modularity**.
-- Your workflow set is stable and unlikely to grow fast.
-- You have few maintainers and prefer one agent file over five skill files.
-- You cannot afford orchestration-routing bugs.
-
-The decision belongs in `migration/recommendations.md`, which concludes with a staged recommendation. This guide prepares the reader to understand that decision.
-
----
-
-## 11. Honest open questions
-
-- **Does Copilot's agent runtime actually honor "read reference X only if condition Y"?** The whole progressive-disclosure claim rests on this. Not validated end-to-end in this repository.
-- **Can one orchestrator agent route correctly across five skills without introducing new failure modes?** Needs real runs to answer.
-- **Does the context-cost advantage survive escalation?** On a complex multi-skill run, the lab may end up loading more than the production approach, not less.
-- **Is cross-skill consistency maintainable long-term?** The pattern pushes discipline out from the agent to the maintainers. Whether that trade is net positive depends on team practices.
-
-These questions are intentionally not answered here. They are the subject of the comparison in `migration/comparison.md` and the recommendations in `migration/recommendations.md`.
+- **Does the model honor "read X only if Y"?** Unknown until V1/V2 runs.
+- **Do the five descriptions route correctly with the flag on, and does the router table match with it off?** Unknown until V1/V2.
+- **Is `chat.useAgentSkills` allowed by corporate policy?** Unknown.
+- **Is cross-skill consistency maintainable long-term?** Depends on team practice.
 
 ---
 
 ## 12. What to read next
 
-- **`architecture.md`** — the technical mechanics.
-- **`skills/cobol-analysis/SKILL.md`** — a canonical skill file.
-- **`skills/cobol-analysis/references/call-resolution.md`** — a canonical reference file.
-- **`shared/references/evidence-rules.md`** — the evidence model.
-- **`migration/mapping.md`** — which existing file maps to what in the lab.
-- **`migration/comparison.md`** — side-by-side evaluation.
-- **`migration/recommendations.md`** — the migration decision tree.
-- **`../simple-agents/GUIDE.md`** — the companion for the production approach.
+- [architecture.md](architecture.md) - the mechanics.
+- `.github/skills/cobol-analysis/SKILL.md` - a canonical skill.
+- `.github/skills/cobol-analysis/references/call-resolution.md` - a canonical reference.
+- `shared/references/evidence-rules.md` - the evidence model.
+- [ADDING-A-SKILL.md](ADDING-A-SKILL.md) - extending the lab.
+- [migration/mapping.md](migration/mapping.md), [migration/comparison.md](migration/comparison.md), [migration/recommendations.md](migration/recommendations.md).
+- [docs/research.md](docs/research.md) - verified 1.108.2 facts.

@@ -4,6 +4,8 @@ This guide explains the architectural pattern used by the production Copilot cus
 
 The repository-root `guide/` folder documents how to **use** the implementation day-to-day. This document is about **what it is** as a pattern.
 
+**One rule set per window.** Add exactly one of `simple-agents/` or `copilot-skills-lab/` as a workspace folder per VS Code window; both together load two conflicting rule sets. The skills lab is opt-in: see [../copilot-skills-lab/README.md](../copilot-skills-lab/README.md) and [../copilot-skills-lab/ADDING-A-SKILL.md](../copilot-skills-lab/ADDING-A-SKILL.md).
+
 ---
 
 ## 1. In one paragraph

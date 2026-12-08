@@ -10,6 +10,8 @@ Phases match `task.md` 1–10. Task IDs continue the T-series from the prior tok
 - [x] **T29** — Copy `.github/agents/cobol-analyst.agent.md` into `simple-agents/agents/`.
 - [x] **T30** — Copy all five `.github/prompts/*.prompt.md` into `simple-agents/prompts/`.
 - [x] **T31** — Copy `.github/copilot-instructions.md` and all 10 `.github/instructions/*.instructions.md` into `simple-agents/instructions/`.
+
+Note: T29-T31 superseded by 09c275c (move to simple-agents/.github/). The flat copies were removed and the root `.github/` now lives in `simple-agents/.github/`.
 - [x] **T32** — Write `simple-agents/README.md` (snapshot explainer).
 - [x] **T33** — Write `simple-agents/GUIDE.md` (detailed architectural guide for the production pattern).
 
@@ -40,7 +42,7 @@ Phases match `task.md` 1–10. Task IDs continue the T-series from the prior tok
 ## Verification tasks
 
 - [x] **V1** — `git status`: no existing file modified; only additions.
-- [x] **V2** — Snapshot fidelity: `simple-agents/` files match `.github/` content (both are read-only after capture).
+- [x] **V2** — Snapshot fidelity: `simple-agents/` files match `.github/` content (both are read-only after capture). Superseded by 09c275c (move to simple-agents/.github/): there is no longer a snapshot to compare.
 - [x] **V3** — SKILL.md files ≤ 80 lines (small-core-skills principle).
 - [x] **V4** — No empty placeholder folders.
 - [x] **V5** — All five SKILL.md files include trigger conditions, execution steps, and reference pointers.

@@ -14,7 +14,7 @@ Status log for the skills-experiment initiative. See `TASKS.md` for the task lis
 **Status:** complete.
 
 - Created `simple-agents/` directory structure.
-- Copied 17 files from `.github/` into `simple-agents/`.
+- Copied 17 files from `.github/` into `simple-agents/`. Note: superseded by 09c275c (move to simple-agents/.github/).
 - Wrote `simple-agents/README.md` and `simple-agents/GUIDE.md`.
 - Verified: `git status` shows only new files; no existing file touched.
 - Committed as `c276565` ("Add simple-agents/ snapshot of current Copilot approach"), 19 files, +1435 lines.
@@ -94,7 +94,7 @@ Status log for the skills-experiment initiative. See `TASKS.md` for the task lis
 | Check | Status |
 |---|---|
 | V1 — No existing file modified | Pass (`git status` shows no `modified:` entries) |
-| V2 — Snapshot fidelity | Pass (copies made via `cp`; no in-flight edits) |
+| V2 — Snapshot fidelity | Pass (copies made via `cp`; no in-flight edits). Superseded by 09c275c (move to simple-agents/.github/) |
 | V3 — SKILL.md ≤ 80 lines each | Pass (verified at write time) |
 | V4 — No empty placeholder folders | Pass (every folder has at least one meaningful file) |
 | V5 — SKILL.md structure complete | Pass (purpose + trigger conditions + execution steps + references in every one) |
@@ -113,3 +113,12 @@ Status log for the skills-experiment initiative. See `TASKS.md` for the task lis
 - **Phase D commit:** pending.
 
 Production Copilot behavior is unchanged. Side-by-side evaluation of the two patterns is now available via `simple-agents/GUIDE.md`, `copilot-skills-lab/GUIDE.md`, and the three `copilot-skills-lab/migration/` documents.
+
+## 2026-10-13 — Lab skills fixed and simple-agents review fixes
+
+Branch `fix/skills-lab`.
+
+- Lab skills fixed in commit 13d605d: the lab is an opt-in workspace folder with `.github/agents/orchestrator.agent.md`, three prompts and five skills in `.github/skills/`, plus `shared/`, `skill-template/` and [ADDING-A-SKILL.md](../../copilot-skills-lab/ADDING-A-SKILL.md).
+- simple-agents review fixes (uncommitted at the time of writing): analysis files stay English and only chat prose follows French; restored rules lost in the token optimization (converter-internals rule, Blocking definition in traceability, never-edit-sources in project-output, language clause); Zowe bracket-folder wording; dependency-analysis reuse rules; `## Conflicts` and `## Review areas` in the analysis-index template.
+- Docs updated for the new layout: one of `simple-agents/` or `copilot-skills-lab/` per VS Code window; stale "lab inert" and "snapshot" claims in this folder, `docs/README.md` and `docs/token-optimization/CHANGES.md` corrected.
+- Copilot runs: Not validated in the current environment.

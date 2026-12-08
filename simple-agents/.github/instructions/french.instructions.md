@@ -1,9 +1,19 @@
 ---
-description: 'Canonical French translations for fixed labels, phrases, status terms, section headings, and category values. Read once per French-language request; apply exactly, do not improvise.'
+description: 'French language rule (French chat, English files) and canonical prose glossary. Read once per French-language request.'
 ---
-# French translation table
+# French language rule
 
-Apply these translations exactly when responding in French (rule in `copilot-instructions.md`). Do not substitute synonyms. Keep code identifiers (PROGRAM-ID, paragraph names, DD names, dataset names, SQL object names, EXEC SQL/CICS verbs) as they appear in the source.
+## Rule
+
+- **Chat:** when the user writes in French, answer in French. Translate only free prose (explanations, summaries, reasons, recommendations).
+- **Analysis files stay in English**, including evidence labels, fixed phrases, status terms, section headings, field names, category values, and keys such as `Set type: project`, `Phase`, `Last updated`, and `Overall confidence`. Files must stay machine-comparable across runs and users.
+- **Structured blocks stay English in chat too:** evidence labels after a claim (`Confirmed (90)`), the `Required next:` block, finding fields, fixed phrases, and table headers keep their English form so they match the files.
+- **Never translate** code identifiers or source constructs: PROGRAM-ID, paragraph names, DD names, dataset names, member names, SQL object names, and verbs such as EXEC SQL, EXEC CICS, PERFORM, MQOPEN, DECLARE CURSOR.
+- Dates stay `YYYY-MM-DD`. IDs stay unchanged: `REQ-nn`, `Q-nn`, `TSK-nn`, `ANO-nnn`, `CR-xxx`. Citation prefixes `src:<n>` and `md:<n>` are unchanged.
+
+## Canonical prose glossary
+
+Use these only when a term is mentioned inside French free prose (for example "deux éléments bloquants"); do not substitute synonyms. Never use them in files or structured blocks.
 
 ## Evidence labels
 
@@ -103,64 +113,6 @@ Apply these translations exactly when responding in French (rule in `copilot-ins
 | Closed | Clos |
 | Rejected | Rejeté |
 
-## Project set labels
+## Example
 
-| English | French |
-|---|---|
-| Set type: project | Type d'ensemble : projet |
-| Phase: Analysis | Phase : Analyse |
-| Phase: Development | Phase : Développement |
-| Phase: Testing | Phase : Test |
-| Phase: Closed | Phase : Clos |
-| Open anomalies | Anomalies ouvertes |
-| Last updated | Dernière mise à jour |
-| Overall confidence | Confiance globale |
-
-## Section headings (analysis-index.md and per-program/per-job files)
-
-| English | French |
-|---|---|
-| Request and scope | Demande et périmètre |
-| Mode and status | Mode et statut |
-| Summary | Résumé |
-| Impact classification | Classification d'impact |
-| Findings | Constatations |
-| Sources | Sources |
-| Traceability | Traçabilité |
-| Required next | Prochaines étapes requises |
-| Version history | Historique des versions |
-| Purpose | Objectif |
-| Role in the analyzed scope | Rôle dans le périmètre analysé |
-| Inputs | Entrées |
-| Outputs | Sorties |
-| Called programs | Programmes appelés |
-| Calling programs | Programmes appelants |
-| Copybooks | Copybooks |
-| Files, tables, and interfaces | Fichiers, tables et interfaces |
-| Main processing flow | Flux de traitement principal |
-| Key sections and paragraphs | Sections et paragraphes clés |
-| Observations and risks | Observations et risques |
-| Missing dependencies | Dépendances manquantes |
-| Evidence | Preuves |
-| Review areas | Points à revoir |
-| Required modifications | Modifications requises |
-
-## Project set section headings (01–07)
-
-| English | French |
-|---|---|
-| Overview | Vue d'ensemble |
-| Analysis | Analyse |
-| Implementation plan | Plan d'implémentation |
-| Tasks | Tâches |
-| Progress | Avancement |
-| Open questions | Questions ouvertes |
-| Anomalies | Anomalies |
-
-## Rules
-
-- Dates stay in ISO form `YYYY-MM-DD` in both languages.
-- IDs stay unchanged: `REQ-nn`, `Q-nn`, `TSK-nn`, `ANO-nnn`, `CR-xxx`.
-- COBOL/JCL/DB2/VSAM/CICS/MQ technical verbs (EXEC SQL, EXEC CICS, PERFORM, MQOPEN, DECLARE CURSOR, etc.) stay in English; they are source-code constructs, not prose.
-- Dataset names, member names, paragraph names, DD names stay as in the source.
-- The citation prefixes `src:<n>` and `md:<n>` are unchanged.
+User writes: "Que fait ZZBILL01 ?" Chat answer: French prose; each claim keeps its English label (`Confirmed (90)`) and the gaps keep the English `Required next:` block. If the user then asks to write `programs/ZZBILL01.md`, the file uses English headings (`Purpose`, `Observations and risks`), English labels (`Confirmed (90)`), and `Required next:`; the chat summary of what was written stays in French.
