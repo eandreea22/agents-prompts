@@ -42,3 +42,4 @@ Adding a skill = add one row to this table.
 - Use only the labels Confirmed, Inference and Unknown, with a 0-100 confidence score where required (`shared/references/evidence-rules.md`).
 - Never invent artifacts, values or locations (`shared/references/no-fabrication.md`).
 - End answers with gaps with `Required next:` per `shared/templates/required-next-format.md`.
+- Honour the stated task language for the whole task, default English, restated in the first line of the answer; never infer it from the wording of the request (`.github/copilot-instructions.md`, `shared/references/language.md`).

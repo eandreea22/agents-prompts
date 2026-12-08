@@ -13,6 +13,7 @@ Non-project mode:
 ## Mode and status
 - Mode: full | partial (reason; partial lowers overall confidence, lists missing artifacts, avoids strong conclusions)
 - Overall confidence: <label> (<0-100>) — <justification>
+- Language: en | fr
 - Last updated: YYYY-MM-DD
 
 ## Summary
@@ -75,6 +76,8 @@ The Required next section becomes:
 
 ## Rules
 
+- `Language:` records the task language stated by the user (`en` default). On an update run the recorded value wins unless the user restates it. Narrative prose follows it; headings, table headers, field names, labels and fixed phrases stay English. See `shared/references/language.md`.
+- `## Required next` holds only items with `Status: Open`. A resolved item moves verbatim to `resolved-questions.md`; see `shared/templates/required-next-format.md`.
 - Always keep Version history. Append; never rewrite earlier rows.
 - Never create empty sections. Omit sections that do not apply (e.g., Findings may be empty on a documentation-only run; skip it).
 - Register every created file under Files.

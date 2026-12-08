@@ -37,13 +37,14 @@ Non-blocking
 ## Numbering
 
 - **Non-project runs:** continuous numbering `1`, `2`, ...; Blocking first, then Non-blocking. A re-run restarts at `1`.
-- **Project set** (`Set type: project` in `analysis-index.md`): stable `Q-nn` IDs replace the sequential numbers. Never renumbered; new items get the next free number; resolved items change Status instead of being deleted.
+- **Project set** (`Set type: project` in `analysis-index.md`): stable `Q-nn` IDs replace the sequential numbers. IDs are never renumbered or reused; a new item takes the next free number, never the number of a resolved one. A resolved item is not deleted and not left in place: it is moved verbatim to `resolved-questions.md` (see "Resolving an item").
 
 ## Where it appears
 
 - **Chat answer:** always, if gaps exist. Blocking items in full. When a file was written, Non-blocking items may be given as a count plus "see analysis-index.md".
-- **`analysis-index.md`:** the full register (Blocking and Non-blocking) under `## Required next`.
-- **Project set:** the full register in `06_open_questions.md`; chat and the index list Blocking items only, give the Non-blocking count, and point to `06_open_questions.md`.
+- **`analysis-index.md`:** the full register (Blocking and Non-blocking) under `## Required next`. It holds only items with `Status: Open`.
+- **Project set:** the full register in `06_open_questions.md`, which likewise holds only items with `Status: Open`; chat and the index list Blocking items only, give the Non-blocking count, and point to `06_open_questions.md`.
+- **`resolved-questions.md`:** items that have left the open register. Same output folder as the index, unnumbered on purpose because it is not part of the mandatory `01`-`06` set, and created only when the first item is resolved.
 
 ## Minimum format (chat only, no files written)
 
@@ -73,13 +74,39 @@ Answer: <filled by the user on re-run>
 Date: YYYY-MM-DD (raised) / YYYY-MM-DD (answered)
 ```
 
-The user writes answers in `Answer:`. On the next run, documentation-generation reads this file first and applies the answers.
+The user writes answers in `Answer:`. On the next run, documentation-generation reads the open register first and applies the answers.
+
+Field names stay English in every language: `Status`, `Answer`, `Date`, `Category`, `Type`, and the values `Open`, `Answered`, `Obsolete`, `Blocking`, `Non-blocking`.
+
+## Resolving an item
+
+This applies to both set types: for a project set the open register is `06_open_questions.md`, for a single-artifact set it is the `## Required next` section of `analysis-index.md`.
+
+An item is resolved when its `Answer:` is filled. The writer then, in the same run:
+
+1. Applies the answer (requirement, scope, plan, Sources) as described in `.github/skills/documentation-generation/SKILL.md`.
+2. Sets `Status: Answered`, or `Status: Obsolete` when the answer says the question no longer applies, and completes the answered date.
+3. Moves the whole item verbatim to `resolved-questions.md` and removes it from the open register.
+
+Layout of a moved item - the item as it stood, nothing rewritten:
+
+```text
+Q-nn [Blocking | Non-blocking]
+Category: <one of the five values>
+Type: <Type>
+<the question text and the remaining Required next fields>
+Answer: <the user's answer>
+Date: YYYY-MM-DD (raised) / YYYY-MM-DD (answered)
+Status: Answered | Obsolete
+```
+
+Append in `Q-nn` order. Never reorder the file and never rewrite an earlier entry. An empty `Answer:` stays `Open` and untouched; never invent an answer.
 
 ## Never request
 
 - IBM-supplied or system members (list in `shared/references/no-fabrication.md`).
 - Items already in the Sources table or already analyzed.
-- Items resolved in an earlier entry; mark those `Answered` and move on.
+- Items already resolved: they are listed in `resolved-questions.md`, not in the open register. Do not raise them again under a new `Q-nn`.
 
 ## Example
 

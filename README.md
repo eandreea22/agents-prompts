@@ -49,7 +49,7 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
 | `.github/agents/orchestrator.agent.md` | Thin router agent. Its router table is the **single skill registry**: one row per skill, mapping a problem to a `SKILL.md` path. |
 | `.github/prompts/` | `/analyze-program` (chat only), `/impact-analysis`, `/generate-documentation`. Each selects the orchestrator and declares `Writes files: yes|no`. |
 | `.github/skills/<name>/` | Five skills: `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `documentation-generation`. Each has `SKILL.md`, `references/`, `examples/`; only `documentation-generation` has `templates/`. |
-| `shared/references/` | Cross-skill rules: evidence labels, no-fabrication, security, workspace inputs, dependency search (forward edges and reverse lookups), French chat. |
+| `shared/references/` | Cross-skill rules: evidence labels, no-fabrication, security, workspace inputs, dependency search (forward edges and reverse lookups), task language. |
 | `shared/checklists/` | Domain checklists read by content marker: `db2.md`, `cics.md`, `mq.md`, `vsam.md`. |
 | `shared/templates/` | `Required next:` and finding formats used by every skill. |
 | `shared/terminology/` | Mainframe glossary. |
@@ -78,12 +78,12 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
    | `/impact-analysis` | A change description, a change id, or the artifact under change | `impact-analysis`, then writes through `documentation-generation` | yes |
    | `/generate-documentation` | A subject, or the path to an existing `analysis-index.md` | the matching content skill to gather evidence, then `documentation-generation` | yes |
 
-   An empty prompt, or one naming more than one artifact, gets exactly one question back.
+   An empty prompt, or one naming more than one artifact, gets exactly one question back. To work in French, state `Task language: French` in the request or append `lang: fr` to the argument; unstated means English and the language is never guessed from the wording of the request.
 
 4. **Read the answer.** Check the labels, the citations and the stated search coverage. See [READING-OUTPUTS.md](READING-OUTPUTS.md).
 5. **Handle `Required next:`.** `Blocking` means no `Confirmed` or `Inference` conclusion is possible on an in-scope question without that item; `Non-blocking` only improves confidence or completeness. Resolve Blocking items first.
-6. **Retrieve the missing members** (or answer the question) and record what you did. When files were written, a project set keeps the full register in `06_open_questions.md`: write your answer in the item's `Answer:` field and leave the rest of the item alone. `Retrieve: Unknown - To be confirmed` means the library was not visible; find it yourself.
-7. **Re-run.** Run the prompt again on the same subject. `/generate-documentation` in update mode treats the earlier analysis as a hypothesis, revalidates each conclusion against the current sources and appends exactly one version-history entry. Repeat until no Blocking item remains, or until you knowingly accept a partial analysis.
+6. **Retrieve the missing members** (or answer the question) and record what you did. When files were written, a project set keeps the open items in `06_open_questions.md`: write your answer in the item's `Answer:` field and change nothing else. Never delete a question yourself - if it no longer applies, say so in `Answer:`. `Retrieve: Unknown - To be confirmed` means the library was not visible; find it yourself.
+7. **Re-run.** Run the prompt again on the same subject. Before writing, `/generate-documentation` applies every filled `Answer:`: the answer becomes or updates a `REQ-nn` in `02_analysis.md` (labelled `Inference`, because your statement is not a source, and citing the `Q-nn`), and the item then moves out of `06_open_questions.md` into `resolved-questions.md`. Update mode also treats the earlier analysis as a hypothesis, revalidates each conclusion against the current sources and appends exactly one version-history entry. Repeat until no Blocking item remains, or until you knowingly accept a partial analysis.
 
 ## 8. Output rules
 
@@ -104,8 +104,9 @@ The file set, relative to the output root:
 | `impact.md`, `traceability.md` | The section outgrows the index (roughly 15 rows or 80 lines) |
 | `implementation.md`, `tasks.md`, `diagrams.md` | Only when you ask, or when evidence supports a diagram |
 | `01_overview.md` - `06_open_questions.md` | The index says `Set type: project`; then all six are always written |
+| `resolved-questions.md` | Additional and conditional: created the first time a question is answered or declared obsolete, and then appended to in ID order |
 
-No empty or "N/A" files are created, and every written file is registered in the index.
+No empty or "N/A" files are created, and every written file is registered in the index. Narrative prose follows the task language recorded as `Language: en | fr` in the index `## Mode and status` block; headings, table headers, labels, fixed phrases and markers such as `Set type:` and `Required next:` stay English so detection and cross-run comparison keep working (`shared/references/language.md`).
 
 
 Labels in one line: `Confirmed` needs a citation in raw source read in that run; `Inference` carries a 0-100 score and a justification; `Unknown` appears as `Unknown (not analyzed)` or `Unknown (assumed: ...)`, paired with `To be confirmed`. Full reading guide: [READING-OUTPUTS.md](READING-OUTPUTS.md).

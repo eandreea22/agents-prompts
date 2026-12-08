@@ -83,12 +83,15 @@ Short definitions of mainframe and workspace terms used across skills. Reference
 - **`analysis-index.md`** — one per analysis set: request and scope, mode, summary, impact classification, findings, Sources, traceability, `Required next:`, version history.
 - **`programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`** — per-artifact analysis files.
 - **Project set** — the `01`-`06` files: overview, analysis, implementation plan, tasks, progress, open questions. Marked `Set type: project` in `analysis-index.md`. File list in `.github/skills/documentation-generation/references/output-structure.md`.
-- **`Required next:`** — missing artifacts and decisions, Blocking then Non-blocking. Format in `shared/templates/required-next-format.md`.
+- **`Required next:`** — missing artifacts and decisions, Blocking then Non-blocking, with `Status: Open` only. Format in `shared/templates/required-next-format.md`.
+- **`resolved-questions.md`** — the register of questions that have left the open register, in the same folder as the index. Unnumbered on purpose: it is not part of the mandatory `01`-`06` set, and it is created only when the first item is resolved.
+- **`Language:`** — the `en | fr` task-language field recorded in the index `## Mode and status` block and in `01_overview.md`, so a later run inherits it. Rule in `.github/copilot-instructions.md`, vocabulary in `shared/references/language.md`.
 - **Finding format** — the five-field structure for significant findings. See `shared/templates/finding-format.md`.
 
 ## Project-set IDs and states
 
-- **IDs:** `REQ-nn` (requirement; `REQ-01` is the change itself), `Q-nn` (open question), `TSK-nn` (task), `ANO-nnn` (anomaly; reserved in the convention — no skill in this repository writes an anomaly register). Never renumbered, never deleted.
+- **IDs:** `REQ-nn` (requirement; `REQ-01` is the change itself), `Q-nn` (open question), `TSK-nn` (task), `ANO-nnn` (anomaly; reserved in the convention — no skill in this repository writes an anomaly register). Never renumbered, never reused, never deleted.
+- **`Q-nn`** — an open question. Its number is never renumbered and never reused: a new question takes the next free number, never that of a resolved one. When the question is answered or becomes obsolete it is not deleted; the whole item moves verbatim out of the open register into `resolved-questions.md`. Format in `shared/templates/required-next-format.md`.
 - **Phase:** `Analysis`, `Development`, `Testing`, `Closed`.
 - **Anomaly status:** `New` -> `Analyzing` -> `Fix proposed` -> `Awaiting retest` -> `Closed`; any status -> `Rejected` with a reason.
 - **Severity:** `Blocking`, `Major`, `Minor`, `Cosmetic`.

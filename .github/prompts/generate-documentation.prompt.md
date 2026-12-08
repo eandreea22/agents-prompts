@@ -1,7 +1,7 @@
 ---
 name: generate-documentation
 description: Create or revalidate analysis files (analysis-index.md and its sibling files) for a program, copybook, job or change.
-argument-hint: Subject to document (program, copybook, job, change id) or path to an existing analysis-index.md
+argument-hint: Subject to document (program, copybook, job, change id) or path to an existing analysis-index.md [lang: en|fr]
 agent: orchestrator
 tools: ['read', 'search', 'edit', 'todo']
 ---
@@ -14,6 +14,7 @@ Writes files: yes
 
 - Subject is the text after `/generate-documentation`: a program id, copybook, job name, change id, or a path to an existing `analysis-index.md`.
 - If empty, ask one question: what to document.
+- A trailing `lang: en|fr`, or a `Task language:` statement, sets the task language; default English, and in update mode the recorded `Language:` field wins unless the user restates it. It is not part of the subject.
 
 ## Modes
 

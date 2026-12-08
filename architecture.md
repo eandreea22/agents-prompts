@@ -28,7 +28,7 @@ A request reaches the orchestrator (directly or through a prompt). The orchestra
 
 ## Layer 0 - global rules
 
-`.github/copilot-instructions.md` (80 lines or fewer) is attached to every request in the workspace folder: scope, evidence labels with confidence bands, no-fabrication summary, fixed wording, security, style. Detail lives in `shared/`; the file points there. Inference (70): in a multi-root window it may not be attached for this repository's root, so the orchestrator reads it with `readFile` first when it is missing.
+`.github/copilot-instructions.md` (80 lines or fewer) is attached to every request in the workspace folder: scope, evidence labels with confidence bands, no-fabrication summary, fixed wording, task language, security, style. Detail lives in `shared/`; the file points there. Inference (70): in a multi-root window it may not be attached for this repository's root, so the orchestrator reads it with `readFile` first when it is missing.
 
 ## Layer 1 - prompts
 
@@ -81,7 +81,7 @@ Contract: frontmatter `name` (= folder) and `description` only; description "Use
 | `impact-analysis` | read-only | `impact-classes.md`, `dependency-trace.md` (chain only); "Reverse lookups" of `shared/references/dependency-search.md`; `shared/templates/finding-format.md` |
 | `documentation-generation` | writer | `output-structure.md`, `provenance.md`, `templates/*.template.md`, `shared/templates/finding-format.md` |
 
-All five also reference `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`.
+All five also reference `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`. The task language rule is in `.github/copilot-instructions.md`, so it reaches every skill; `shared/references/language.md` (what is written in the selected language, what stays English, and the glossary) is referenced by `documentation-generation`, which writes the prose.
 
 ## Layer 4 - references
 
@@ -130,7 +130,7 @@ Defined once in `shared/references/evidence-rules.md`: Confirmed (seen in raw so
 
 ## Output location and shape
 
-Defined in `.github/skills/documentation-generation/references/output-structure.md`: output root resolution, `analysis-index.md`, `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`, `impact.md`, `traceability.md`, project set 01-06.
+Defined in `.github/skills/documentation-generation/references/output-structure.md`: output root resolution, `analysis-index.md`, `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`, `impact.md`, `traceability.md`, project set 01-06, and the conditional `resolved-questions.md`.
 
 ## Out of scope
 

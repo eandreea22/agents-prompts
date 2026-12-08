@@ -49,9 +49,17 @@ Only the documentation-generation skill writes files, and only when a prompt dec
 
 No passwords, credentials, tokens, private keys, or connection secrets; masked or synthetic data only. Detail: `shared/references/security.md`.
 
-## Language
+## Task language
 
-Answer in English by default. When the request is written in French, answer in French in chat only; files keep English labels, fixed phrases, headings and keys. Read `shared/references/french.md` for French requests. Keep code identifiers as they appear in the source.
+- The user states it: `Task language: English` or `Task language: French`, or `lang: en|fr` appended to a prompt argument. Unstated means English. Never infer it from the language the request happens to be written in.
+- Restate it once, as the first line of the answer: `Task language: French`.
+- It is task-level: it changes only when the user states a new one. A French-worded question inside an English task does not switch it.
+- Persisted, not remembered: a `Language: en | fr` field in the index `## Mode and status` block and in `01_overview.md`. On an update run the recorded value wins unless the user restates it.
+- **In the selected language:** chat answers and explanations; narrative prose inside generated files - objective, scope prose, flow and behaviour descriptions, summaries, finding sentences, `Reason:` / `Needed to determine:` / `Recommendation:` values, confidence justifications, and comments or descriptions added to files.
+- **Always English:** section headings and table headers; field names and keys; the label vocabulary and its bands; the fixed wording above; the status terms; impact classes; `Blocking` / `Non-blocking`; ID prefixes (`REQ-`, `Q-`, `TSK-`, `ANO-`); the `YYYY-MM-DD` date format; file and folder names; and the markers `Set type:`, `Mode:`, `Phase:`, `Language:`, `Writes files:`, `Required next:`, `Suggested next:`.
+- **Never translated:** code identifiers, source constructs, quoted source lines.
+- Reason: these markers are the contract between prompt, router, skill, template and the next run; translating one breaks detection and cross-run comparison.
+- Full marker list, what is translated, and the French glossary: `shared/references/language.md`.
 
 ## Style
 

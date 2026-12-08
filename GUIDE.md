@@ -98,7 +98,7 @@ If the program had no `EXEC SQL`, the DB2 checklist would never load.
 - **Finding format** - see `shared/templates/finding-format.md`.
 - **Provenance record and traceability chain** - same columns.
 - **Output file structure** - `analysis-index.md`, per-artifact files, project set.
-- **French** - French request, French chat answer; files keep English labels and headings (`shared/references/french.md`).
+- **Multilingual answers** - the earlier set switched to French when the request looked French. This set replaces that with a **stated task language** (see section 6).
 - **State in files, not in agent memory.**
 
 Outputs keep the same shape, so analyses produced under the earlier set stay readable without conversion.
@@ -122,6 +122,16 @@ The earlier set attached `db2`, `cics`, `mq`, `vsam` instructions by `applyTo` p
 ### Prompts carry workflow steps -> prompts carry routing and the write declaration
 
 The three prompts here name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
+
+### Language detected from the request -> a stated task language
+
+The earlier rule fired when a request "was written in French", so a single French-worded follow-up flipped the language of an English task and back again. This set makes the language a **task-level requirement**: the user states `Task language: English` or `Task language: French` (or appends `lang: en|fr` to a prompt argument), English is the default when nothing is stated, and it is never inferred from the wording of a request. The agent restates it in the first line of its answer, and it is persisted - not remembered - as a `Language: en | fr` field in the index `## Mode and status` block and in `01_overview.md`, so an update run inherits it unless the user restates it.
+
+The split is deliberate. Chat answers and the narrative prose inside generated files follow the selected language. Section headings, table headers, field names, the label vocabulary, the fixed phrases, the status terms and the `Required next:` / `Set type:` style markers stay English, because they are the contract between prompt, router, skill, template and the next run: translating them breaks detection and cross-run comparison. Code identifiers and quoted source lines are never translated. A French document therefore reads as French prose under English headings; the headings are also anchors that other files link to. The rule lives in `.github/copilot-instructions.md`, with the glossary and a worked example in `shared/references/language.md`.
+
+### An open-questions register that empties
+
+`06_open_questions.md` (and the `## Required next` section of a single-artifact set) holds only items with `Status: Open`. The user writes an answer into the item's `Answer:` field; on the next run the writer applies it - creating or updating the matching `REQ-nn` in `02_analysis.md`, the declared requirements source of truth, labelled `Inference` because a user statement is not a source - and then moves the whole item verbatim into `resolved-questions.md` in the same folder. That file is unnumbered on purpose, so it is not read as part of the mandatory `01`-`06` set, and it is created only once something has actually been resolved. Nothing is deleted and `Q-nn` numbers are never renumbered or reused, so the origin of an Inference-grade requirement stays auditable while the open register stays short enough to act on.
 
 ---
 

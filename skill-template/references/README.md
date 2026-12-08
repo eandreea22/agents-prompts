@@ -10,7 +10,7 @@ This folder holds knowledge that only this skill needs. The skill's `SKILL.md` r
 ## Put it in shared/ instead when
 
 - Two or more skills use it. Move it to `shared/` and reference it from each skill; never copy it.
-  - `shared/references/` - cross-skill rules: evidence labels, no-fabrication, security, workspace inputs, dependency search, French chat.
+  - `shared/references/` - cross-skill rules: evidence labels, no-fabrication, security, workspace inputs, dependency search, task language (`shared/references/language.md`).
   - `shared/checklists/` - domain checklists read by marker: DB2, CICS, MQ, VSAM.
   - `shared/templates/` - formats every skill emits: `Required next:` and findings.
   - `shared/terminology/` - the mainframe glossary.

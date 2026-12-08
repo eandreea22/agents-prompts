@@ -21,6 +21,7 @@ Paths are relative to the output root.
 | File | Create when | Otherwise the content goes |
 |---|---|---|
 | `analysis-index.md` | Anything is written | No file (chat only) |
+| `resolved-questions.md` | Created only when an item is resolved | Nothing; the item stays Open in the register |
 | `programs/<MEMBER>.md` | COBOL program analyzed in depth | Row in the index Findings |
 | `copybooks/<MEMBER>.md` | Copybook or DCLGEN analyzed in depth | Row in the index Findings |
 | `jobs/<JOB>.md` | Job analyzed step by step | Row in the index |
@@ -51,17 +52,20 @@ Flat files at the output root:
 
 | File | Content |
 |---|---|
-| `analysis-index.md` | `Set type: project`, file registry, counts, Blocking Required next, version history |
-| `01_overview.md` | Objective, scope, components, phase, mode, overall confidence |
-| `02_analysis.md` | Requirements (REQ-nn), current behavior, impact, findings, Sources, traceability |
+| `analysis-index.md` | `Set type: project`, the `## Mode and status` block (including `Language:`), file registry, counts, Blocking Required next, version history |
+| `01_overview.md` | Objective, scope, components, phase, mode, overall confidence, `Language:` |
+| `02_analysis.md` | Requirements (REQ-nn) - the requirements source of truth - current behavior, impact, findings, Sources, traceability |
 | `03_implementation_plan.md` | Order of work, per-artifact changes, proposed snippets marked `Proposal - Not validated in the current environment.` |
 | `04_tasks.md` | TSK-nn register |
 | `05_progress.md` | Phase, per-artifact status, blockers, next actions, update log |
-| `06_open_questions.md` | Full Required next register with Q-nn IDs |
+| `06_open_questions.md` | Required next register with Q-nn IDs; holds only items with `Status: Open` |
+| `resolved-questions.md` | Items resolved in an earlier or the current run, moved verbatim. Additional and conditional, not part of the mandatory set |
 
 Project-set rules:
-- Always write `analysis-index.md` and `01` through `06`. Per-artifact files (`programs/`, `copybooks/`, `jobs/`) follow the table above.
-- IDs (REQ-, Q-, TSK-) are never renumbered or deleted; they transition to Answered / Obsolete / Done.
+- Always write `analysis-index.md` and `01` through `06`. Per-artifact files (`programs/`, `copybooks/`, `jobs/`) follow the table above. `resolved-questions.md` is additional and conditional: unnumbered on purpose, written only once an item has actually been resolved, so it never becomes an empty file.
+- `02_analysis.md` is the requirements source of truth (`REQ-nn`); `01_overview.md` owns scope. For a single-artifact set the index `## Summary` and `## Request and scope` hold the equivalent, and the index `## Required next` section is the open register.
+- The task language is persisted, not remembered: a `Language: en | fr` field in the index `## Mode and status` block and in `01_overview.md`. On an update run the recorded value wins unless the user restates it; see `shared/references/language.md`.
+- IDs (REQ-, Q-, TSK-) are never renumbered, reused or deleted; they transition to Answered / Obsolete / Done. A resolved `Q-nn` is **moved** to `resolved-questions.md`, not deleted, and its number stays reserved forever: a new question takes the next free number.
 - Append exactly one Version history entry per run.
 
 ## Chat-answer rules

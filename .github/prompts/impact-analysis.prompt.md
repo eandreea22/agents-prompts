@@ -1,7 +1,7 @@
 ---
 name: impact-analysis
 description: Classify artifacts direct, indirect or potential for a proposed change, build the traceability chain, and write the impact files.
-argument-hint: Change description, change id, or named artifact under change
+argument-hint: Change description, change id, or named artifact under change [lang: en|fr]
 agent: orchestrator
 tools: ['read', 'search', 'edit', 'todo']
 ---
@@ -14,6 +14,7 @@ Writes files: yes (through `.github/skills/documentation-generation/SKILL.md` on
 
 - Subject is the text after `/impact-analysis`: a change description, a change id, an entry artifact, or a prior-analysis path.
 - If empty, ask one question: what change to assess.
+- A trailing `lang: en|fr`, or a `Task language:` statement, sets the task language; default English. It is not part of the subject.
 
 ## Pipeline (declared)
 

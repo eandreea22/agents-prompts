@@ -22,10 +22,11 @@ Suggested reading order: `analysis-index.md`, then the `Required next` register,
 | `impact.md` | The impact table when it outgrows the index (roughly 15 rows or 80 lines) | Review the direct / indirect / potential classification and its reasons |
 | `traceability.md` | The traceability chain when it has more than roughly 10 rows | Check that every requirement reaches an artifact |
 | `implementation.md`, `tasks.md`, `diagrams.md` | Only when you ask for them, or when evidence supports a Mermaid diagram | Treat a partial diagram as partial |
+| `resolved-questions.md` | The archive of answered and obsolete questions, appended in ID order. Present only once something has been resolved | Check that your answer was applied and look up where a requirement came from |
 
 An artifact seen only through a reference, a search hit or a partial read gets a **row in the index, not its own file**. A section without evidence says `Unknown - To be confirmed`. There are no empty or "N/A" files, and every written file is registered in the index.
 
-**Project set.** When the index says `Set type: project`, the output root also holds flat files `01_overview.md` (objective, scope, components, phase, mode, overall confidence), `02_analysis.md` (requirements, current behavior, impact, findings, Sources, traceability), `03_implementation_plan.md` (order of work, per-artifact changes, proposed snippets), `04_tasks.md` (`TSK-nn`), `05_progress.md` (phase, per-artifact status, blockers, update log) and `06_open_questions.md` (the full `Q-nn` register). All six are always written, and exactly one version-history entry is appended per run.
+**Project set.** When the index says `Set type: project`, the output root also holds flat files `01_overview.md` (objective, scope, components, phase, mode, overall confidence, `Language:`), `02_analysis.md` (requirements - the source of truth for `REQ-nn` - current behavior, impact, findings, Sources, traceability), `03_implementation_plan.md` (order of work, per-artifact changes, proposed snippets), `04_tasks.md` (`TSK-nn`), `05_progress.md` (phase, per-artifact status, blockers, update log) and `06_open_questions.md` (the `Q-nn` items still `Open`). All six are always written, and exactly one version-history entry is appended per run. `resolved-questions.md` sits beside them but is additional and conditional: it appears only when a question has been answered or declared obsolete.
 
 ## Labels and confidence
 
@@ -52,23 +53,23 @@ Full rules: `shared/references/evidence-rules.md` and `.github/skills/documentat
 - Each item gives `Type` and name, `Category` (missing source artifact, missing documentation, dependency question, stakeholder decision, environment/runtime question), `Reason`, `Needed to determine`, `Retrieve` and `Owner`.
 - `Retrieve` names a dataset, member or Zowe path **only** if it is visible in the workspace or you stated it; otherwise `Unknown - To be confirmed`. Library names are never invented, so find the library yourself.
 - IBM-supplied members (SQLCA, DSNTIAR, DFHAID, DFHBMSCA, IKJEFT01, IDCAMS, IEFBR14, CSQ* copybooks and similar) are never requested as missing.
-- In a project set, chat and the index list the Blocking items in full plus a Non-blocking count; the full register is `06_open_questions.md`. Format: `shared/templates/required-next-format.md`.
+- In a project set, chat and the index list the Blocking items in full plus a Non-blocking count; the register of open items is `06_open_questions.md` and the archive of resolved ones is `resolved-questions.md`. Format: `shared/templates/required-next-format.md`.
 
 ## IDs: REQ-, Q-, TSK-, ANO-
 
 | ID | Meaning | Closed by status |
 |---|---|---|
-| `REQ-nn` | Requirement. `REQ-01` is the change itself; the others come from the request and from `documents/`, keeping the document's own identifier (for example `BR-02`) as a Source ID | - |
-| `Q-nn` | Open question in a project set's `06_open_questions.md` | `Answered` or `Obsolete` |
+| `REQ-nn` | Requirement, held in `02_analysis.md`, which is the source of truth for requirements. `REQ-01` is the change itself; the others come from the request, from `documents/` (keeping the document's own identifier such as `BR-02` as a Source ID) and from answered questions, cited as `(from Q-nn)` | - |
+| `Q-nn` | Question. While `Status: Open` it lives in a project set's `06_open_questions.md`, or in the `## Required next` section of the index for a single-artifact set | `Answered` or `Obsolete`, after which it moves to `resolved-questions.md` |
 | `TSK-nn` | Task in `04_tasks.md` | `Done` |
 | `ANO-nnn` | Anomaly. Reserved in the ID convention (`shared/terminology/mainframe-glossary.md`); no skill in this repository writes an anomaly register | `Closed` or `Rejected` |
 
-IDs are never renumbered, reused or deleted: new items take the next free number and resolved items keep their row with the reason. Each run appends exactly one version-history entry to the index, and the same line to the `05_progress.md` update log in a project set.
+IDs are never renumbered and never reused: a new item takes the next free number, and a number stays reserved even after its item is resolved. Nothing is deleted either, but a resolved `Q-nn` does **move**: the whole item is taken out of the open register and appended verbatim to `resolved-questions.md`, with its `Answer:`, both dates and its final status. So a gap in the `Q-nn` numbering in `06_open_questions.md` is normal - the missing numbers are in `resolved-questions.md`, and no number should ever appear in both files or be absent from both. Each run appends exactly one version-history entry to the index, and the same line to the `05_progress.md` update log in a project set.
 
 ## How to answer open questions
 
-1. Open `06_open_questions.md` and start with the Blocking items.
-2. Write your answer in the item's `Answer:` field and leave the rest of the item as it is:
+1. Open `06_open_questions.md` (for a single-artifact set, the `## Required next` section of `analysis-index.md`) and start with the Blocking items.
+2. Write your answer in the item's `Answer:` field. **Change nothing else**: leave the ID, the `[Blocking]` marker, `Category:`, `Type:`, the question text, the dates and `Status: Open` exactly as they are. The next run needs them to apply the answer.
 
    ```text
    Q-03 [Blocking]
@@ -78,10 +79,21 @@ IDs are never renumbered, reused or deleted: new items take the next free number
    ```
 
 3. If the answer is an artifact, retrieve it into `programs/` (or `documents/` for a converted document) and say so in the answer.
-4. Re-run `/generate-documentation` on the same subject. In update mode it treats the existing set as a hypothesis, applies your answers and reclassifies each earlier conclusion as still confirmed, partly confirmed, changed, unsupported or obsolete.
-5. Remember the label rules: an answer you give is your statement, so it is `Inference` at most until the source confirms it. The dataset, member and retrieval date you state stay `Confirmed` as provenance; a local folder name alone is not evidence of a dataset name.
+4. Re-run `/generate-documentation` on the same subject. Before writing anything, update mode reads the open register and applies every filled `Answer:`: it creates or updates the matching `REQ-nn` in `02_analysis.md` citing the `Q-nn`, adjusts scope in `01_overview.md` and the plan in `03_implementation_plan.md` / `04_tasks.md` if the answer changed them, adds a Sources row if an artifact arrived, then sets the item to `Status: Answered` (or `Obsolete`) and **moves the whole item to `resolved-questions.md`**, logging it in `05_progress.md` and in the index version history. It also treats the existing set as a hypothesis and reclassifies each earlier conclusion as still confirmed, partly confirmed, changed, unsupported or obsolete.
+5. Check the result: the item is gone from `06_open_questions.md`, present in `resolved-questions.md` with your answer intact, and a `REQ-nn` carries it forward. An empty `Answer:` is left untouched and stays Open - no answer is ever invented for you.
+6. Remember the label rules: an answer you give is your statement, so the requirement derived from it is `Inference` (with a score) at most until a source confirms it. The dataset, member and retrieval date you state stay `Confirmed` as provenance; a local folder name alone is not evidence of a dataset name.
 
-Do not delete a question you consider irrelevant - write the reason in `Answer:` so it can be marked `Obsolete`.
+**Never delete a question yourself**, not even one you consider irrelevant: write the reason in `Answer:` instead, and the next run marks it `Obsolete` and moves it. Deleting it loses the only record of where a requirement came from.
+
+## Task language
+
+- You state it, once, in the request: `Task language: English` or `Task language: French`, or append `lang: en|fr` to a prompt argument. Unstated means English. It is never guessed from the language your request happens to be written in, so a French-worded follow-up does not switch an English task.
+- The answer's first line restates it, for example `Task language: French`. It holds for the whole task and changes only when you state a new one.
+- It is persisted, not remembered: a `Language: en | fr` field in the index `## Mode and status` block and in `01_overview.md`. On a re-run the recorded value wins unless you restate it.
+- **In your language:** chat answers and explanations, and the narrative prose in the files - objective, scope, flow and behaviour descriptions, summaries, finding sentences, the values of `Reason:` / `Needed to determine:` / `Recommendation:`, confidence justifications, and comments added to files.
+- **Always English:** section headings and table headers (other files link to them as anchors and you grep them), field names and keys, the labels `Confirmed` / `Inference` / `Unknown` / `Unknown (not analyzed)` and their bands, the fixed phrases (`To be confirmed`, `Not validated in the current environment.`, `Proposal - Not validated in the current environment.`), the status terms, the impact classes, `Blocking` / `Non-blocking`, `Status` / `Answer` / `Date`, reference-block keys, `src:` / `md:`, the ID prefixes, `YYYY-MM-DD`, file and folder names, and markers such as `Set type:`, `Mode:`, `Phase:`, `Language:`, `Writes files:`, `Required next:` and `Suggested next:`. Translating them breaks detection and makes two runs incomparable.
+- **Never translated:** code identifiers, source constructs and quoted source lines.
+- So a French set reads as French prose under English headings. Glossary and a worked paragraph: `shared/references/language.md`.
 
 ## Reviewing proposed code snippets safely
 
@@ -98,6 +110,8 @@ Snippets in `03_implementation_plan.md` and the rows of a `Required modification
 - `Confirmed` with no citation, or citing only a document or a code comment.
 - A dataset, table, return code or abend code you cannot find in the source or in your own input.
 - `Compiled`, `Tested` or `Production validated` without `reported by user`.
-- Renumbered or missing IDs, empty files, or output written into `.github/`, `shared/` or a source folder.
+- Renumbered or reused IDs, empty files, or output written into `.github/`, `shared/` or a source folder.
+- A `Q-nn` that is in neither `06_open_questions.md` nor `resolved-questions.md`, or in both. A number simply absent from the open register is **not** a red flag: the item was resolved and moved.
+- An answer you wrote that produced no `REQ-nn` and no version-history entry, or a translated marker (`Set type:`, a label, a heading) in a non-English set.
 
 If you see one, ask for a revalidation with `/generate-documentation <path to analysis-index.md>` and report it as described in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

@@ -1,7 +1,7 @@
 ---
 name: analyze-program
 description: Explain or review one COBOL program, copybook or JCL job in chat. Read-only.
-argument-hint: Program, copybook or job name, or file path
+argument-hint: Program, copybook or job name, or file path [lang: en|fr]
 agent: orchestrator
 tools: ['read', 'search', 'edit', 'todo']
 ---
@@ -14,6 +14,7 @@ Writes files: no
 
 - Subject is the text after `/analyze-program`: a program id, copybook, job name, or file path.
 - If empty or it names more than one artifact, ask one question: which single artifact to analyze.
+- A trailing `lang: en|fr`, or a `Task language:` statement, sets the task language; default English. It is not part of the subject.
 
 ## Flow
 

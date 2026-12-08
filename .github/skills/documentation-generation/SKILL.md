@@ -16,23 +16,30 @@ Read `shared/references/workspace-inputs.md` for where sources live and how to r
 ## Steps
 
 0. **Guard.** Write files only when the active prompt declares `Writes files: yes`, or the user explicitly asks to write, save, update or revalidate files. Otherwise do not write: answer in chat and offer to write the files (name them).
-1. **Collect the evidence.** Use findings, classifications, provenance rows and missing items from the conversation. If evidence for a requested file is missing or stale (revalidation), re-run the content skill by reading its SKILL.md:
+1. **Apply answers.** On a run that updates an existing output set, before anything is written, read the open register first (locate the set with the output-root rules in `.github/skills/documentation-generation/references/output-structure.md`): `06_open_questions.md` in a project set, otherwise the `## Required next` section of `analysis-index.md`. For each item whose `Answer:` is not empty:
+   - Create or update the matching `REQ-nn` in `02_analysis.md`, the requirements source of truth. A user answer is the user's statement, so label the requirement `Inference` with a score until a source confirms it, and cite the `Q-nn` it came from.
+   - Update `01_overview.md` if scope changed, `03_implementation_plan.md` and `04_tasks.md` if the plan changed, and add a Sources row per `.github/skills/documentation-generation/references/provenance.md` if the answer says an artifact arrived.
+   - Set `Status: Answered`, or `Obsolete` when the answer says the question no longer applies, then move the whole item to `resolved-questions.md` and remove it from the open register, per `shared/templates/required-next-format.md`.
+   - Log it in the `05_progress.md` update log and in the index `## Version history` (one appended entry for the run).
+
+   Where a document cited a `Q-nn` in place of a requirement, upgrade the reference to the new `REQ-nn` and keep `(from Q-nn)`. Never invent an answer: an empty `Answer:` stays Open and untouched.
+2. **Collect the evidence.** Use findings, classifications, provenance rows and missing items from the conversation. If evidence for a requested file is missing or stale (revalidation), re-run the content skill by reading its SKILL.md:
    - Program: `.github/skills/cobol-analysis/SKILL.md`
    - Copybook or DCLGEN: `.github/skills/copybook-analysis/SKILL.md`
    - JCL job or PROC: `.github/skills/jcl-analysis/SKILL.md`
    - Impact, callers, users: `.github/skills/impact-analysis/SKILL.md`
-2. **Resolve the output root.** Read `.github/skills/documentation-generation/references/output-structure.md`. Write only inside the output root; never into source folders or `.github/`.
-3. **Choose the files.** Per `output-structure.md`: always `analysis-index.md`; `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md` only for artifacts analyzed in depth; `impact.md` and `traceability.md` only on overflow; project set `01`-`06` when `Set type: project`.
-4. **Render.** Apply the matching template:
+3. **Resolve the output root.** Read `.github/skills/documentation-generation/references/output-structure.md`. Write only inside the output root; never into source folders or `.github/`.
+4. **Choose the files.** Per `output-structure.md`: always `analysis-index.md`; `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md` only for artifacts analyzed in depth; `impact.md` and `traceability.md` only on overflow; project set `01`-`06` when `Set type: project`; `resolved-questions.md` only when an item was resolved.
+5. **Render.** Apply the matching template:
    - `.github/skills/documentation-generation/templates/analysis-index.template.md`
    - `.github/skills/documentation-generation/templates/program-doc.template.md`
    - `.github/skills/documentation-generation/templates/copybook-doc.template.md`
    - `.github/skills/documentation-generation/templates/job-doc.template.md`
    - `.github/skills/documentation-generation/templates/impact.template.md`
-5. **Cite.** Read `.github/skills/documentation-generation/references/provenance.md` for the Sources table and citations. Render findings per `shared/templates/finding-format.md` and gaps per `shared/templates/required-next-format.md`.
-6. **Register** every file created or updated in the index Files section.
-7. **Append one Version history entry** to the index. Never rewrite earlier entries.
-8. **Answer in chat** per the chat-answer rules in `output-structure.md`.
+6. **Cite.** Read `.github/skills/documentation-generation/references/provenance.md` for the Sources table and citations. Render findings per `shared/templates/finding-format.md` and gaps per `shared/templates/required-next-format.md`.
+7. **Register** every file created or updated in the index Files section.
+8. **Append one Version history entry** to the index. Never rewrite earlier entries.
+9. **Answer in chat** per the chat-answer rules in `output-structure.md`.
 
 ## Stop and ask points
 
@@ -66,6 +73,7 @@ Read on demand:
 - `shared/references/evidence-rules.md`
 - `shared/references/no-fabrication.md`
 - `shared/references/workspace-inputs.md`
+- `shared/references/language.md`
 - `shared/templates/finding-format.md`
 - `shared/templates/required-next-format.md`
 
@@ -76,4 +84,5 @@ Read on demand:
 - Never create empty or "N/A" files; omit empty sections.
 - Every file created is registered in the index; one Version history entry per run.
 - Labels only Confirmed, Inference, Unknown (optional 0-100). Gaps: `To be confirmed`. Validation not run: `Not validated in the current environment.`
+- Write narrative prose in the stated task language (default English; recorded as `Language:` in the index and `01_overview.md`); section headings, table headers, field names, labels, status terms, IDs and fixed phrases stay English. Rules: `shared/references/language.md`.
 - Cite paths as backticked text; no Markdown links.
