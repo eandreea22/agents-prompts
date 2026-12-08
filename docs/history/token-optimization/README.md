@@ -1,5 +1,8 @@
 # Improvement documentation
 
+> **Archived 2026-12-08.** On 2026-12-08 the Agent Skills set moved to the repository root and `simple-agents/` was removed; it stays in git history.
+> Paths named below, such as `simple-agents/...` and `copilot-skills-lab/...`, no longer exist. The body is kept unchanged as a record of the earlier initiative.
+
 This folder tracks improvements to the GitHub Copilot customization files in `.github/` (pre-move path; since 09c275c they live in `simple-agents/.github/`). It is for maintainers of the agent/prompts/instructions, not for end users (end users should read `guide/`).
 
 ## Current initiative — 2026-10-07

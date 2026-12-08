@@ -24,7 +24,7 @@ Guidance: do not restate input rules. Point to the shared file and add only what
 
 ## Steps
 
-Guidance: numbered, imperative, one action per step. Make every optional read conditional on a content marker: "If <marker>, read `<path>`." Paths are backticked and relative to the lab root (`.github/skills/...` or `shared/...`). No parent-directory (dot-dot) paths and no Markdown links. Never add a step that runs another skill; suggest it in the Output instead.
+Guidance: numbered, imperative, one action per step. Make every optional read conditional on a content marker: "If <marker>, read `<path>`." Paths are backticked and relative to the repository root (`.github/skills/...` or `shared/...`). No parent-directory (dot-dot) paths and no Markdown links. Never add a step that runs another skill; suggest it in the Output instead.
 
 1. Read the subject's raw source in full.
 2. <Step.>
@@ -50,7 +50,7 @@ Guidance: describe the chat answer shape. A read-only skill answers in chat only
 
 ## References
 
-Guidance: read on demand only. Backticked lab-root-relative paths, one per line, with the condition that triggers the read. No Markdown links (a link may be attached eagerly). A rule used by two or more skills belongs in `shared/`, never copied here.
+Guidance: read on demand only. Backticked paths relative to the repository root, one per line, with the condition that triggers the read. No Markdown links (a link may be attached eagerly). A rule used by two or more skills belongs in `shared/`, never copied here.
 
 - `shared/references/evidence-rules.md` - always, before labelling claims.
 - `shared/references/no-fabrication.md` - always.

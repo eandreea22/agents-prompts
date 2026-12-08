@@ -1,6 +1,6 @@
 # Retro-documentation: task and plan
 
-Status: Plan - not implemented (2026-10-13). Target: VS Code 1.108.2 / GitHub Copilot Chat 0.36.2, `copilot-skills-lab/` opened as its own workspace folder.
+Status: Plan - not implemented (2026-10-13). Target: VS Code 1.108.2 / GitHub Copilot Chat 0.36.2, this repository opened as the workspace folder.
 
 ## 1. Task
 
@@ -17,7 +17,7 @@ Decisions taken:
 | Topic | Decision |
 |---|---|
 | Application size | Design for 300+ members: batched, resumable across chats |
-| Location | `copilot-skills-lab/`, following `ADDING-A-SKILL.md` |
+| Location | This repository (skills set at the repo root), following `ADDING-A-SKILL.md` |
 | Outputs | Inventory + briefs, dependency tables, Mermaid diagrams, per-member pages |
 | Sources | Mixed: locally downloaded PDS folders and/or Zowe "Add to Workspace" (`zowe-ds`) folders, whose search coverage is Unknown; documents in `documents/` (Markdown; other formats `Unknown (not analyzed)`) |
 

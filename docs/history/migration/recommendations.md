@@ -1,5 +1,8 @@
 # Migration recommendations
 
+> **Archived 2026-12-08.** On 2026-12-08 the Agent Skills set moved to the repository root and `simple-agents/` was removed; it stays in git history.
+> Paths named below, such as `simple-agents/...` and `copilot-skills-lab/...`, no longer exist. The body is kept unchanged as a record of the earlier initiative.
+
 Based on the mapping (`mapping.md`) and the comparison (`comparison.md`), what should the team actually do with the skills experiment?
 
 The structure matches `task.md` Phase 10: Keep As-Is / Convert Later / Merge / Do Not Migrate / Safe Migration Sequence.

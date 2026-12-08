@@ -1,26 +1,28 @@
 # Adding a skill
 
-How to add a sixth (or later) skill to this lab without breaking routing. Read [README.md](README.md) first for the layout and [docs/research.md](docs/research.md) for the verified 1.108.2 facts behind the rules below.
+How to add a sixth (or later) skill to this repository without breaking routing. Read [README.md](README.md) first for the layout and [docs/research.md](docs/research.md) for the verified 1.108.2 facts behind the rules below.
 
 ## Why skills live in `.github/skills/`
 
-- Confirmed ([research](docs/research.md#agent-skills-11082-versus-1109)): in VS Code 1.108.2, Copilot discovers Agent Skills only in `.github/skills/<dir>/SKILL.md` (plus `.claude/skills/` and user-profile folders, which this lab does not use). Discovery reads only `name` and `description` and injects a `<skills>` list; the model then reads the chosen `SKILL.md` with `readFile`.
+- Confirmed ([research](docs/research.md#agent-skills-11082-versus-1109)): in VS Code 1.108.2, Copilot discovers Agent Skills only in `.github/skills/<dir>/SKILL.md` (plus `.claude/skills/` and user-profile folders, which this repository does not use). Discovery reads only `name` and `description` and injects a `<skills>` list; the model then reads the chosen `SKILL.md` with `readFile`.
 - Confirmed: discovery needs the experimental setting `chat.useAgentSkills` (default off), Agent mode, and the `readFile` tool. Inference (70): the organisation's "Editor preview features" policy must also allow it.
 - Router fallback: when the flag is off, nothing is discovered. The orchestrator's router table (`.github/agents/orchestrator.agent.md`) names the same `SKILL.md` paths, so the agent reads them with `readFile` anyway. The router table is the single skill registry; a skill missing from it is invisible when the flag is off.
-- That is why `skill-template/` sits outside `.github/skills/`: a template inside it would be discovered as a real skill.
+- That is why `skill-template/` sits outside `.github/skills/`, at the repository root: a template inside `.github/skills/` would be discovered as a real skill. Check 8 below enforces this.
+- `.github/` is also GitHub's own metadata folder. Anything GitHub reads - `workflows/`, `CODEOWNERS`, issue templates - goes beside `skills/` inside `.github/`, never inside `skills/`, where it would sit in a skill's discovery path.
 
 ## The contract in one screen
 
 - Folder `.github/skills/<name>/` with `SKILL.md`, optional `references/`, `examples/`; `templates/` only for the writer (`documentation-generation`). `name` is kebab-case and equals the folder name.
 - Frontmatter has exactly two keys: `name` and `description`. No `triggers:`.
 - Description formula, at most 1024 characters (aim for 600 or fewer): `Use when <problem + content markers + typical asks>. <Read-only; answers in chat. | Writes files only when ...>. Do not use for <X> (use <skill>), ...`
-- Body order: Purpose (4 lines or fewer; read-only or writer), Inputs (point to `shared/references/workspace-inputs.md`), Steps (numbered; "If <marker>, read `<path>`"), Stop and ask points, Output (last line `Suggested next: <skill> - <reason>`), References (backticked lab-root-relative paths, no Markdown links), Hard constraints.
+- Body order: Purpose (4 lines or fewer; read-only or writer), Inputs (point to `shared/references/workspace-inputs.md`), Steps (numbered; "If <marker>, read `<path>`"), Stop and ask points, Output (last line `Suggested next: <skill> - <reason>`), References (backticked repository-root-relative paths, no Markdown links), Hard constraints.
 - Every skill references `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`.
 - Write guard: only `documentation-generation` writes, and only when a prompt declares `Writes files: yes` or the user explicitly asks to write, save or update files.
 - No automatic chaining: a skill ends with `Suggested next:`; the orchestrator does not run it unprompted (a prompt's declared pipeline is the only exception).
 - Shared vs local: a rule used by two or more skills lives in `shared/` and is referenced, never copied.
 - Budgets: `SKILL.md` 120 lines or fewer; each reference 150 or fewer; agent body 100 or fewer; `copilot-instructions.md` 80 or fewer.
-- Paths: backticked, relative to the lab root (`.github/skills/...` or `shared/...`). No `../`.
+- Paths: backticked, relative to the repository root (`.github/skills/...` or `shared/...`). No `../`.
+- Prompt links: a prompt may Markdown-link exactly one skill, the one it always needs, because prompt links are attached eagerly and that skill must load anyway; everything optional stays a backticked path. `generate-documentation` and `impact-analysis` use this allowance, which is why check 1b excludes them.
 
 ## Checklist
 
@@ -46,7 +48,9 @@ How to add a sixth (or later) skill to this lab without breaking routing. Read [
 
 ## Test scenarios
 
-The sample names come from the skills' `examples/` files. The lab ships no source: place synthetic members with these names in the workspace (for example `programs/`, `jcl/`, `proc/`, `documents/`) before testing. Results are Not validated in the current environment.
+The sample names come from the skills' `examples/` files. This repository ships no source: place synthetic members with these names in the analysis folder (for example `programs/`, `jcl/`, `proc/`, `documents/`) before testing.
+
+The set was Confirmed working in a user test (2026-12) on VS Code 1.108.2 with Copilot Chat 0.36.2; per-scenario results were not recorded. Run the rows below to re-verify a change.
 
 | Skill | Request | Expected | Negative check |
 |---|---|---|---|
@@ -65,15 +69,27 @@ A good first extension is a read-only `trace-dependencies` skill: "Use when the 
 
 ## Static validation
 
-Run from the lab root (the `copilot-skills-lab/` folder) in Git Bash. Each check should print nothing, unless noted.
+Run from the repository root in Git Bash. Each check should print nothing, unless noted.
 
 ```bash
-# 1. Forbidden paths and keys (hits allowed only in README.md, GUIDE.md, migration/)
-git grep -n -E '\.\./|copilot-skills-lab/|simple-agents|^triggers:|db2-conventions' -- . \
-  ':!README.md' ':!GUIDE.md' ':!migration/' ':!docs/' ':!ADDING-A-SKILL.md'
+# 1a. Forbidden keys, plus a stale-string guard for the pre-2026-12 layout.
+#     Excluded: the human docs that describe these patterns, and docs/history/ (frozen archive).
+git grep -n -E 'copilot-skills-lab|simple-agents|^triggers:|db2-conventions' -- . \
+  ':!README.md' ':!GUIDE.md' ':!ADDING-A-SKILL.md' ':!READING-OUTPUTS.md' ':!TROUBLESHOOTING.md' \
+  ':!docs/history/'
 
-# 2. Every backticked .github/ or shared/ path exists
-git grep -h -o -E '`(\.github|shared)/[^`<>*{]+\.md`' -- . | tr -d '`' | sort -u \
+# 1b. No parent-directory paths. Also excluded: the two prompts whose single Markdown link
+#     to their mandatory skill is deliberate (see the contract above).
+git grep -n -E '\.\./' -- . \
+  ':!README.md' ':!GUIDE.md' ':!ADDING-A-SKILL.md' ':!READING-OUTPUTS.md' ':!TROUBLESHOOTING.md' \
+  ':!docs/history/' \
+  ':!.github/prompts/generate-documentation.prompt.md' ':!.github/prompts/impact-analysis.prompt.md'
+
+# 2. Every backticked .github/ or shared/ path exists.
+#    Excluded: docs/history/ (names files of the removed set) and the retro plan (names files
+#    it proposes to add). Any other "missing:" line is a broken reference.
+git grep -h -o -E '`(\.github|shared)/[^`<>*{]+\.md`' -- . \
+  ':!docs/history/' ':!docs/retro-documentation-plan.md' | tr -d '`' | sort -u \
   | while read -r p; do [ -f "$p" ] || echo "missing: $p"; done
 
 # 3. name = folder, exactly 2 frontmatter keys, description rules
@@ -84,7 +100,10 @@ for f in .github/skills/*/SKILL.md; do
   printf '%s\n' "$fm" | grep -q "^name: $d\$" || echo "$f: name != $d"
   desc=$(printf '%s\n' "$fm" | sed -n 's/^description: //p')
   [ ${#desc} -le 1024 ] || echo "$f: description > 1024"
-  case "$desc" in *"Use when"*"Do not use"*) ;; *) echo "$f: formula";; esac
+  case "$desc" in
+    *"Use when"*"Do not use"*|*"Use only when"*"Do not use"*) ;;   # the writer uses "Use only when"
+    *) echo "$f: formula";;
+  esac
 done
 
 # 4. Router rows = skill folders (both lists should match)
@@ -101,6 +120,9 @@ wc -l .github/agents/orchestrator.agent.md .github/copilot-instructions.md   # <
 
 # 7. LF only
 git grep -l -I $'\r' -- .
+
+# 8. skill-template/ stays outside .github/skills/
+test -d skill-template && ! test -e .github/skills/skill-template || echo "skill-template misplaced"
 ```
 
-Check 1 excludes the human docs that describe the forbidden patterns. Review their hits by hand: they must be prose about history or comparison, never live instructions.
+Checks 1a and 1b exclude the human docs that describe the forbidden patterns. Review their hits by hand: they must be prose about the earlier set, never live instructions. Three kinds of hit are expected and correct: `docs/*.md` files use `../` to link up to a root file, `docs/history/` keeps old paths as a record, and the two prompts named above each Markdown-link their one mandatory skill. The no-`../` rule applies to `.github/**` and `shared/**`, where every backticked path is repository-root-relative. A `copilot-skills-lab` or `simple-agents` hit anywhere else is stale text to fix.

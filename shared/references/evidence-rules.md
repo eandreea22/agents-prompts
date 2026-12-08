@@ -2,7 +2,7 @@
 
 Every claim produced by any skill carries one of three labels. The agent cites the source and, for non-Confirmed items, gives a 0–100 confidence score with a one-line justification.
 
-Lab-wide; referenced from every SKILL.md.
+Applies to every skill; referenced from every SKILL.md.
 
 ## Labels
 

@@ -1,5 +1,8 @@
 # Migration mapping — existing files to proposed equivalents
 
+> **Archived 2026-12-08.** On 2026-12-08 the Agent Skills set moved to the repository root and `simple-agents/` was removed; it stays in git history.
+> Paths named below, such as `simple-agents/...` and `copilot-skills-lab/...`, no longer exist. The body is kept unchanged as a record of the earlier initiative.
+
 Every file in the production implementation (`simple-agents/.github/`) mapped to what, if anything, it corresponds to in the skills lab. The rightmost column gives the rationale: skill, agent, prompt, reference, template, shared knowledge, or **remain unchanged**.
 
 Not every file converts to a skill; a few are better served by remaining in the simple-agents structure.

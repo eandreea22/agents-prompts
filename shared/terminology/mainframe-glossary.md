@@ -1,6 +1,6 @@
 # Shared terminology — mainframe glossary
 
-Short definitions of mainframe and lab terms used across skills. Reference-only: skills do not need to read this unless an uncommon term appears in a user request.
+Short definitions of mainframe and workspace terms used across skills. Reference-only: skills do not need to read this unless an uncommon term appears in a user request.
 
 ## Programming artifacts
 
@@ -64,9 +64,9 @@ Short definitions of mainframe and lab terms used across skills. Reference-only:
 - **`analysis/`** — usual folder where documentation-generation writes analysis files.
 - **Workspace** — VS Code's multi-root view. The analysis folder plus the Copilot customization folder, used as separate workspace roots.
 
-## Lab building blocks
+## Building blocks
 
-- **Agent** — a Copilot persona in a `*.agent.md` file. The lab has a thin router, `orchestrator`.
+- **Agent** — a Copilot persona in a `*.agent.md` file. This repository has one thin router agent, `orchestrator`.
 - **Prompt** — a Copilot Chat slash command in a `*.prompt.md` file. Selects the agent and the entry skill.
 - **Skill** — a workflow module under `.github/skills/<name>/` (`SKILL.md` + optional `references/`, `templates/`, `examples/`).
 - **Shared reference** — a rule used by two or more skills, kept once under `shared/` and read on demand.
@@ -82,13 +82,13 @@ Short definitions of mainframe and lab terms used across skills. Reference-only:
 
 - **`analysis-index.md`** — one per analysis set: request and scope, mode, summary, impact classification, findings, Sources, traceability, `Required next:`, version history.
 - **`programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`** — per-artifact analysis files.
-- **Project set** — the `01`-`07` files: overview, analysis, implementation plan, tasks, progress, open questions, anomalies. Marked `Set type: project` in `analysis-index.md`.
+- **Project set** — the `01`-`06` files: overview, analysis, implementation plan, tasks, progress, open questions. Marked `Set type: project` in `analysis-index.md`. File list in `.github/skills/documentation-generation/references/output-structure.md`.
 - **`Required next:`** — missing artifacts and decisions, Blocking then Non-blocking. Format in `shared/templates/required-next-format.md`.
 - **Finding format** — the five-field structure for significant findings. See `shared/templates/finding-format.md`.
 
 ## Project-set IDs and states
 
-- **IDs:** `REQ-nn` (requirement; `REQ-01` is the change itself), `Q-nn` (open question), `TSK-nn` (task), `ANO-nnn` (anomaly). Never renumbered, never deleted.
+- **IDs:** `REQ-nn` (requirement; `REQ-01` is the change itself), `Q-nn` (open question), `TSK-nn` (task), `ANO-nnn` (anomaly; reserved in the convention — no skill in this repository writes an anomaly register). Never renumbered, never deleted.
 - **Phase:** `Analysis`, `Development`, `Testing`, `Closed`.
 - **Anomaly status:** `New` -> `Analyzing` -> `Fix proposed` -> `Awaiting retest` -> `Closed`; any status -> `Rejected` with a reason.
 - **Severity:** `Blocking`, `Major`, `Minor`, `Cosmetic`.

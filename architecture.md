@@ -1,8 +1,8 @@
-# Architecture - copilot-skills-lab
+# Architecture - the COBOL analysis skills set
 
-Technical description of how the lab is organized and how a request flows through it. For the rationale and evaluation, see [GUIDE.md](GUIDE.md). For the verified VS Code 1.108.2 facts, see [docs/research.md](docs/research.md). For extending it, see [ADDING-A-SKILL.md](ADDING-A-SKILL.md).
+Technical description of how this repository is organized and how a request flows through it. For the rationale and evaluation, see [GUIDE.md](GUIDE.md). For the verified VS Code 1.108.2 facts, see [docs/research.md](docs/research.md). For extending it, see [ADDING-A-SKILL.md](ADDING-A-SKILL.md).
 
-All paths below are relative to the lab root, which is opened as its own workspace folder.
+All paths below are relative to the repository root, which is the workspace folder you open.
 
 ## Layers
 
@@ -28,7 +28,7 @@ A request reaches the orchestrator (directly or through a prompt). The orchestra
 
 ## Layer 0 - global rules
 
-`.github/copilot-instructions.md` (80 lines or fewer) is attached to every request in the workspace folder: scope, evidence labels with confidence bands, no-fabrication summary, fixed wording, security, style. Detail lives in `shared/`; the file points there. Inference (70): in a multi-root window it may not be attached for the lab root, so the orchestrator reads it with `readFile` first when it is missing.
+`.github/copilot-instructions.md` (80 lines or fewer) is attached to every request in the workspace folder: scope, evidence labels with confidence bands, no-fabrication summary, fixed wording, security, style. Detail lives in `shared/`; the file points there. Inference (70): in a multi-root window it may not be attached for this repository's root, so the orchestrator reads it with `readFile` first when it is missing.
 
 ## Layer 1 - prompts
 
@@ -88,7 +88,7 @@ All five also reference `shared/references/evidence-rules.md`, `shared/reference
 - **Skill-local** - `.github/skills/<name>/references/*.md`. Used by one skill only.
 - **Shared** - `shared/references/` (cross-skill rules), `shared/checklists/` (DB2, CICS, MQ, VSAM), `shared/terminology/` (glossary). A rule used by two or more skills lives here and is referenced, never copied.
 
-Each reference is self-contained and 150 lines or fewer. Skills cite them as backticked lab-root-relative paths, never as Markdown links, so nothing is attached eagerly.
+Each reference is self-contained and 150 lines or fewer. Skills cite them as backticked repository-root-relative paths, never as Markdown links, so nothing is attached eagerly.
 
 ## Layer 5 - templates
 

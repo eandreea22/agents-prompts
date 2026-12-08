@@ -1,5 +1,8 @@
 # Skills-experiment initiative — overview
 
+> **Archived 2026-12-08.** On 2026-12-08 the Agent Skills set moved to the repository root and `simple-agents/` was removed; it stays in git history.
+> Paths named below, such as `simple-agents/...` and `copilot-skills-lab/...`, no longer exist. The body is kept unchanged as a record of the earlier initiative.
+
 This folder tracks the **skills-based architecture experiment** performed on 2026-10-07/08. The initiative kept the production Copilot customization unchanged and added two parallel folders at the repository root. The layout has changed since then:
 
 - **`../../simple-agents/`** — originally a verbatim snapshot (17 files + 2 docs). Since 09c275c it is the **production** folder: the Copilot files live in `simple-agents/.github/` and load when you add `simple-agents/` as a workspace folder.

@@ -1,14 +1,14 @@
 # Guide: the skills-based architectural pattern
 
-This guide explains the skills-based pattern used in this lab and compares it to the "simple agents" pattern in `simple-agents/` (its own guide is `simple-agents/GUIDE.md` in the repository).
+This guide explains the skills-based pattern that this repository implements. It is the only implementation here. It replaced an earlier single-agent set - one large `cobol-analyst` agent with its own prompts - which remains in git history and, as design notes, under `docs/history/`.
 
-For the technical mechanics (layers, routing, progressive disclosure in practice) see [architecture.md](architecture.md). To extend the lab, see [ADDING-A-SKILL.md](ADDING-A-SKILL.md). This document focuses on the pattern itself: why it exists, what it changes, where it helps and where it may not.
+For the technical mechanics (layers, routing, progressive disclosure in practice) see [architecture.md](architecture.md). To extend the set, see [ADDING-A-SKILL.md](ADDING-A-SKILL.md). This document focuses on the pattern itself: why it exists, what it changed, where it helps and where it may not.
 
 ---
 
 ## 1. In one paragraph
 
-Instead of one large agent that carries the entire workflow, the lab splits the workflow into **small skills** stored as Agent Skills in `.github/skills/<name>/SKILL.md`. Each skill is a Markdown module with a clear purpose, a description that says when to use it and when not to, and numbered steps. Knowledge a skill may need (rules, checklists, templates) lives next to it or in `shared/` and is **read only when a step asks for it**. A thin orchestrator agent picks one skill per request from its router table, which is the single skill registry. Skills never run each other: each ends with a `Suggested next:` line and the user decides. The point is **progressive disclosure**: the agent reads only what the current question needs.
+Instead of one large agent that carries the entire workflow, this repository splits the workflow into **small skills** stored as Agent Skills in `.github/skills/<name>/SKILL.md`. Each skill is a Markdown module with a clear purpose, a description that says when to use it and when not to, and numbered steps. Knowledge a skill may need (rules, checklists, templates) lives next to it or in `shared/` and is **read only when a step asks for it**. A thin orchestrator agent picks one skill per request from its router table, which is the single skill registry. Skills never run each other: each ends with a `Suggested next:` line and the user decides. The point is **progressive disclosure**: the agent reads only what the current question needs.
 
 ---
 
@@ -90,7 +90,7 @@ If the program had no `EXEC SQL`, the DB2 checklist would never load.
 
 ---
 
-## 5. What stays identical to the simple-agents approach
+## 5. What carries over from the earlier single-agent set
 
 - **The evidence model** - Confirmed / Inference / Unknown with 0-100 confidence. See `shared/references/evidence-rules.md`.
 - **No fabrication** - same prohibitions. See `shared/references/no-fabrication.md`.
@@ -101,7 +101,7 @@ If the program had no `EXEC SQL`, the DB2 checklist would never load.
 - **French** - French request, French chat answer; files keep English labels and headings (`shared/references/french.md`).
 - **State in files, not in agent memory.**
 
-Side-by-side comparison is fair because outputs are shape-identical.
+Outputs keep the same shape, so analyses produced under the earlier set stay readable without conversion.
 
 ---
 
@@ -109,25 +109,25 @@ Side-by-side comparison is fair because outputs are shape-identical.
 
 ### Monolithic agent -> thin orchestrator + skills
 
-The production `cobol-analyst` agent carries the whole workflow in one file. The lab splits it into an orchestrator (router + rules) and five skills. Only the chosen skill is read.
+The earlier `cobol-analyst` agent carried the whole workflow in one file. This set splits it into an orchestrator (router + rules) and five skills. Only the chosen skill is read.
 
 ### Rules in always-on instruction files -> rules read on demand
 
-Production attaches output and traceability instructions whenever they apply. The lab keeps that detail in `shared/` and skill references, read only by the step that needs it.
+The earlier set attached output and traceability instructions whenever they applied. This set keeps that detail in `shared/` and skill references, read only by the step that needs it.
 
 ### Domain checklists auto-attached -> checklists read by marker
 
-Production attaches `db2`, `cics`, `mq`, `vsam` instructions by `applyTo` pattern. The lab keeps them in `shared/checklists/` and reads each one only when its marker appears.
+The earlier set attached `db2`, `cics`, `mq`, `vsam` instructions by `applyTo` pattern. This set keeps them in `shared/checklists/` and reads each one only when its marker appears.
 
 ### Prompts carry workflow steps -> prompts carry routing and the write declaration
 
-Lab prompts name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
+The three prompts here name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
 
 ---
 
 ## 7. Strengths
 
-- **Scales to more domains without growing the agent.** Add a skill folder and one router row ([ADDING-A-SKILL.md](ADDING-A-SKILL.md)).
+- **Scales to more domains without growing the orchestrator.** Add a skill folder and one router row ([ADDING-A-SKILL.md](ADDING-A-SKILL.md)).
 - **Lazy loading is explicit.** Conditional reads are written in the steps.
 - **Each layer has one job.**
 - **Skills can be versioned independently.**
@@ -140,50 +140,43 @@ Lab prompts name the entry skill and state `Writes files: yes|no`. The workflow 
 ## 8. Weaknesses and risks
 
 - **Routing is a new failure mode.** The wrong skill can be picked. Disjoint descriptions and the router table reduce, not remove, the risk.
-- **Agent Skills are experimental in 1.108.2.** Confirmed: `chat.useAgentSkills` is default off and needs Agent mode with `readFile`. The router fallback covers the flag-off case.
-- **Progressive disclosure depends on model discipline.** If the model reads everything, the saving disappears. Not validated in the current environment.
+- **Native discovery depends on a setting.** Confirmed: in 1.108.2 `chat.useAgentSkills` is default off and needs Agent mode with `readFile`. The router fallback covers the flag-off case.
+- **Progressive disclosure depends on model discipline.** If the model reads everything, the saving disappears. Confirmed working in a user test (2026-12); per-scenario results not recorded, so the size of the saving is Unknown until V1-V3 are re-run.
 - **More files, more surface area** for a first-time reader.
 - **Cross-skill consistency requires discipline.** The shared/ rule and the static checks in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#static-validation) mitigate drift.
 - **No automatic chaining means more user turns** for multi-step work. This is deliberate: the user controls scope and writing.
 - **Testing is per skill** (V1-V3 in [README.md](README.md#verification)).
 
-The lab is not a Pareto improvement over production. It is a different point in a design space.
+This pattern is not a Pareto improvement over one large agent. It is a different point in a design space.
 
 ---
 
-## 9. When to prefer this pattern
+## 9. Where this pattern fits best
 
 - You expect to add many workflows or domains over time.
 - You need independent versioning of components.
 - Users ask narrow questions that benefit from clear skill boundaries.
 - You can maintain cross-skill consistency with the shared/ rule and static checks.
 
-## 10. When to prefer the simple-agents pattern
-
-- One tightly scoped domain with a stable workflow.
-- Auditability over modularity.
-- Few maintainers.
-- You cannot enable `chat.useAgentSkills` and do not want to rely on the router fallback.
-
-The decision belongs in [migration/recommendations.md](migration/recommendations.md).
+A single large agent remains the simpler choice for one tightly scoped domain with a stable workflow, few maintainers, and auditability valued over modularity. The reasoning behind choosing this pattern instead is archived in [docs/history/migration/recommendations.md](docs/history/migration/recommendations.md).
 
 ---
 
-## 11. Open questions
+## 10. Open questions
 
-- **Does the model honor "read X only if Y"?** Unknown until V1/V2 runs.
-- **Do the five descriptions route correctly with the flag on, and does the router table match with it off?** Unknown until V1/V2.
-- **Is `chat.useAgentSkills` allowed by corporate policy?** Unknown.
-- **Is cross-skill consistency maintainable long-term?** Depends on team practice.
+- **How much does conditional reading actually save?** Unknown. The set was Confirmed working in a user test (2026-12), but per-scenario results were not recorded, so no token measurement exists. Re-run V1-V3 to measure it.
+- **Is `chat.useAgentSkills` allowed by corporate policy?** Unknown. Inference (70): the organisation's "Editor preview features" policy must also allow it.
+- **Is cross-skill consistency maintainable long-term?** Depends on team practice; the `shared/` rule and the static checks are the mitigation.
 
 ---
 
-## 12. What to read next
+## 11. What to read next
 
 - [architecture.md](architecture.md) - the mechanics.
 - `.github/skills/cobol-analysis/SKILL.md` - a canonical skill.
 - `.github/skills/cobol-analysis/references/call-resolution.md` - a canonical reference.
 - `shared/references/evidence-rules.md` - the evidence model.
-- [ADDING-A-SKILL.md](ADDING-A-SKILL.md) - extending the lab.
-- [migration/mapping.md](migration/mapping.md), [migration/comparison.md](migration/comparison.md), [migration/recommendations.md](migration/recommendations.md).
+- [ADDING-A-SKILL.md](ADDING-A-SKILL.md) - extending the set.
+- [README.md](README.md) - setup, daily flow and the `## Verification` procedure.
 - [docs/research.md](docs/research.md) - verified 1.108.2 facts.
+- Archive: [docs/history/migration/mapping.md](docs/history/migration/mapping.md), [docs/history/migration/comparison.md](docs/history/migration/comparison.md), [docs/history/migration/recommendations.md](docs/history/migration/recommendations.md).

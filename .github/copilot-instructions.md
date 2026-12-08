@@ -1,4 +1,4 @@
-# Mainframe analysis rules (skills lab)
+# Mainframe analysis rules
 
 Attached to every Copilot request when this folder is a workspace root. The skill router is `.github/agents/orchestrator.agent.md`; skills live in `.github/skills/`.
 

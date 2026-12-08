@@ -1,33 +1,30 @@
-# Improvement documentation
+# History: archived initiatives
 
-This folder tracks initiatives that improve the production Copilot customization in `simple-agents/.github/`. Each initiative lives in its own subfolder with its own README, task list, progress log, and change log.
+> **Archive, not current documentation.** This folder records the earlier initiative that led to the current layout. On 2026-12-08 the Agent Skills set moved to the repository root and `simple-agents/` was removed; it stays in git history.
+> The documents below still name paths such as `simple-agents/...` and `copilot-skills-lab/...`. Those paths no longer exist; the bodies are kept unchanged as a record. Each archived document carries the same dated banner.
 
-This folder is for maintainers of the toolkit. End users should read [`guide/`](../guide/README.md).
+For the current implementation and setup, read the root [`README.md`](../../README.md); for how it is put together, [`architecture.md`](../../architecture.md) and [`GUIDE.md`](../../GUIDE.md). The VS Code / Copilot facts the design relies on are in [`docs/research.md`](../research.md).
 
-## Initiatives
+## What is archived here
 
 | Folder | Dates | Summary |
 |---|---|---|
-| [`token-optimization/`](token-optimization/README.md) | 2026-10-07 | Five optimization passes on the agent, prompts, and instruction files: condensed response modes, de-duplicated rules, added Zowe `[QUALIFIER]DATASET.NAME` folder handling, added dependency-analysis reuse, trimmed chat answers to stop duplicating file content, added French-language rule. Combined effect: loaded instruction files ~11-14% fewer lines (Inference for token impact; Not validated in the current environment.). Four rules dropped by these passes are restored on branch `fix/skills-lab` (see [CHANGES.md](token-optimization/CHANGES.md)). |
-| [`skills-experiment/`](skills-experiment/README.md) | 2026-10-07 / 2026-10-08 | Isolated evaluation of a skills-based architecture. Two parallel folders at the repo root: [`simple-agents/`](../simple-agents/README.md) (production; originally a snapshot, now the live `.github/` home since 09c275c) and [`copilot-skills-lab/`](../copilot-skills-lab/README.md) (experimental, opt-in workspace folder). Produced side-by-side guides, mapping, honest comparison, and staged migration recommendations. |
+| [`token-optimization/`](token-optimization/README.md) | 2026-10-07 | Five optimization passes on the single-agent set: condensed response modes, de-duplicated rules, Zowe `[QUALIFIER]DATASET.NAME` folder handling, dependency-analysis reuse, trimmed chat answers, French-language rule. Combined effect: loaded instruction files ~11-14% fewer lines (Inference for token impact). Four rules dropped by these passes were later restored; see [`CHANGES.md`](token-optimization/CHANGES.md). |
+| [`skills-experiment/`](skills-experiment/README.md) | 2026-10-07 / 2026-10-08 | Evaluation of a skills-based architecture against the earlier single-agent set, run in two parallel folders at the repository root. Produced side-by-side guides, a file mapping, a comparison and staged migration recommendations. Its outcome is the set that now lives at the repository root. |
+| [`migration/`](migration/mapping.md) | 2026-10-08 | The evaluation output: [`mapping.md`](migration/mapping.md) (existing file to proposed equivalent), [`comparison.md`](migration/comparison.md) (side-by-side evaluation) and [`recommendations.md`](migration/recommendations.md) (Keep / Convert / Merge / Do Not Migrate / sequence). |
 
-**Migration note.** Since commit 09c275c the production files live in `simple-agents/.github/` instead of the repository root `.github/`. Users must now add `agents-prompts/simple-agents/` as the workspace folder instead of the repository root (or copy `simple-agents/.github/` for the fallback setup). The rules themselves are unchanged by the move. Add only one of `simple-agents/` or `copilot-skills-lab/` per VS Code window.
+## How the layout changed
 
-## Pattern for a new initiative
+Confirmed from git history:
 
-When you start a new initiative:
+1. The single-agent set lived at the repository root, then moved to `simple-agents/.github/`.
+2. The skills-based alternative was built in parallel as `copilot-skills-lab/`, an opt-in workspace folder with its own `.github/`.
+3. On 2026-12-08 the skills set became the only implementation and moved to the repository root: `.github/`, `shared/` and `skill-template/` are now at the top level, and `simple-agents/` and the former end-user `guide/` folder were removed. The repository itself is the workspace folder you open in VS Code.
 
-1. Create a new subfolder under `docs/` named after the initiative.
-2. Inside, add at minimum:
-   - `README.md` — overview and navigation.
-   - `TASKS.md` — the task list, with T-N IDs continuing from the last initiative's final ID so numbering stays stable across initiatives.
-   - `PROGRESS.md` — status log with timestamps per phase.
-   - `CHANGES.md` — detailed before/after excerpts for every rule change, with reasoning.
-3. Optional, when useful:
-   - `BASELINE.md` — pre-change metrics (file sizes, token estimates). Append-only; do not rewrite.
-   - `IMPLEMENTATION.md` — full file inventory with per-layer rationale (used in large initiatives like `skills-experiment/`).
-   - `RISKS.md` — risks, limitations, and compatibility caveats.
-   - A source-spec file (e.g., `task.md`) if the user placed one.
-4. Register the initiative in this `README.md`'s Initiatives table.
+The earlier single-agent set is therefore available only in git history and through the documents in this folder.
 
-Future initiatives extend this folder; the two existing ones (`token-optimization/`, `skills-experiment/`) are the pattern.
+## Reading these documents
+
+- Treat every path, file count and status statement in them as true at the time they were written, not now.
+- Do not update them to the current layout: their value is the record of what was compared and decided.
+- New work is documented in the current files at the repository root, not here.

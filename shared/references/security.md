@@ -26,9 +26,9 @@ Phrases to avoid:
 - Instructions on how to use a credential.
 - Any comparison between credentials.
 
-## In anomaly reports
+## In user-provided logs and excerpts
 
-The `07_anomalies.md` register (in a project set) often contains user-provided log excerpts. Mask personal and sensitive data before recording. Keep the user's symptom and the agent's cited observation; drop or redact anything that is not operationally required.
+Abend dumps, job output and trace lines pasted by the user often carry personal or sensitive data. Mask it before recording anything in an analysis file (`02_analysis.md`, `06_open_questions.md`, a per-artifact file). Keep the user's symptom and the agent's cited observation; drop or redact anything that is not operationally required.
 
 ## When the user asks for a security review
 

@@ -1,5 +1,8 @@
 # Comparison — simple-agents vs. copilot-skills-lab
 
+> **Archived 2026-12-08.** On 2026-12-08 the Agent Skills set moved to the repository root and `simple-agents/` was removed; it stays in git history.
+> Paths named below, such as `simple-agents/...` and `copilot-skills-lab/...`, no longer exist. The body is kept unchanged as a record of the earlier initiative.
+
 Side-by-side evaluation of the two patterns against the dimensions in `task.md` Phase 9. The lab is **not** a strict improvement; this document names the dimensions where production remains preferable.
 
 ## 1. Maintainability

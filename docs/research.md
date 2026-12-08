@@ -1,6 +1,6 @@
-<!-- Origin: copied from the skills-experiment research notes (local commit dcced8f, docs/skills-experiment/research.md) and adapted for this lab. -->
+<!-- Origin: copied from the skills-experiment research notes (local commit dcced8f, docs/skills-experiment/research.md) and adapted for this repository. -->
 
-> **Applies to this lab.** These are the verified VS Code 1.108.2 / Copilot Chat 0.36.2 facts the lab design relies on: skill discovery in `.github/skills/`, the `chat.useAgentSkills` flag, eager Markdown links in prompt files, and the router fallback. References to the original experiment's tracking files (ADR-003, migration-plan.md) are replaced by the verification steps V1-V3 in [README.md](../README.md#verification).
+> **Applies to this repository.** These are the verified VS Code 1.108.2 / Copilot Chat 0.36.2 facts this repository's design relies on: skill discovery in `.github/skills/`, the `chat.useAgentSkills` flag, eager Markdown links in prompt files, and the router fallback. References to the original experiment's tracking files (ADR-003, migration-plan.md) are replaced by the verification steps V1-V3 in [README.md](../README.md#verification).
 
 # Research
 
@@ -133,7 +133,7 @@ Risks (Inference): experimental and default-off in 1.108.2; dependent on corpora
 4. **Generic `runSubagent`** for tasks that need context isolation.
 5. **Agent Skills / nested AGENTS.md.** Experimental and default-off; optional only.
 
-Note (2026-10-06): this ranking orders mechanisms by availability with default settings. For the experiment the user chose Agent Skills as the PRIMARY mechanism. That choice depends on `chat.useAgentSkills` (and likely the "Editor preview features" policy) being on in the corporate environment, which is unverified. The fallback is ranks 1-2: the agent router names the same `SKILL.md` paths and prompts name them in their steps, so the procedure is read with `readFile` when the flag is off. Nested AGENTS.md stays optional only. Verification: V1 (skills on) and V2 (fallback) in the lab README.
+Note (2026-10-06): this ranking orders mechanisms by availability with default settings. For the experiment the user chose Agent Skills as the PRIMARY mechanism. That choice depends on `chat.useAgentSkills` (and likely the "Editor preview features" policy) being on in the corporate environment, which is unverified. The fallback is ranks 1-2: the agent router names the same `SKILL.md` paths and prompts name them in their steps, so the procedure is read with `readFile` when the flag is off. Nested AGENTS.md stays optional only. Verification: V1 (skills on) and V2 (fallback) in the README.
 
 ## Not available in 1.108.2
 

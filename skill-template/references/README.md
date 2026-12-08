@@ -23,5 +23,5 @@ This folder holds knowledge that only this skill needs. The skill's `SKILL.md` r
 ## Rules for each reference file
 
 - One topic, self-contained, 150 lines or fewer. Split it when it grows.
-- Backticked paths relative to the lab root (`.github/skills/...` or `shared/...`). No parent-directory (dot-dot) paths and no Markdown links.
+- Backticked paths relative to the repository root (`.github/skills/...` or `shared/...`). No parent-directory (dot-dot) paths and no Markdown links.
 - Labels: Confirmed, Inference, Unknown only.
