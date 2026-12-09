@@ -22,7 +22,7 @@ How to add a sixth (or later) skill to this repository without breaking routing.
 - Shared vs local: a rule used by two or more skills lives in `shared/` and is referenced, never copied.
 - Budgets: `SKILL.md` 120 lines or fewer; each reference 150 or fewer; agent body 100 or fewer; `copilot-instructions.md` 80 or fewer.
 - Paths: backticked, relative to the repository root (`.github/skills/...` or `shared/...`). No `../`.
-- Prompt links: a prompt may Markdown-link exactly one skill, the one it always needs, because prompt links are attached eagerly and that skill must load anyway; everything optional stays a backticked path. `generate-documentation` and `impact-analysis` use this allowance, which is why check 1b excludes them.
+- Prompt links: a prompt may Markdown-link exactly one skill, the one it always needs, because prompt links are attached eagerly and that skill must load anyway; everything optional stays a backticked path. `generate-documentation`, `impact-analysis` and `generate-ctd` use this allowance, which is why check 1b excludes them.
 
 ## Checklist
 
@@ -44,7 +44,7 @@ How to add a sixth (or later) skill to this repository without breaking routing.
 | `copybook-analysis` | One copybook or DCLGEN: 01/05 levels with `PIC` and no `PROCEDURE DIVISION`, or `EXEC SQL DECLARE TABLE` | Layout, offsets, byte sizes, COMP/COMP-3, `REDEFINES`, `OCCURS DEPENDING ON`, 88-levels, nested `COPY` | Program -> `cobol-analysis`; who includes it, what a change breaks -> `impact-analysis`; files -> `documentation-generation` |
 | `jcl-analysis` | One job or PROC: `//name JOB`, `EXEC PGM=`, `EXEC PROC`, `PROC`/`PEND`, `DD`, `INCLUDE MEMBER` | Steps, programs run (incl. `IKJEFT01` `RUN PROGRAM`, IDCAMS/SORT cards), DD-to-dataset, DISP and GDG, `COND`/`IF`, restart | Program a step runs -> `cobol-analysis`; which jobs run X or use dataset Y -> `impact-analysis`; files -> `documentation-generation` |
 | `impact-analysis` | A proposed change, or "who uses / what is affected by X" | Direct/indirect/potential classification, traceability chain, all reverse lookups | Explaining one artifact -> the matching content skill; files -> `documentation-generation` |
-| `documentation-generation` | Explicit request to create, write, save, update or revalidate analysis files | `analysis-index.md`, `programs/`, `copybooks/`, `jobs/`, `impact.md`, `traceability.md`, project set 01-06; the only writer | Any chat-only analysis -> the matching analysis skill |
+| `documentation-generation` | Explicit request to create, write, save, update or revalidate analysis files | `analysis-index.md`, `programs/`, `copybooks/`, `jobs/`, `impact.md`, `traceability.md`, project set 01-06, `ctd.md` (`Set type: ctd`); the only writer | Any chat-only analysis -> the matching analysis skill |
 
 ## Test scenarios
 
@@ -60,6 +60,7 @@ The set was Confirmed working in a user test (2026-12) on VS Code 1.108.2 with C
 | `impact-analysis` | "Who includes ZZCUST01?" / "Impact of widening CUST-STATUS in ZZCUST01" | `impact-analysis` selected; ZZBILL01, ZZREPT02 classified with labels; search coverage stated | No files written unless asked |
 | `documentation-generation` | `/generate-documentation ZZBILL01` | Guard passes (prompt declares `Writes files: yes`); `analysis-index.md` and `programs/ZZBILL01.md` written | "Explain ZZBILL01" without a write request never reaches this skill |
 | `documentation-generation` | On a project set, fill `Answer:` on one `Q-nn` in `06_open_questions.md`, then re-run `/generate-documentation` on the same subject | The item is gone from `06_open_questions.md` and appended verbatim to `resolved-questions.md` with `Status: Answered`; a matching `REQ-nn` appears in `02_analysis.md` labelled `Inference` with a score and citing the `Q-nn`; one version-history entry and one `05_progress.md` log line | An item with an empty `Answer:` stays Open and unchanged; no `Q-nn` is renumbered, reused or deleted, and none appears in both files |
+| `documentation-generation` | `/generate-ctd ZZBILL01`, then a follow-up "in depth: ZZBILL01" on the same subject | `ctd.md` written with the six sections in order (Summary, Design, Data, Open points, Tests, Reference documents); a short entry for each program, copybook, job and file in scope; Open points omitted when nothing is open; Tests says `Not validated in the current environment.` with a `Required next:` item; the index records `Set type: ctd` | Nothing is invented: no rule, dataset, query or test result appears that is not cited or reported; no section is left empty or "N/A"; the follow-up expands only the ZZBILL01 subsection (or points at `programs/ZZBILL01.md`), not the whole document |
 | `documentation-generation` | `/generate-documentation ZZBILL01 lang: fr`, or a request stating `Task language: French` | First answer line restates `Task language: French`; narrative prose (objective, scope, flow, summaries, finding sentences, `Reason:` values) is French; `Language: fr` is recorded in the index `## Mode and status` block and in `01_overview.md` | Section headings, table headers, labels (`Confirmed`, `Inference`, `Unknown`), fixed phrases, status terms, `Required next:`, `Suggested next:` and `Set type: project` stay English; code identifiers and quoted source lines are untranslated; a French-worded follow-up inside an English task does not switch the language |
 
 ## Suggested pilot: `trace-dependencies`
@@ -80,18 +81,19 @@ git grep -n -E 'copilot-skills-lab|simple-agents|^triggers:|db2-conventions' -- 
   ':!README.md' ':!GUIDE.md' ':!ADDING-A-SKILL.md' ':!READING-OUTPUTS.md' ':!TROUBLESHOOTING.md' \
   ':!docs/history/'
 
-# 1b. No parent-directory paths. Also excluded: the two prompts whose single Markdown link
+# 1b. No parent-directory paths. Also excluded: the three prompts whose single Markdown link
 #     to their mandatory skill is deliberate (see the contract above).
 git grep -n -E '\.\./' -- . \
   ':!README.md' ':!GUIDE.md' ':!ADDING-A-SKILL.md' ':!READING-OUTPUTS.md' ':!TROUBLESHOOTING.md' \
   ':!docs/history/' \
-  ':!.github/prompts/generate-documentation.prompt.md' ':!.github/prompts/impact-analysis.prompt.md'
+  ':!.github/prompts/generate-documentation.prompt.md' ':!.github/prompts/impact-analysis.prompt.md' \
+  ':!.github/prompts/generate-ctd.prompt.md'
 
 # 2. Every backticked .github/ or shared/ path exists.
 #    Excluded: docs/history/ (names files of the removed set) and the retro plan (names files
 #    it proposes to add). Any other "missing:" line is a broken reference.
 git grep -h -o -E '`(\.github|shared)/[^`<>*{]+\.md`' -- . \
-  ':!docs/history/' ':!docs/retro-documentation-plan.md' | tr -d '`' | sort -u \
+  ':!docs/history/' ':!docs/retro-documentation-plan.md' ':!docs/improvements-plan.md' | tr -d '`' | sort -u \
   | while read -r p; do [ -f "$p" ] || echo "missing: $p"; done
 
 # 3. name = folder, exactly 2 frontmatter keys, description rules
@@ -127,4 +129,4 @@ git grep -l -I $'\r' -- .
 test -d skill-template && ! test -e .github/skills/skill-template || echo "skill-template misplaced"
 ```
 
-Checks 1a and 1b exclude the human docs that describe the forbidden patterns. Review their hits by hand: they must be prose about the earlier set, never live instructions. Three kinds of hit are expected and correct: `docs/*.md` files use `../` to link up to a root file, `docs/history/` keeps old paths as a record, and the two prompts named above each Markdown-link their one mandatory skill. The no-`../` rule applies to `.github/**` and `shared/**`, where every backticked path is repository-root-relative. A `copilot-skills-lab` or `simple-agents` hit anywhere else is stale text to fix.
+Checks 1a and 1b exclude the human docs that describe the forbidden patterns. Review their hits by hand: they must be prose about the earlier set, never live instructions. Three kinds of hit are expected and correct: `docs/*.md` files use `../` to link up to a root file, `docs/history/` keeps old paths as a record, and the three prompts named above each Markdown-link their one mandatory skill. The no-`../` rule applies to `.github/**` and `shared/**`, where every backticked path is repository-root-relative. A `copilot-skills-lab` or `simple-agents` hit anywhere else is stale text to fix.

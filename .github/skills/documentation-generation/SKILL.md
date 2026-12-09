@@ -1,6 +1,6 @@
 ---
 name: documentation-generation
-description: "Use only when the user explicitly asks to create, write, save, update or revalidate analysis files: analysis-index.md, programs/<MEMBER>.md, copybooks/<MEMBER>.md, jobs/<JOB>.md, impact.md, traceability.md, or a project set (01-06), for example via /generate-documentation or /impact-analysis. The only skill that writes files. Do not use for analysis or questions answered in chat (use cobol-analysis, copybook-analysis, jcl-analysis or impact-analysis)."
+description: "Use only when the user explicitly asks to create, write, save, update or revalidate analysis files: analysis-index.md, programs/<MEMBER>.md, copybooks/<MEMBER>.md, jobs/<JOB>.md, impact.md, traceability.md, a project set (01-06), or ctd.md (a CTD, the technical design document), for example via /generate-documentation, /impact-analysis or /generate-ctd. The only skill that writes files. Do not use for analysis or questions answered in chat (use cobol-analysis, copybook-analysis, jcl-analysis or impact-analysis)."
 ---
 
 # Skill: documentation-generation
@@ -29,13 +29,14 @@ Read `shared/references/workspace-inputs.md` for where sources live and how to r
    - JCL job or PROC: `.github/skills/jcl-analysis/SKILL.md`
    - Impact, callers, users: `.github/skills/impact-analysis/SKILL.md`
 3. **Resolve the output root.** Read `.github/skills/documentation-generation/references/output-structure.md`. Write only inside the output root; never into source folders or `.github/`.
-4. **Choose the files.** Per `output-structure.md`: always `analysis-index.md`; `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md` only for artifacts analyzed in depth; `impact.md` and `traceability.md` only on overflow; project set `01`-`06` when `Set type: project`; `resolved-questions.md` only when an item was resolved.
+4. **Choose the files.** Per `output-structure.md`: always `analysis-index.md`; `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md` only for artifacts analyzed in depth; `impact.md` and `traceability.md` only on overflow; project set `01`-`06` when `Set type: project`; `ctd.md` when `Set type: ctd`; `resolved-questions.md` only when an item was resolved.
 5. **Render.** Apply the matching template:
    - `.github/skills/documentation-generation/templates/analysis-index.template.md`
    - `.github/skills/documentation-generation/templates/program-doc.template.md`
    - `.github/skills/documentation-generation/templates/copybook-doc.template.md`
    - `.github/skills/documentation-generation/templates/job-doc.template.md`
    - `.github/skills/documentation-generation/templates/impact.template.md`
+   - `.github/skills/documentation-generation/templates/ctd.template.md` - for `ctd.md`; follow `.github/skills/documentation-generation/references/ctd-rules.md`
 6. **Cite.** Read `.github/skills/documentation-generation/references/provenance.md` for the Sources table and citations. Render findings per `shared/templates/finding-format.md` and gaps per `shared/templates/required-next-format.md`.
 7. **Register** every file created or updated in the index Files section.
 8. **Append one Version history entry** to the index. Never rewrite earlier entries.
@@ -70,6 +71,7 @@ Read on demand:
 
 - `.github/skills/documentation-generation/references/output-structure.md` - output root, which files, project set, chat rules.
 - `.github/skills/documentation-generation/references/provenance.md` - Sources table and citation rules.
+- `.github/skills/documentation-generation/references/ctd-rules.md` - CTD per-section evidence rules, short entry vs depth, heading language.
 - `shared/references/evidence-rules.md`
 - `shared/references/no-fabrication.md`
 - `shared/references/workspace-inputs.md`
@@ -84,5 +86,5 @@ Read on demand:
 - Never create empty or "N/A" files; omit empty sections.
 - Every file created is registered in the index; one Version history entry per run.
 - Labels only Confirmed, Inference, Unknown (optional 0-100). Gaps: `To be confirmed`. Validation not run: `Not validated in the current environment.`
-- Write narrative prose in the stated task language (default English; recorded as `Language:` in the index and `01_overview.md`); section headings, table headers, field names, labels, status terms, IDs and fixed phrases stay English. Rules: `shared/references/language.md`.
+- Write narrative prose in the stated task language (default English; recorded as `Language:` in the index and `01_overview.md`); section headings, table headers, field names, labels, status terms, IDs and fixed phrases stay English, the six `ctd.md` section headings excepted per `.github/skills/documentation-generation/references/ctd-rules.md`. Rules: `shared/references/language.md`.
 - Cite paths as backticked text; no Markdown links.

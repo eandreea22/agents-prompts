@@ -1,6 +1,6 @@
 # Mainframe analysis for GitHub Copilot
 
-GitHub Copilot customization for analyzing COBOL, copybooks and JCL in VS Code: one orchestrator agent, three prompts, five Agent Skills and a set of shared rules. This repository is the workspace folder you open; Copilot reads its `.github/` directly.
+GitHub Copilot customization for analyzing COBOL, copybooks and JCL in VS Code: one orchestrator agent, four prompts, five Agent Skills and a set of shared rules. This repository is the workspace folder you open; Copilot reads its `.github/` directly.
 
 ## 1. What this is
 
@@ -39,7 +39,7 @@ Confirmed: in 1.108.2 the setting is experimental, default off, and ignored in a
 
 With the setting **off** everything still works: the orchestrator's router table names the same `SKILL.md` paths and the agent reads them with `readFile` (the router fallback).
 
-Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type one of the three prompts.
+Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type one of the four prompts.
 
 ## 5. Layout
 
@@ -47,7 +47,7 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
 |---|---|
 | `.github/copilot-instructions.md` | Global rules for every request: scope, evidence labels, no fabrication, fixed wording, security, style. Points to `shared/` for detail. |
 | `.github/agents/orchestrator.agent.md` | Thin router agent. Its router table is the **single skill registry**: one row per skill, mapping a problem to a `SKILL.md` path. |
-| `.github/prompts/` | `/analyze-program` (chat only), `/impact-analysis`, `/generate-documentation`. Each selects the orchestrator and declares `Writes files: yes|no`. |
+| `.github/prompts/` | `/analyze-program` (chat only), `/impact-analysis`, `/generate-documentation`, `/generate-ctd`. Each selects the orchestrator and declares `Writes files: yes|no`. |
 | `.github/skills/<name>/` | Five skills: `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `documentation-generation`. Each has `SKILL.md`, `references/`, `examples/`; only `documentation-generation` has `templates/`. |
 | `shared/references/` | Cross-skill rules: evidence labels, no-fabrication, security, workspace inputs, dependency search (forward edges and reverse lookups), task language. |
 | `shared/checklists/` | Domain checklists read by content marker: `db2.md`, `cics.md`, `mq.md`, `vsam.md`. |
@@ -77,6 +77,7 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
    | `/analyze-program` | A program, copybook or job name, or a file path | `cobol-analysis`, `copybook-analysis` or `jcl-analysis`, by content marker | no |
    | `/impact-analysis` | A change description, a change id, or the artifact under change | `impact-analysis`, then writes through `documentation-generation` | yes |
    | `/generate-documentation` | A subject, or the path to an existing `analysis-index.md` | the matching content skill to gather evidence, then `documentation-generation` | yes |
+   | `/generate-ctd` | A subject, plus optional `in depth: <MEMBER>` and `lang: en` or `lang: fr` | the read-only skills to gather evidence, then `documentation-generation` | yes |
 
    An empty prompt, or one naming more than one artifact, gets exactly one question back. To work in French, state `Task language: French` in the request or append `lang: fr` to the argument; unstated means English and the language is never guessed from the wording of the request.
 
@@ -105,8 +106,11 @@ The file set, relative to the output root:
 | `implementation.md`, `tasks.md`, `diagrams.md` | Only when you ask, or when evidence supports a diagram |
 | `01_overview.md` - `06_open_questions.md` | The index says `Set type: project`; then all six are always written |
 | `resolved-questions.md` | Additional and conditional: created the first time a question is answered or declared obsolete, and then appended to in ID order |
+| `ctd.md` | Additional and conditional: only for a CTD (technical design document) request, normally `/generate-ctd`; the index then records `Set type: ctd` |
 
-No empty or "N/A" files are created, and every written file is registered in the index. Narrative prose follows the task language recorded as `Language: en | fr` in the index `## Mode and status` block; headings, table headers, labels, fixed phrases and markers such as `Set type:` and `Required next:` stay English so detection and cross-run comparison keep working (`shared/references/language.md`).
+A CTD gives every program, copybook, job and file in scope a **short entry** (2 to 5 lines with a label); a full subsection, or a pointer to the existing per-artifact page, is produced only when you ask for depth on a named artifact, and a plain-language explanation only when you ask for one. How to read it: [READING-OUTPUTS.md](READING-OUTPUTS.md#reading-a-ctd).
+
+No empty or "N/A" files are created, and every written file is registered in the index. Narrative prose follows the task language recorded as `Language: en | fr` in the index `## Mode and status` block; headings, table headers, labels, fixed phrases and markers such as `Set type:` and `Required next:` stay English so detection and cross-run comparison keep working (`shared/references/language.md`). The CTD's own six section headings are the single exception, bounded in `.github/skills/documentation-generation/references/ctd-rules.md`.
 
 
 Labels in one line: `Confirmed` needs a citation in raw source read in that run; `Inference` carries a 0-100 score and a justification; `Unknown` appears as `Unknown (not analyzed)` or `Unknown (assumed: ...)`, paired with `To be confirmed`. Full reading guide: [READING-OUTPUTS.md](READING-OUTPUTS.md).

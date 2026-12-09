@@ -50,11 +50,17 @@ Each description states "Use when ..." and "Do not use for ... (use <skill>)". T
 - `documentation-generation` writes only when a prompt declares `Writes files: yes` or the user explicitly asks to write, save or update files.
 - A skill ends with `Suggested next: <skill> - <reason>`. The orchestrator does not run it unprompted; a prompt's declared pipeline is the only exception.
 
-### 2.7 Human checkpoints only where they matter
+### 2.7 The CTD is a render, not a new analysis
+
+`Set type: ctd` writes a CTD - a technical design document meant for colleagues - to `ctd.md` in the output root, in six sections: Summary, Design, Data, Open points, Tests, Reference documents. It is the only output whose section headings follow the task language, because it is read by people and nothing in a later run anchors to them; every machine-read marker inside it still stays English.
+
+Nothing in it is discovered by the writer. The read-only skills establish the evidence first and the writer renders what they established, under the same labels, citations and `Required next:` rules as every other set type. So a section with no evidence is omitted rather than filled, a needed-but-missing value is `To be confirmed`, Open points carries only items still open, and Tests never states a result the user did not report. Each program, copybook, job and file in scope gets a short entry by default; depth is produced only for an artifact the user names. That keeps the document proportional to the evidence actually gathered instead of forcing a deep analysis of everything in scope. Shape: `.github/skills/documentation-generation/templates/ctd.template.md`. Rules: `.github/skills/documentation-generation/references/ctd-rules.md`.
+
+### 2.8 Human checkpoints only where they matter
 
 Each skill has a short "Stop and ask points" section: no subject or an ambiguous subject, multiple candidate analyses, reuse of an earlier analysis. Skills do not add chatter.
 
-### 2.8 Context efficiency
+### 2.9 Context efficiency
 
 Prefer references over duplication: a rule used by two or more skills lives once in `shared/`. Keep each file inside its size budget.
 
@@ -121,13 +127,13 @@ The earlier set attached `db2`, `cics`, `mq`, `vsam` instructions by `applyTo` p
 
 ### Prompts carry workflow steps -> prompts carry routing and the write declaration
 
-The three prompts here name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
+The four prompts here name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
 
 ### Language detected from the request -> a stated task language
 
 The earlier rule fired when a request "was written in French", so a single French-worded follow-up flipped the language of an English task and back again. This set makes the language a **task-level requirement**: the user states `Task language: English` or `Task language: French` (or appends `lang: en|fr` to a prompt argument), English is the default when nothing is stated, and it is never inferred from the wording of a request. The agent restates it in the first line of its answer, and it is persisted - not remembered - as a `Language: en | fr` field in the index `## Mode and status` block and in `01_overview.md`, so an update run inherits it unless the user restates it.
 
-The split is deliberate. Chat answers and the narrative prose inside generated files follow the selected language. Section headings, table headers, field names, the label vocabulary, the fixed phrases, the status terms and the `Required next:` / `Set type:` style markers stay English, because they are the contract between prompt, router, skill, template and the next run: translating them breaks detection and cross-run comparison. Code identifiers and quoted source lines are never translated. A French document therefore reads as French prose under English headings; the headings are also anchors that other files link to. The rule lives in `.github/copilot-instructions.md`, with the glossary and a worked example in `shared/references/language.md`.
+The split is deliberate. Chat answers and the narrative prose inside generated files follow the selected language. Section headings, table headers, field names, the label vocabulary, the fixed phrases, the status terms and the `Required next:` / `Set type:` style markers stay English, because they are the contract between prompt, router, skill, template and the next run: translating them breaks detection and cross-run comparison. Code identifiers and quoted source lines are never translated. A French document therefore reads as French prose under English headings; the headings are also anchors that other files link to. The CTD's own six section headings are the single, deliberate exception, for the reason given in 2.7 and bounded in `.github/skills/documentation-generation/references/ctd-rules.md`. The rule lives in `.github/copilot-instructions.md`, with the glossary and a worked example in `shared/references/language.md`.
 
 ### An open-questions register that empties
 

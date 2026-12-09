@@ -37,6 +37,7 @@ A request reaches the orchestrator (directly or through a prompt). The orchestra
 | `/analyze-program` | `cobol-analysis`, `copybook-analysis` or `jcl-analysis` by content | no |
 | `/impact-analysis` | `impact-analysis`, then writes through `documentation-generation` | yes |
 | `/generate-documentation` | `documentation-generation`; content skills re-validate | yes |
+| `/generate-ctd` | the read-only skills gather evidence, then `documentation-generation` writes `ctd.md` | yes |
 
 Each prompt selects `agent: orchestrator`. Confirmed ([research](docs/research.md#context-references-and-markdown-links-eager-link-finding)): Markdown links in a prompt file are attached eagerly, so a prompt links at most one `SKILL.md` and names others as backticked paths.
 
@@ -79,7 +80,7 @@ Contract: frontmatter `name` (= folder) and `description` only; description "Use
 | `copybook-analysis` | read-only | `layout-rules.md`; forward and nested-COPY part of `shared/references/dependency-search.md` |
 | `jcl-analysis` | read-only | `jcl-rules.md`, `dataset-tracking.md`, `condition-handling.md`; `shared/checklists/vsam.md` for IDCAMS |
 | `impact-analysis` | read-only | `impact-classes.md`, `dependency-trace.md` (chain only); "Reverse lookups" of `shared/references/dependency-search.md`; `shared/templates/finding-format.md` |
-| `documentation-generation` | writer | `output-structure.md`, `provenance.md`, `templates/*.template.md`, `shared/templates/finding-format.md` |
+| `documentation-generation` | writer | `output-structure.md`, `provenance.md`, `templates/*.template.md`, `shared/templates/finding-format.md`; `references/ctd-rules.md` and `templates/ctd.template.md` only for `Set type: ctd` |
 
 All five also reference `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`. The task language rule is in `.github/copilot-instructions.md`, so it reaches every skill; `shared/references/language.md` (what is written in the selected language, what stays English, and the glossary) is referenced by `documentation-generation`, which writes the prose.
 
@@ -92,7 +93,7 @@ Each reference is self-contained and 150 lines or fewer. Skills cite them as bac
 
 ## Layer 5 - templates
 
-Only `documentation-generation` has `templates/` (program, copybook, job, impact, analysis-index). The shared formats every skill emits are in `shared/templates/`: `required-next-format.md` and `finding-format.md`. Templates are read only when writing.
+Only `documentation-generation` has `templates/` (program, copybook, job, impact, analysis-index, and `ctd.template.md` for a CTD). The shared formats every skill emits are in `shared/templates/`: `required-next-format.md` and `finding-format.md`. Templates are read only when writing.
 
 ## Layer 6 - examples
 
@@ -130,7 +131,9 @@ Defined once in `shared/references/evidence-rules.md`: Confirmed (seen in raw so
 
 ## Output location and shape
 
-Defined in `.github/skills/documentation-generation/references/output-structure.md`: output root resolution, `analysis-index.md`, `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`, `impact.md`, `traceability.md`, project set 01-06, and the conditional `resolved-questions.md`.
+Defined in `.github/skills/documentation-generation/references/output-structure.md`: output root resolution, `analysis-index.md`, `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`, `impact.md`, `traceability.md`, project set 01-06, and the conditional `resolved-questions.md` and `ctd.md`.
+
+`ctd.md` (`Set type: ctd`) is additional and conditional: written only for a CTD request, it renders evidence the read-only skills already established, in six sections, per `.github/skills/documentation-generation/references/ctd-rules.md` and `.github/skills/documentation-generation/templates/ctd.template.md`. Its section headings follow the task language - the single, deliberate exception to English headings, stated and bounded in `ctd-rules.md`; every machine-read marker inside the document stays English.
 
 ## Out of scope
 

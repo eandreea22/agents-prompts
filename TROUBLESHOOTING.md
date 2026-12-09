@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Symptoms you may meet when using the `orchestrator` agent, the three prompts and the five skills, with what to check. Setup is in [README.md](README.md); how to read an answer is in [READING-OUTPUTS.md](READING-OUTPUTS.md).
+Symptoms you may meet when using the `orchestrator` agent, the four prompts and the five skills, with what to check. Setup is in [README.md](README.md); how to read an answer is in [READING-OUTPUTS.md](READING-OUTPUTS.md).
 
 ## `orchestrator` is not in the picker
 

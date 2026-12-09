@@ -5,7 +5,7 @@ How to read, check and act on what Copilot answers in chat and on the files `doc
 ## Where the files are
 
 - `/analyze-program` and any read-only skill answer **in chat only**. Nothing is written.
-- `/impact-analysis` and `/generate-documentation` declare `Writes files: yes`. The **first line** of their answer names the output root; start there.
+- `/impact-analysis`, `/generate-documentation` and `/generate-ctd` declare `Writes files: yes`. The **first line** of their answer names the output root; start there.
 - Output root resolution (first match wins): a path you gave in the request, then an existing `analysis-index.md` matching the subject, then `analysis/<slug>/` at the root of the workspace folder holding the sources or `documents/`. Rules: `.github/skills/documentation-generation/references/output-structure.md`.
 - Nothing is ever written into `.github/`, `shared/`, `documents/` or your source folders, and sources are never edited. If you find output there, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
@@ -23,10 +23,34 @@ Suggested reading order: `analysis-index.md`, then the `Required next` register,
 | `traceability.md` | The traceability chain when it has more than roughly 10 rows | Check that every requirement reaches an artifact |
 | `implementation.md`, `tasks.md`, `diagrams.md` | Only when you ask for them, or when evidence supports a Mermaid diagram | Treat a partial diagram as partial |
 | `resolved-questions.md` | The archive of answered and obsolete questions, appended in ID order. Present only once something has been resolved | Check that your answer was applied and look up where a requirement came from |
+| `ctd.md` | The CTD (technical design document): a reader-facing render of evidence the other files already hold. Present only when you asked for a CTD | Read it as the design hand-off; see `## Reading a CTD` below |
 
 An artifact seen only through a reference, a search hit or a partial read gets a **row in the index, not its own file**. A section without evidence says `Unknown - To be confirmed`. There are no empty or "N/A" files, and every written file is registered in the index.
 
 **Project set.** When the index says `Set type: project`, the output root also holds flat files `01_overview.md` (objective, scope, components, phase, mode, overall confidence, `Language:`), `02_analysis.md` (requirements - the source of truth for `REQ-nn` - current behavior, impact, findings, Sources, traceability), `03_implementation_plan.md` (order of work, per-artifact changes, proposed snippets), `04_tasks.md` (`TSK-nn`), `05_progress.md` (phase, per-artifact status, blockers, update log) and `06_open_questions.md` (the `Q-nn` items still `Open`). All six are always written, and exactly one version-history entry is appended per run. `resolved-questions.md` sits beside them but is additional and conditional: it appears only when a question has been answered or declared obsolete.
+
+## Reading a CTD
+
+`ctd.md` appears when the index says `Set type: ctd`, normally after `/generate-ctd`. It is the one file written for colleagues rather than for the next run, and it **adds nothing**: every statement in it was established by the read-only skills and already carries a label and a citation elsewhere in the set. If a claim looks new, treat it as a red flag.
+
+Six sections, in this order:
+
+| Section | What it tells you |
+|---|---|
+| Summary | The objective in one short paragraph, then a general description of the development |
+| Design | Scope and rules (business and technical rules **only as cited**; an uncited rule reads `Unknown - To be confirmed`), then input and output files, programs, copybooks and jobs |
+| Data | Data structures and elements, SQL queries with their purpose and logic, transformations and dependencies, written so the data flow is followable without opening the code |
+| Open points | Only items still open. Omitted entirely when nothing is open, which is the normal state of a final CTD |
+| Tests | The testing approach and the tests performed or planned |
+| Reference documents | The documents, specifications and technical references used, from the Sources provenance table |
+
+- **Short entries are the default.** Each file, program, copybook and job in scope gets 2 to 5 lines - what it is, its role in this development, what changes, and a label. An artifact that was only referenced, never read in full, is marked `Unknown (not analyzed)` for whatever was not established, with a `Required next:` item when it matters.
+- **Ask for depth per artifact**, never for the whole document: "in depth: ZZBILL01", "detailed analysis of ZZBILL01". That expands only that subsection, or points you at the existing `programs/ZZBILL01.md`, `copybooks/<MEMBER>.md` or `jobs/<JOB>.md` page.
+- **Ask for plain language** when you need it ("explain this in plain language"): a short plain-language paragraph is then added to the section you named, or to Summary and Data for a general request. It is never added unasked, because standard mainframe concepts are not explained unless you ask.
+- **A missing section is deliberate.** A section with no evidence is omitted rather than left empty or filled with "N/A". A needed-but-missing value inside a section reads `To be confirmed` and comes with a `Required next:` row.
+- **Tests makes no claims.** It renders only test evidence you reported or that is evidenced in the workspace. Otherwise it says `Not validated in the current environment.` and raises a `Required next:` item. A result you did not report is never stated.
+- **Open points is not the register.** The open items live in `06_open_questions.md` (or the index `## Required next` for a single-artifact set) and resolved ones in `resolved-questions.md`; answer them there, as described below, not in `ctd.md`.
+- **Headings follow the task language**, so a French task gives `Synthèse / Conception / Données / Points ouverts / Tests / Documents de référence`. This is the only output where that happens. Inside the document every machine-read marker still stays English: the labels, `Required next:`, `To be confirmed`, `Not validated in the current environment.`, the status terms, the impact classes, `Set type:`, the ID prefixes and the `YYYY-MM-DD` date format. Rules: `.github/skills/documentation-generation/references/ctd-rules.md`.
 
 ## Labels and confidence
 
@@ -93,7 +117,7 @@ IDs are never renumbered and never reused: a new item takes the next free number
 - **In your language:** chat answers and explanations, and the narrative prose in the files - objective, scope, flow and behaviour descriptions, summaries, finding sentences, the values of `Reason:` / `Needed to determine:` / `Recommendation:`, confidence justifications, and comments added to files.
 - **Always English:** section headings and table headers (other files link to them as anchors and you grep them), field names and keys, the labels `Confirmed` / `Inference` / `Unknown` / `Unknown (not analyzed)` and their bands, the fixed phrases (`To be confirmed`, `Not validated in the current environment.`, `Proposal - Not validated in the current environment.`), the status terms, the impact classes, `Blocking` / `Non-blocking`, `Status` / `Answer` / `Date`, reference-block keys, `src:` / `md:`, the ID prefixes, `YYYY-MM-DD`, file and folder names, and markers such as `Set type:`, `Mode:`, `Phase:`, `Language:`, `Writes files:`, `Required next:` and `Suggested next:`. Translating them breaks detection and makes two runs incomparable.
 - **Never translated:** code identifiers, source constructs and quoted source lines.
-- So a French set reads as French prose under English headings. Glossary and a worked paragraph: `shared/references/language.md`.
+- So a French set reads as French prose under English headings. The six section headings of `ctd.md` are the single exception, because that document is read by colleagues and nothing anchors to or greps its headings; see `## Reading a CTD` above. Glossary and a worked paragraph: `shared/references/language.md`.
 
 ## Reviewing proposed code snippets safely
 
@@ -112,6 +136,6 @@ Snippets in `03_implementation_plan.md` and the rows of a `Required modification
 - `Compiled`, `Tested` or `Production validated` without `reported by user`.
 - Renumbered or reused IDs, empty files, or output written into `.github/`, `shared/` or a source folder.
 - A `Q-nn` that is in neither `06_open_questions.md` nor `resolved-questions.md`, or in both. A number simply absent from the open register is **not** a red flag: the item was resolved and moved.
-- An answer you wrote that produced no `REQ-nn` and no version-history entry, or a translated marker (`Set type:`, a label, a heading) in a non-English set.
+- An answer you wrote that produced no `REQ-nn` and no version-history entry, or a translated marker (`Set type:`, a label, or a heading anywhere but in `ctd.md`) in a non-English set.
 
 If you see one, ask for a revalidation with `/generate-documentation <path to analysis-index.md>` and report it as described in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

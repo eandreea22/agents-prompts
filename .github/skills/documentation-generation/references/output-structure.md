@@ -30,6 +30,7 @@ Paths are relative to the output root.
 | `implementation.md` | User asks for implementation implications | Not created |
 | `tasks.md` | User asks for a task breakdown | Not created |
 | `diagrams.md` | A Mermaid diagram is supported by evidence | Not created |
+| `ctd.md` | The user asks for a CTD (technical design document); the index records `Set type: ctd` | Not created |
 
 **Never create empty files or "N/A" files.** Register every file in the index.
 
@@ -67,6 +68,20 @@ Project-set rules:
 - The task language is persisted, not remembered: a `Language: en | fr` field in the index `## Mode and status` block and in `01_overview.md`. On an update run the recorded value wins unless the user restates it; see `shared/references/language.md`.
 - IDs (REQ-, Q-, TSK-) are never renumbered, reused or deleted; they transition to Answered / Obsolete / Done. A resolved `Q-nn` is **moved** to `resolved-questions.md`, not deleted, and its number stays reserved forever: a new question takes the next free number.
 - Append exactly one Version history entry per run.
+
+## CTD set (when the index has `Set type: ctd`)
+
+One file at the output root:
+
+| File | Content |
+|---|---|
+| `ctd.md` | The six CTD sections in order: Summary, Design, Data, Open points, Tests, Reference documents |
+
+CTD rules:
+- `Set type: ctd` sits in the index `## Mode and status` block, exactly as `Set type: project` does.
+- `ctd.md` is **additional and conditional**: written only for a CTD request, never part of the mandatory set, and never an empty file. `analysis-index.md` is still written and still registers it.
+- The CTD renders evidence the read-only skills already established and produces no new findings. Shape: `.github/skills/documentation-generation/templates/ctd.template.md`. Per-section evidence, label, depth and heading-language rules: `.github/skills/documentation-generation/references/ctd-rules.md`.
+- Every program, copybook, job and file in scope gets a short entry; depth is produced only for an artifact the user names.
 
 ## Chat-answer rules
 
