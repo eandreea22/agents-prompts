@@ -2,7 +2,7 @@
 
 Per-section evidence and label rules for `ctd.md`, the technical design document written when the index records `Set type: ctd`. Shape: `.github/skills/documentation-generation/templates/ctd.template.md`. Applies only after the Step 0 write guard in `.github/skills/documentation-generation/SKILL.md` has passed.
 
-The CTD produces no new findings. Content comes from the read-only skills (`cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`); the writer renders what they established, as it does for every other set type.
+The CTD produces no new findings. Content comes from the read-only skills (`cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `test-planning`); the writer renders what they established, as it does for every other set type.
 
 ## General requirements
 
@@ -57,10 +57,12 @@ Renders data structures and relevant elements, SQL queries with their purpose an
 
 ### 5. Tests
 
-- Renders only the testing approach and results the user reported, or test evidence present in the workspace.
-- Otherwise the section is `Not validated in the current environment.` plus a `Required next:` item asking for the test approach and results.
+- **When `tests/test-plan.md` exists under the output root, this section summarises it.** Approach: the components to test and why, in a few lines. Tests planned: the scenario count by type (positive, negative) and by condition (normal, boundary, exceptional), the dependencies the scenarios cover, and what the plan puts out of scope. Then cite the detail instead of repeating it: `tests/test-plan.md`, `tests/test-cases.md`, `tests/test-data.md`, and `tests/io-validation.md` when it exists. Backticked paths, no Markdown links.
+- A plan is a plan. Summarising it never states or implies that a test was prepared, run, passed or failed, and the empty `Actual result` and `Status` fields of `tests/test-cases.md` are never carried into the CTD as values.
+- **Results** render only as the user reported them, or as test evidence present in the workspace, whether or not a plan exists.
+- **With no plan and no reported results**, the section is `Not validated in the current environment.` plus a `Required next:` item asking for the test approach and results.
 - Never state a result that was not reported. `Implemented`, `Reviewed`, `Compiled`, `Tested` and `Production validated` keep their distinct meanings and are never substituted for one another.
-- Test planning is not built in this repository yet. When a test-planning skill exists, this section renders a summary of its output instead; until then the fallback above is the complete rule.
+- The plan itself is derived by `test-planning`, not here: the CTD renders what that skill established, as it does for every other section.
 
 ### 6. Reference documents
 

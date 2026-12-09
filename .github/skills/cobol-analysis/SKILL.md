@@ -1,6 +1,6 @@
 ---
 name: cobol-analysis
-description: "Use when the user asks what one COBOL program does or wants it reviewed (IDENTIFICATION DIVISION, PROGRAM-ID, PROCEDURE DIVISION): purpose, control flow, paragraphs, its own CALL and COPY statements, embedded DB2 SQL, CICS, MQ, VSAM file handling, error handling, review findings. Read-only; answers in chat. Do not use for a copybook or DCLGEN (use copybook-analysis), a JCL job or PROC (use jcl-analysis), callers, users or the effect of a change (use impact-analysis), or writing documentation files (use documentation-generation)."
+description: "Use when the user asks what one COBOL program does or wants it reviewed (IDENTIFICATION DIVISION, PROGRAM-ID, PROCEDURE DIVISION): purpose, control flow, paragraphs, its own CALL and COPY statements, embedded DB2 SQL, CICS, MQ, VSAM file handling, error handling, review findings. Read-only; answers in chat. Do not use for a copybook or DCLGEN (use copybook-analysis), a JCL job or PROC (use jcl-analysis), callers, users or the effect of a change (use impact-analysis), or writing documentation files (use documentation-generation), or for a test plan, test cases or test data (use test-planning)."
 ---
 
 # Skill: cobol-analysis

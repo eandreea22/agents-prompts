@@ -1,6 +1,6 @@
 ---
 name: jcl-analysis
-description: "Use when the subject is one JCL job or PROC (//name JOB, EXEC PGM=, EXEC PROC, PROC/PEND, DD, INCLUDE MEMBER): steps, programs run including IKJEFT01 RUN PROGRAM and IDCAMS/SORT control cards, DD-to-dataset mapping, DISP and GDG lifecycle, COND and IF/THEN/ELSE, restart. Read-only; answers in chat. Do not use for the COBOL program a step runs (use cobol-analysis), for which jobs run a program or read/write a dataset (use impact-analysis), or for writing jobs/<JOB>.md (use documentation-generation)."
+description: "Use when the subject is one JCL job or PROC (//name JOB, EXEC PGM=, EXEC PROC, PROC/PEND, DD, INCLUDE MEMBER): steps, programs run including IKJEFT01 RUN PROGRAM and IDCAMS/SORT control cards, DD-to-dataset mapping, DISP and GDG lifecycle, COND and IF/THEN/ELSE, restart. Read-only; answers in chat. Do not use for the COBOL program a step runs (use cobol-analysis), for which jobs run a program or read/write a dataset (use impact-analysis), or for writing jobs/<JOB>.md (use documentation-generation), or for a test plan, test cases or test data (use test-planning)."
 ---
 
 # Skill: jcl-analysis

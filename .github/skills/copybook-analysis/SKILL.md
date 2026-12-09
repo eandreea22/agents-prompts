@@ -1,6 +1,6 @@
 ---
 name: copybook-analysis
-description: "Use when the subject is one copybook or DCLGEN (01/05 levels with PIC and no PROCEDURE DIVISION, or EXEC SQL DECLARE TABLE): record layout, offsets and byte sizes, COMP/COMP-3, REDEFINES, OCCURS DEPENDING ON, 88-levels, nested COPY. Read-only; answers in chat. Do not use for a program (use cobol-analysis), for which programs include it or what a layout change breaks (use impact-analysis), or for writing copybooks/<MEMBER>.md (use documentation-generation)."
+description: "Use when the subject is one copybook or DCLGEN (01/05 levels with PIC and no PROCEDURE DIVISION, or EXEC SQL DECLARE TABLE): record layout, offsets and byte sizes, COMP/COMP-3, REDEFINES, OCCURS DEPENDING ON, 88-levels, nested COPY. Read-only; answers in chat. Do not use for a program (use cobol-analysis), for which programs include it or what a layout change breaks (use impact-analysis), or for writing copybooks/<MEMBER>.md (use documentation-generation), or for a test plan, test cases or test data (use test-planning)."
 ---
 
 # Skill: copybook-analysis

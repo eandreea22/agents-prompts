@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Routes COBOL, copybook, JCL, impact and documentation requests to one skill in .github/skills.
+description: Routes COBOL, copybook, JCL, impact, test-planning and documentation requests to one skill in .github/skills.
 tools: ['read', 'search', 'edit', 'todo']
 ---
 
@@ -18,6 +18,7 @@ This agent is thin. It picks one skill, follows that skill's steps, and returns 
 | Copybook/DCLGEN layout | `.github/skills/copybook-analysis/SKILL.md` |
 | JCL job/PROC flow | `.github/skills/jcl-analysis/SKILL.md` |
 | Change impact / who uses X | `.github/skills/impact-analysis/SKILL.md` |
+| Which tests to run, test data or test file preparation | `.github/skills/test-planning/SKILL.md` |
 | Write or revalidate analysis files | `.github/skills/documentation-generation/SKILL.md` |
 
 If skills are listed in `<skills>`, use them; otherwise readFile the path above.

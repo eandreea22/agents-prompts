@@ -116,11 +116,14 @@ Label every statement. Write `Unknown - To be confirmed` for a needed value that
 ## Tests
 
 ### Approach
-<The testing approach, only as reported or evidenced.>
+<The testing approach. Summarised from `tests/test-plan.md` when it exists;
+ otherwise only as reported or evidenced.>
 
 ### Tests performed or planned
-<Only results the user reported or evidence present in the workspace.
- Otherwise the whole section is: `Not validated in the current environment.`
+<Planned: the scenario counts and covered dependencies of `tests/test-plan.md`,
+ citing it, `tests/test-cases.md` and `tests/test-data.md` for the detail.
+ Performed: only results the user reported or evidence present in the workspace.
+ With neither, the whole section is: `Not validated in the current environment.`
  plus a `Required next:` item asking for the test approach and results.>
 
 ## Reference documents

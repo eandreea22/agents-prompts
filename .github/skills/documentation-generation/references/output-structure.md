@@ -31,8 +31,14 @@ Paths are relative to the output root.
 | `tasks.md` | User asks for a task breakdown | Not created |
 | `diagrams.md` | A Mermaid diagram is supported by evidence | Not created |
 | `ctd.md` | The user asks for a CTD (technical design document); the index records `Set type: ctd` | Not created |
+| `tests/test-plan.md` | `test-planning` produced a plan in this conversation | Nothing; the plan stays in the `test-planning` chat answer |
+| `tests/test-cases.md` | That plan holds at least one scenario | Nothing; cases are never written without a plan |
+| `tests/test-data.md` | That plan recommends test data | Section in `tests/test-plan.md` |
+| `tests/io-validation.md` | File-based testing is in scope for that plan | Not created |
 
 **Never create empty files or "N/A" files.** Register every file in the index.
+
+The four `tests/` files are conditional: each is written only from the `test-planning` evidence in the current conversation, never from the writer's own reasoning about which tests matter. `Actual result` and `Status` in `tests/test-cases.md` are rendered empty for the tester.
 
 ## "Analyzed in depth"
 

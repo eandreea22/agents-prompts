@@ -36,6 +36,7 @@ A request reaches the orchestrator (directly or through a prompt). The orchestra
 |---|---|---|
 | `/analyze-program` | `cobol-analysis`, `copybook-analysis` or `jcl-analysis` by content | no |
 | `/impact-analysis` | `impact-analysis`, then writes through `documentation-generation` | yes |
+| `/plan-tests` | `test-planning` derives the plan, then `documentation-generation` writes under `tests/` | yes |
 | `/generate-documentation` | `documentation-generation`; content skills re-validate | yes |
 | `/generate-ctd` | the read-only skills gather evidence, then `documentation-generation` writes `ctd.md` | yes |
 
@@ -58,6 +59,7 @@ Router table (the single skill registry; adding a skill = adding one row):
 | Copybook/DCLGEN layout | `.github/skills/copybook-analysis/SKILL.md` |
 | JCL job/PROC flow | `.github/skills/jcl-analysis/SKILL.md` |
 | Change impact / who uses X | `.github/skills/impact-analysis/SKILL.md` |
+| Which tests to run, test data or test file preparation | `.github/skills/test-planning/SKILL.md` |
 | Write or revalidate analysis files | `.github/skills/documentation-generation/SKILL.md` |
 
 ## Layer 3 - skills
@@ -80,9 +82,10 @@ Contract: frontmatter `name` (= folder) and `description` only; description "Use
 | `copybook-analysis` | read-only | `layout-rules.md`; forward and nested-COPY part of `shared/references/dependency-search.md` |
 | `jcl-analysis` | read-only | `jcl-rules.md`, `dataset-tracking.md`, `condition-handling.md`; `shared/checklists/vsam.md` for IDCAMS |
 | `impact-analysis` | read-only | `impact-classes.md`, `dependency-trace.md` (chain only); "Reverse lookups" of `shared/references/dependency-search.md`; `shared/templates/finding-format.md` |
-| `documentation-generation` | writer | `output-structure.md`, `provenance.md`, `templates/*.template.md`, `shared/templates/finding-format.md`; `references/ctd-rules.md` and `templates/ctd.template.md` only for `Set type: ctd` |
+| `test-planning` | read-only | `test-scenarios.md`, `test-data-rules.md`; what `impact-analysis` established for dependencies, never re-derived here |
+| `documentation-generation` | writer | `output-structure.md`, `provenance.md`, `templates/*.template.md`, `shared/templates/finding-format.md`; `references/ctd-rules.md` and `templates/ctd.template.md` only for `Set type: ctd`; the four test templates only when test planning produced content |
 
-All five also reference `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`. The task language rule is in `.github/copilot-instructions.md`, so it reaches every skill; `shared/references/language.md` (what is written in the selected language, what stays English, and the glossary) is referenced by `documentation-generation`, which writes the prose.
+All six also reference `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`. The task language rule is in `.github/copilot-instructions.md`, so it reaches every skill; `shared/references/language.md` (what is written in the selected language, what stays English, and the glossary) is referenced by `documentation-generation`, which writes the prose.
 
 ## Layer 4 - references
 
@@ -93,7 +96,7 @@ Each reference is self-contained and 150 lines or fewer. Skills cite them as bac
 
 ## Layer 5 - templates
 
-Only `documentation-generation` has `templates/` (program, copybook, job, impact, analysis-index, and `ctd.template.md` for a CTD). The shared formats every skill emits are in `shared/templates/`: `required-next-format.md` and `finding-format.md`. Templates are read only when writing.
+Only `documentation-generation` has `templates/` (program, copybook, job, impact, analysis-index, `ctd.template.md` for a CTD, and `test-plan.template.md`, `test-case.template.md`, `test-data-prep.template.md`, `io-validation.template.md` for the test outputs). The shared formats every skill emits are in `shared/templates/`: `required-next-format.md` and `finding-format.md`. Templates are read only when writing.
 
 ## Layer 6 - examples
 
@@ -117,6 +120,7 @@ Skills do not activate each other. Each skill ends with one `Suggested next: <sk
 
 - `cobol-analysis` sees `COPY ZZCUST01` -> suggests `copybook-analysis`.
 - `jcl-analysis` sees `EXEC PGM=ZZBILL01` -> suggests `cobol-analysis`.
+- `test-planning` has derived a plan -> suggests `documentation-generation` to write it under `tests/`.
 - Any skill, when the user wants files -> suggests `documentation-generation`.
 
 The orchestrator does not run the suggestion unprompted. The only exception is a prompt's declared pipeline, for example `/impact-analysis` writing its result through `documentation-generation`.
@@ -131,7 +135,9 @@ Defined once in `shared/references/evidence-rules.md`: Confirmed (seen in raw so
 
 ## Output location and shape
 
-Defined in `.github/skills/documentation-generation/references/output-structure.md`: output root resolution, `analysis-index.md`, `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`, `impact.md`, `traceability.md`, project set 01-06, and the conditional `resolved-questions.md` and `ctd.md`.
+Defined in `.github/skills/documentation-generation/references/output-structure.md`: output root resolution, `analysis-index.md`, `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`, `impact.md`, `traceability.md`, project set 01-06, and the conditional `resolved-questions.md`, `ctd.md` and `tests/` files.
+
+`tests/test-plan.md`, `tests/test-cases.md` and `tests/test-data.md` are additional and conditional: written only when `test-planning` produced content, normally through `/plan-tests`. `tests/io-validation.md` is written only when file-based testing is in scope. The plan itself is derived by the read-only `test-planning` skill; the writer renders it from the four test templates and adds no scenario, dataset or result of its own.
 
 `ctd.md` (`Set type: ctd`) is additional and conditional: written only for a CTD request, it renders evidence the read-only skills already established, in six sections, per `.github/skills/documentation-generation/references/ctd-rules.md` and `.github/skills/documentation-generation/templates/ctd.template.md`. Its section headings follow the task language - the single, deliberate exception to English headings, stated and bounded in `ctd-rules.md`; every machine-read marker inside the document stays English.
 

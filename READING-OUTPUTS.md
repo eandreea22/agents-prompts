@@ -5,7 +5,7 @@ How to read, check and act on what Copilot answers in chat and on the files `doc
 ## Where the files are
 
 - `/analyze-program` and any read-only skill answer **in chat only**. Nothing is written.
-- `/impact-analysis`, `/generate-documentation` and `/generate-ctd` declare `Writes files: yes`. The **first line** of their answer names the output root; start there.
+- `/impact-analysis`, `/plan-tests`, `/generate-documentation` and `/generate-ctd` declare `Writes files: yes`. The **first line** of their answer names the output root; start there.
 - Output root resolution (first match wins): a path you gave in the request, then an existing `analysis-index.md` matching the subject, then `analysis/<slug>/` at the root of the workspace folder holding the sources or `documents/`. Rules: `.github/skills/documentation-generation/references/output-structure.md`.
 - Nothing is ever written into `.github/`, `shared/`, `documents/` or your source folders, and sources are never edited. If you find output there, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
@@ -24,6 +24,7 @@ Suggested reading order: `analysis-index.md`, then the `Required next` register,
 | `implementation.md`, `tasks.md`, `diagrams.md` | Only when you ask for them, or when evidence supports a Mermaid diagram | Treat a partial diagram as partial |
 | `resolved-questions.md` | The archive of answered and obsolete questions, appended in ID order. Present only once something has been resolved | Check that your answer was applied and look up where a requirement came from |
 | `ctd.md` | The CTD (technical design document): a reader-facing render of evidence the other files already hold. Present only when you asked for a CTD | Read it as the design hand-off; see `## Reading a CTD` below |
+| `tests/test-plan.md`, `tests/test-cases.md`, `tests/test-data.md`, `tests/io-validation.md` | The unit-test plan derived by `test-planning` and rendered here. Present only when test planning produced content; `io-validation.md` only when file-based testing is in scope | Execute the cases and fill in the results yourself; see `## Reading the test files` below |
 
 An artifact seen only through a reference, a search hit or a partial read gets a **row in the index, not its own file**. A section without evidence says `Unknown - To be confirmed`. There are no empty or "N/A" files, and every written file is registered in the index.
 
@@ -51,6 +52,23 @@ Six sections, in this order:
 - **Tests makes no claims.** It renders only test evidence you reported or that is evidenced in the workspace. Otherwise it says `Not validated in the current environment.` and raises a `Required next:` item. A result you did not report is never stated.
 - **Open points is not the register.** The open items live in `06_open_questions.md` (or the index `## Required next` for a single-artifact set) and resolved ones in `resolved-questions.md`; answer them there, as described below, not in `ctd.md`.
 - **Headings follow the task language**, so a French task gives `Synthèse / Conception / Données / Points ouverts / Tests / Documents de référence`. This is the only output where that happens. Inside the document every machine-read marker still stays English: the labels, `Required next:`, `To be confirmed`, `Not validated in the current environment.`, the status terms, the impact classes, `Set type:`, the ID prefixes and the `YYYY-MM-DD` date format. Rules: `.github/skills/documentation-generation/references/ctd-rules.md`.
+
+## Reading the test files
+
+The `tests/` files appear only when test planning produced content, normally after `/plan-tests`. `test-planning` decides what to test and is read-only; `documentation-generation` writes the files. Nothing in them is a test result.
+
+| File | What it tells you | What you do with it |
+|---|---|---|
+| `tests/test-plan.md` | Subject and change, the components to test with the reason for each, the scenario table (type positive or negative, condition normal, boundary or exceptional, what to verify, how it is observed, label), the dependencies covered, and what is deliberately out of scope | Check the coverage against the change you are making, and the `Required next:` gaps |
+| `tests/test-cases.md` | One block per case: `Test case ID`, `Objective`, `Preconditions`, `Input data`, `Execution steps`, `Expected result`, `Actual result`, `Status`, `Comments` | Execute each case and record what happened |
+| `tests/test-data.md` | Per scenario: the conditions the data must satisfy, candidate existing data with its citation, whether to reuse or create, how to prepare it, and what makes data unsuitable | Prepare the data through your normal process |
+| `tests/io-validation.md` | Only for file-based testing: input files with their structure and record layout, the values each scenario requires, the expected output files and how to validate them field by field | Build the inputs and compare the outputs field by field |
+
+- **`Actual result` and `Status` are yours to fill.** They are written empty on purpose and are never pre-filled. A filled `Actual result`, or a `Status` of `Tested` or `Production validated` without `reported by user`, is a defect: see `## Red flags`.
+- **No test result is ever stated.** Nothing here was compiled, bound, run or tested, so a claim about an outcome reads `Not validated in the current environment.` Report what you ran and the result is recorded as reported by you.
+- **Data conditions, not invented values.** A dataset or member name appears only if it is cited from the workspace; otherwise it reads `Unknown - To be confirmed` with a `Required next:` item. A dataset named in JCL is a name, not evidence that it holds suitable data, and no record count or volume is ever stated.
+- **Dependencies come from the impact analysis.** A dependency nobody analyzed is `Unknown (not analyzed)` with a `Required next:` item rather than a guessed test. Run `/impact-analysis` first if the plan is thin there.
+- **Gaps are listed, not filled.** A condition the code or the JCL does not actually handle is not turned into a testable case; it is reported as `Unknown` with a `Required next:` item.
 
 ## Labels and confidence
 
@@ -134,6 +152,7 @@ Snippets in `03_implementation_plan.md` and the rows of a `Required modification
 - `Confirmed` with no citation, or citing only a document or a code comment.
 - A dataset, table, return code or abend code you cannot find in the source or in your own input.
 - `Compiled`, `Tested` or `Production validated` without `reported by user`.
+- A test case in `tests/test-cases.md` that arrives with `Actual result` or `Status` already filled in, or a dataset, member or record count in `tests/test-data.md` that carries no citation and is not marked `Unknown - To be confirmed`.
 - Renumbered or reused IDs, empty files, or output written into `.github/`, `shared/` or a source folder.
 - A `Q-nn` that is in neither `06_open_questions.md` nor `resolved-questions.md`, or in both. A number simply absent from the open register is **not** a red flag: the item was resolved and moved.
 - An answer you wrote that produced no `REQ-nn` and no version-history entry, or a translated marker (`Set type:`, a label, or a heading anywhere but in `ctd.md`) in a non-English set.

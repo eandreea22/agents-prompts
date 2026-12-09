@@ -1,6 +1,6 @@
 ---
 name: impact-analysis
-description: "Use when the user describes a proposed change or asks who uses or what is affected by an artifact: callers of a program, programs including a copybook, jobs running a program, readers/writers of a dataset, DB2 table or MQ queue. Classifies each artifact direct, indirect or potential and builds the traceability chain. Sole owner of reverse lookups. Read-only; answers in chat. Do not use to explain one program, copybook or job (use cobol-analysis, copybook-analysis, jcl-analysis) or to write files (use documentation-generation)."
+description: "Use when the user describes a proposed change or asks who uses or what is affected by an artifact: callers of a program, programs including a copybook, jobs running a program, readers/writers of a dataset, DB2 table or MQ queue. Classifies each artifact direct, indirect or potential and builds the traceability chain. Sole owner of reverse lookups. Read-only; answers in chat. Do not use to explain one program, copybook or job (use cobol-analysis, copybook-analysis, jcl-analysis) or to write files (use documentation-generation), or for which tests to run and how to prepare their data (use test-planning)."
 ---
 
 # Skill: impact-analysis

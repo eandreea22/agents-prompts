@@ -1,6 +1,6 @@
 ---
 name: documentation-generation
-description: "Use only when the user explicitly asks to create, write, save, update or revalidate analysis files: analysis-index.md, programs/<MEMBER>.md, copybooks/<MEMBER>.md, jobs/<JOB>.md, impact.md, traceability.md, a project set (01-06), or ctd.md (a CTD, the technical design document), for example via /generate-documentation, /impact-analysis or /generate-ctd. The only skill that writes files. Do not use for analysis or questions answered in chat (use cobol-analysis, copybook-analysis, jcl-analysis or impact-analysis)."
+description: "Use only when the user explicitly asks to create, write, save, update or revalidate analysis files: analysis-index.md, programs/<MEMBER>.md, copybooks/<MEMBER>.md, jobs/<JOB>.md, impact.md, traceability.md, a project set (01-06), ctd.md (a CTD, the technical design document), or the test files tests/test-plan.md, tests/test-cases.md, tests/test-data.md and tests/io-validation.md, for example via /generate-documentation, /impact-analysis, /generate-ctd or /plan-tests. The only skill that writes files. Do not use for analysis or questions answered in chat (use cobol-analysis, copybook-analysis, jcl-analysis or impact-analysis). Do not use to decide which tests to run or what data they need (use test-planning)."
 ---
 
 # Skill: documentation-generation
@@ -29,7 +29,7 @@ Read `shared/references/workspace-inputs.md` for where sources live and how to r
    - JCL job or PROC: `.github/skills/jcl-analysis/SKILL.md`
    - Impact, callers, users: `.github/skills/impact-analysis/SKILL.md`
 3. **Resolve the output root.** Read `.github/skills/documentation-generation/references/output-structure.md`. Write only inside the output root; never into source folders or `.github/`.
-4. **Choose the files.** Per `output-structure.md`: always `analysis-index.md`; `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md` only for artifacts analyzed in depth; `impact.md` and `traceability.md` only on overflow; project set `01`-`06` when `Set type: project`; `ctd.md` when `Set type: ctd`; `resolved-questions.md` only when an item was resolved.
+4. **Choose the files.** Per `output-structure.md`: always `analysis-index.md`; `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md` only for artifacts analyzed in depth; `impact.md` and `traceability.md` only on overflow; project set `01`-`06` when `Set type: project`; `ctd.md` when `Set type: ctd`; `tests/test-plan.md`, `tests/test-cases.md` and `tests/test-data.md` when `test-planning` produced a plan in this conversation, plus `tests/io-validation.md` only when file-based testing is in scope; `resolved-questions.md` only when an item was resolved.
 5. **Render.** Apply the matching template:
    - `.github/skills/documentation-generation/templates/analysis-index.template.md`
    - `.github/skills/documentation-generation/templates/program-doc.template.md`
@@ -37,6 +37,10 @@ Read `shared/references/workspace-inputs.md` for where sources live and how to r
    - `.github/skills/documentation-generation/templates/job-doc.template.md`
    - `.github/skills/documentation-generation/templates/impact.template.md`
    - `.github/skills/documentation-generation/templates/ctd.template.md` - for `ctd.md`; follow `.github/skills/documentation-generation/references/ctd-rules.md`
+   - `.github/skills/documentation-generation/templates/test-plan.template.md` - for `tests/test-plan.md`
+   - `.github/skills/documentation-generation/templates/test-case.template.md` - for `tests/test-cases.md`; `Actual result` and `Status` stay empty
+   - `.github/skills/documentation-generation/templates/test-data-prep.template.md` - for `tests/test-data.md`
+   - `.github/skills/documentation-generation/templates/io-validation.template.md` - for `tests/io-validation.md`
 6. **Cite.** Read `.github/skills/documentation-generation/references/provenance.md` for the Sources table and citations. Render findings per `shared/templates/finding-format.md` and gaps per `shared/templates/required-next-format.md`.
 7. **Register** every file created or updated in the index Files section.
 8. **Append one Version history entry** to the index. Never rewrite earlier entries.

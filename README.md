@@ -1,12 +1,12 @@
 # Mainframe analysis for GitHub Copilot
 
-GitHub Copilot customization for analyzing COBOL, copybooks and JCL in VS Code: one orchestrator agent, four prompts, five Agent Skills and a set of shared rules. This repository is the workspace folder you open; Copilot reads its `.github/` directly.
+GitHub Copilot customization for analyzing COBOL, copybooks and JCL in VS Code: one orchestrator agent, five prompts, six Agent Skills and a set of shared rules. This repository is the workspace folder you open; Copilot reads its `.github/` directly.
 
 ## 1. What this is
 
 - **No mainframe access.** Copilot reads only what is in your VS Code workspace: raw members you retrieved through Zowe Explorer and business documents already converted to Markdown. It does not compile, bind, run, test or deploy anything.
 - **Evidence-based.** Every claim is labeled `Confirmed`, `Inference` (with a 0-100 confidence score) or `Unknown`. Nothing is invented: missing programs, copybooks, datasets, return codes and business rules are named in a `Required next:` block instead of guessed. Rules: `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`.
-- **Local files only.** Four of the five skills are read-only and answer in chat. Only `documentation-generation` writes files, and never into source folders or `.github/`.
+- **Local files only.** Five of the six skills are read-only and answer in chat. Only `documentation-generation` writes files, and never into source folders or `.github/`.
 
 ## 2. Prerequisites
 
@@ -39,7 +39,7 @@ Confirmed: in 1.108.2 the setting is experimental, default off, and ignored in a
 
 With the setting **off** everything still works: the orchestrator's router table names the same `SKILL.md` paths and the agent reads them with `readFile` (the router fallback).
 
-Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type one of the four prompts.
+Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type one of the five prompts.
 
 ## 5. Layout
 
@@ -47,8 +47,8 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
 |---|---|
 | `.github/copilot-instructions.md` | Global rules for every request: scope, evidence labels, no fabrication, fixed wording, security, style. Points to `shared/` for detail. |
 | `.github/agents/orchestrator.agent.md` | Thin router agent. Its router table is the **single skill registry**: one row per skill, mapping a problem to a `SKILL.md` path. |
-| `.github/prompts/` | `/analyze-program` (chat only), `/impact-analysis`, `/generate-documentation`, `/generate-ctd`. Each selects the orchestrator and declares `Writes files: yes|no`. |
-| `.github/skills/<name>/` | Five skills: `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `documentation-generation`. Each has `SKILL.md`, `references/`, `examples/`; only `documentation-generation` has `templates/`. |
+| `.github/prompts/` | `/analyze-program` (chat only), `/impact-analysis`, `/plan-tests`, `/generate-documentation`, `/generate-ctd`. Each selects the orchestrator and declares `Writes files: yes|no`. |
+| `.github/skills/<name>/` | Six skills: `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `test-planning`, `documentation-generation`. Each has `SKILL.md`, `references/`, `examples/`; only `documentation-generation` has `templates/`. |
 | `shared/references/` | Cross-skill rules: evidence labels, no-fabrication, security, workspace inputs, dependency search (forward edges and reverse lookups), task language. |
 | `shared/checklists/` | Domain checklists read by content marker: `db2.md`, `cics.md`, `mq.md`, `vsam.md`. |
 | `shared/templates/` | `Required next:` and finding formats used by every skill. |
@@ -63,6 +63,7 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
 - **One skill per request.** The orchestrator picks exactly one skill. With Agent Skills on, Copilot also lists the skills in a `<skills>` block and the model reads the matching `SKILL.md`; with the flag off, the router table names the same paths.
 - **Progressive disclosure.** A skill reads its references, shared rules and checklists only when a step says so ("If `EXEC SQL`, read `shared/checklists/db2.md`"). A program without `EXEC SQL` never loads the DB2 checklist.
 - **Write guard.** `documentation-generation` is the only writer, and only when the invoking prompt declares `Writes files: yes` or you explicitly ask to write, save, update or revalidate files. Otherwise it answers in chat and stops.
+- **Deciding the tests and writing them are separate steps.** `test-planning` derives the plan read-only and answers in chat; the files under `tests/` are written only by `documentation-generation`.
 - **No automatic chaining.** Each skill ends with `Suggested next: <skill> - <reason>`. The orchestrator does not run the suggestion unprompted; a prompt's declared pipeline (for example `/impact-analysis` writing through `documentation-generation`) is the only exception.
 - **Shared rules referenced, never copied.** A rule used by two or more skills lives once in `shared/` and is cited by path.
 
@@ -76,6 +77,7 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
    |---|---|---|---|
    | `/analyze-program` | A program, copybook or job name, or a file path | `cobol-analysis`, `copybook-analysis` or `jcl-analysis`, by content marker | no |
    | `/impact-analysis` | A change description, a change id, or the artifact under change | `impact-analysis`, then writes through `documentation-generation` | yes |
+   | `/plan-tests` | The change, plus the program, copybook or job under test, and optional `lang: en` or `lang: fr` | `test-planning`, then writes through `documentation-generation` | yes |
    | `/generate-documentation` | A subject, or the path to an existing `analysis-index.md` | the matching content skill to gather evidence, then `documentation-generation` | yes |
    | `/generate-ctd` | A subject, plus optional `in depth: <MEMBER>` and `lang: en` or `lang: fr` | the read-only skills to gather evidence, then `documentation-generation` | yes |
 
@@ -107,6 +109,8 @@ The file set, relative to the output root:
 | `01_overview.md` - `06_open_questions.md` | The index says `Set type: project`; then all six are always written |
 | `resolved-questions.md` | Additional and conditional: created the first time a question is answered or declared obsolete, and then appended to in ID order |
 | `ctd.md` | Additional and conditional: only for a CTD (technical design document) request, normally `/generate-ctd`; the index then records `Set type: ctd` |
+| `tests/test-plan.md`, `tests/test-cases.md`, `tests/test-data.md` | Additional and conditional: only when test planning produced content, normally after `/plan-tests` |
+| `tests/io-validation.md` | Additional and conditional: only when file-based testing is in scope |
 
 A CTD gives every program, copybook, job and file in scope a **short entry** (2 to 5 lines with a label); a full subsection, or a pointer to the existing per-artifact page, is produced only when you ask for depth on a named artifact, and a plain-language explanation only when you ask for one. How to read it: [READING-OUTPUTS.md](READING-OUTPUTS.md#reading-a-ctd).
 
@@ -119,7 +123,7 @@ Labels in one line: `Confirmed` needs a citation in raw source read in that run;
 
 The skills set was **Confirmed working in a user test (2026-12)** in VS Code 1.108.2 with Copilot Chat 0.36.2; per-scenario results were not recorded. The three procedures below are how to re-verify after a change. Scenarios and sample member names are in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#test-scenarios).
 
-- **V1 - flag on.** `chat.useAgentSkills` on. Run the five scenarios. Check the response References list shows the expected `SKILL.md`. Negatives: "explain ZZBILL01" writes no files; "who includes ZZCUST01" routes to `impact-analysis`, not `copybook-analysis`.
+- **V1 - flag on.** `chat.useAgentSkills` on. Run the scenario rows, at least one per skill. Check the response References list shows the expected `SKILL.md`. Negatives: "explain ZZBILL01" writes no files and never reaches `test-planning`; "who includes ZZCUST01" routes to `impact-analysis`, not `copybook-analysis`.
 - **V2 - flag off.** Same scenarios with the flag off. The orchestrator must reach the same `SKILL.md` through the router table; References shows it read by `readFile`.
 - **V3 - multi-root.** This repository plus a separate sources folder. Check that the orchestrator reads `.github/copilot-instructions.md` when it is not attached automatically, and that sources in the second root are found (search coverage reported as `Unknown` when incomplete).
 

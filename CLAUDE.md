@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-A GitHub Copilot customization repository for evidence-based COBOL/mainframe analysis, opened as the VS Code workspace folder itself. It holds one thin router agent (`orchestrator`), 4 prompts, 5 skills, and shared rules. There is no build system, test suite, linter, or dependency to install: every change is Markdown that alters Copilot Chat behaviour. Optimize for GitHub Copilot in VS Code, never for Claude Code; no Claude-specific syntax in the files below.
+A GitHub Copilot customization repository for evidence-based COBOL/mainframe analysis, opened as the VS Code workspace folder itself. It holds one thin router agent (`orchestrator`), 5 prompts, 6 skills, and shared rules. There is no build system, test suite, linter, or dependency to install: every change is Markdown that alters Copilot Chat behaviour. Optimize for GitHub Copilot in VS Code, never for Claude Code; no Claude-specific syntax in the files below.
 
 ## Layout
 
 - `.github/copilot-instructions.md` - global rules, attached to every request.
 - `.github/agents/orchestrator.agent.md` - the router. Its table has exactly one row per skill.
-- `.github/prompts/` - `analyze-program`, `generate-documentation`, `impact-analysis`, `generate-ctd` (writes `ctd.md`, the CTD, when the index records `Set type: ctd`).
-- `.github/skills/<name>/` - `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `documentation-generation`. Each is `SKILL.md` plus optional `references/`, `templates/`, `examples/`.
+- `.github/prompts/` - `analyze-program`, `generate-documentation`, `impact-analysis`, `generate-ctd` (writes `ctd.md`, the CTD, when the index records `Set type: ctd`), `plan-tests` (`test-planning` derives the plan, then `documentation-generation` writes the `tests/` files).
+- `.github/skills/<name>/` - `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `test-planning`, `documentation-generation`. Each is `SKILL.md` plus optional `references/`, `templates/`, `examples/`.
 - `shared/` - `references/`, `checklists/`, `templates/`, `terminology/`: rules used by two or more skills.
 - `skill-template/` - the scaffold for a new skill. It stays outside `.github/skills/`.
 - `docs/` - research and planning; `docs/history/` is a frozen archive of the earlier initiative.

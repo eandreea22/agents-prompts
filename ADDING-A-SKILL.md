@@ -1,6 +1,6 @@
 # Adding a skill
 
-How to add a sixth (or later) skill to this repository without breaking routing. Read [README.md](README.md) first for the layout and [docs/research.md](docs/research.md) for the verified 1.108.2 facts behind the rules below.
+How to add a seventh (or later) skill to this repository without breaking routing. Read [README.md](README.md) first for the layout and [docs/research.md](docs/research.md) for the verified 1.108.2 facts behind the rules below.
 
 ## Why skills live in `.github/skills/`
 
@@ -22,7 +22,7 @@ How to add a sixth (or later) skill to this repository without breaking routing.
 - Shared vs local: a rule used by two or more skills lives in `shared/` and is referenced, never copied.
 - Budgets: `SKILL.md` 120 lines or fewer; each reference 150 or fewer; agent body 100 or fewer; `copilot-instructions.md` 80 or fewer.
 - Paths: backticked, relative to the repository root (`.github/skills/...` or `shared/...`). No `../`.
-- Prompt links: a prompt may Markdown-link exactly one skill, the one it always needs, because prompt links are attached eagerly and that skill must load anyway; everything optional stays a backticked path. `generate-documentation`, `impact-analysis` and `generate-ctd` use this allowance, which is why check 1b excludes them.
+- Prompt links: a prompt may Markdown-link exactly one skill, the one it always needs, because prompt links are attached eagerly and that skill must load anyway; everything optional stays a backticked path. `generate-documentation`, `impact-analysis`, `generate-ctd` and `plan-tests` use this allowance, which is why check 1b excludes them.
 
 ## Checklist
 
@@ -40,11 +40,12 @@ How to add a sixth (or later) skill to this repository without breaking routing.
 
 | Skill | Subject and markers | Owns | Hands off to |
 |---|---|---|---|
-| `cobol-analysis` | One COBOL program: `IDENTIFICATION DIVISION`, `PROGRAM-ID`, `PROCEDURE DIVISION` | Purpose, control flow, paragraphs, its own `CALL`/`COPY`, embedded DB2/CICS/MQ, VSAM file handling, error handling, review findings | Copybook/DCLGEN -> `copybook-analysis`; job/PROC -> `jcl-analysis`; callers, users, change effect -> `impact-analysis`; files -> `documentation-generation` |
-| `copybook-analysis` | One copybook or DCLGEN: 01/05 levels with `PIC` and no `PROCEDURE DIVISION`, or `EXEC SQL DECLARE TABLE` | Layout, offsets, byte sizes, COMP/COMP-3, `REDEFINES`, `OCCURS DEPENDING ON`, 88-levels, nested `COPY` | Program -> `cobol-analysis`; who includes it, what a change breaks -> `impact-analysis`; files -> `documentation-generation` |
-| `jcl-analysis` | One job or PROC: `//name JOB`, `EXEC PGM=`, `EXEC PROC`, `PROC`/`PEND`, `DD`, `INCLUDE MEMBER` | Steps, programs run (incl. `IKJEFT01` `RUN PROGRAM`, IDCAMS/SORT cards), DD-to-dataset, DISP and GDG, `COND`/`IF`, restart | Program a step runs -> `cobol-analysis`; which jobs run X or use dataset Y -> `impact-analysis`; files -> `documentation-generation` |
-| `impact-analysis` | A proposed change, or "who uses / what is affected by X" | Direct/indirect/potential classification, traceability chain, all reverse lookups | Explaining one artifact -> the matching content skill; files -> `documentation-generation` |
-| `documentation-generation` | Explicit request to create, write, save, update or revalidate analysis files | `analysis-index.md`, `programs/`, `copybooks/`, `jobs/`, `impact.md`, `traceability.md`, project set 01-06, `ctd.md` (`Set type: ctd`); the only writer | Any chat-only analysis -> the matching analysis skill |
+| `cobol-analysis` | One COBOL program: `IDENTIFICATION DIVISION`, `PROGRAM-ID`, `PROCEDURE DIVISION` | Purpose, control flow, paragraphs, its own `CALL`/`COPY`, embedded DB2/CICS/MQ, VSAM file handling, error handling, review findings | Copybook/DCLGEN -> `copybook-analysis`; job/PROC -> `jcl-analysis`; callers, users, change effect -> `impact-analysis`; test plan, test cases or test data -> `test-planning`; files -> `documentation-generation` |
+| `copybook-analysis` | One copybook or DCLGEN: 01/05 levels with `PIC` and no `PROCEDURE DIVISION`, or `EXEC SQL DECLARE TABLE` | Layout, offsets, byte sizes, COMP/COMP-3, `REDEFINES`, `OCCURS DEPENDING ON`, 88-levels, nested `COPY` | Program -> `cobol-analysis`; who includes it, what a change breaks -> `impact-analysis`; test plan, test cases or test data -> `test-planning`; files -> `documentation-generation` |
+| `jcl-analysis` | One job or PROC: `//name JOB`, `EXEC PGM=`, `EXEC PROC`, `PROC`/`PEND`, `DD`, `INCLUDE MEMBER` | Steps, programs run (incl. `IKJEFT01` `RUN PROGRAM`, IDCAMS/SORT cards), DD-to-dataset, DISP and GDG, `COND`/`IF`, restart | Program a step runs -> `cobol-analysis`; which jobs run X or use dataset Y -> `impact-analysis`; test plan, test cases or test data -> `test-planning`; files -> `documentation-generation` |
+| `impact-analysis` | A proposed change, or "who uses / what is affected by X" | Direct/indirect/potential classification, traceability chain, all reverse lookups | Explaining one artifact -> the matching content skill; which tests to run and how to prepare their data -> `test-planning`; files -> `documentation-generation` |
+| `test-planning` | Which unit tests to run for a program, job, copybook or change, and how to prepare the test data or test input files | Scenarios (positive and negative; normal, boundary and exceptional), what to verify per scenario and how it is observable, the dependencies a test must exercise, data conditions, coverage and out of scope | Dependencies and reverse lookups -> `impact-analysis`; explaining one artifact -> the matching content skill; writing the test files -> `documentation-generation` |
+| `documentation-generation` | Explicit request to create, write, save, update or revalidate analysis files | `analysis-index.md`, `programs/`, `copybooks/`, `jobs/`, `impact.md`, `traceability.md`, project set 01-06, `ctd.md` (`Set type: ctd`), `tests/` files; the only writer | Any chat-only analysis -> the matching analysis skill; deciding which tests to run or what data they need -> `test-planning` |
 
 ## Test scenarios
 
@@ -58,6 +59,7 @@ The set was Confirmed working in a user test (2026-12) on VS Code 1.108.2 with C
 | `copybook-analysis` | "Show the record layout of ZZCUST01 with offsets" | `copybook-analysis` selected; offsets, COMP-3 size, 88-levels | Does not list including programs (that is impact-analysis) |
 | `jcl-analysis` | "Walk through the steps of job ZZBILJOB" | `jcl-analysis` selected; STEP02 `EXEC ZZBPROC` resolved or listed as Required next; DD-to-dataset table | Does not analyze ZZBILL01 logic; suggests `cobol-analysis` |
 | `impact-analysis` | "Who includes ZZCUST01?" / "Impact of widening CUST-STATUS in ZZCUST01" | `impact-analysis` selected; ZZBILL01, ZZREPT02 classified with labels; search coverage stated | No files written unless asked |
+| `test-planning` | `/plan-tests` on a small change, for example "widen CUST-STATUS in ZZCUST01 from X(01) to X(02)" | `test-planning` selected; answer in chat first; a scenario table with positive, negative, boundary and exceptional cases per component, what to verify and how each is observed; data recommendations that cite workspace data or mark it `Unknown - To be confirmed`; a `Required next:` item for every gap; `Suggested next: documentation-generation` | No invented dataset, member, record, DB2 row, volume or return code; no record count and no claim that a dataset exists; `Actual result` and `Status` left empty; no test result stated; "Explain what ZZBILL01 does" still routes to `cobol-analysis`, not here |
 | `documentation-generation` | `/generate-documentation ZZBILL01` | Guard passes (prompt declares `Writes files: yes`); `analysis-index.md` and `programs/ZZBILL01.md` written | "Explain ZZBILL01" without a write request never reaches this skill |
 | `documentation-generation` | On a project set, fill `Answer:` on one `Q-nn` in `06_open_questions.md`, then re-run `/generate-documentation` on the same subject | The item is gone from `06_open_questions.md` and appended verbatim to `resolved-questions.md` with `Status: Answered`; a matching `REQ-nn` appears in `02_analysis.md` labelled `Inference` with a score and citing the `Q-nn`; one version-history entry and one `05_progress.md` log line | An item with an empty `Answer:` stays Open and unchanged; no `Q-nn` is renumbered, reused or deleted, and none appears in both files |
 | `documentation-generation` | `/generate-ctd ZZBILL01`, then a follow-up "in depth: ZZBILL01" on the same subject | `ctd.md` written with the six sections in order (Summary, Design, Data, Open points, Tests, Reference documents); a short entry for each program, copybook, job and file in scope; Open points omitted when nothing is open; Tests says `Not validated in the current environment.` with a `Required next:` item; the index records `Set type: ctd` | Nothing is invented: no rule, dataset, query or test result appears that is not cited or reported; no section is left empty or "N/A"; the follow-up expands only the ZZBILL01 subsection (or points at `programs/ZZBILL01.md`), not the whole document |
@@ -68,7 +70,7 @@ The set was Confirmed working in a user test (2026-12) on VS Code 1.108.2 with C
 A good first extension is a read-only `trace-dependencies` skill: "Use when the user asks for the forward dependency graph of one artifact (what a program, job or copybook pulls in: COPY, nested COPY, SQL INCLUDE, CALL, CICS LINK/XCTL, DD/DSN, tables, queues) ... Do not use for who uses an artifact (use impact-analysis) or for explaining one artifact (use cobol-analysis, copybook-analysis, jcl-analysis)."
 
 - Inference (70): its edge types and statuses already exist in the "Forward edges" section of `shared/references/dependency-search.md`, so the skill needs little local knowledge.
-- Watch the overlap: the content skills also list their own forward edges. Narrow them to "direct edges of one artifact" and give `trace-dependencies` the transitive graph, then update all four neighbours' "Do not use" clauses (checklist step 3).
+- Watch the overlap: the content skills also list their own forward edges. Narrow them to "direct edges of one artifact" and give `trace-dependencies` the transitive graph, then update all five neighbours' "Do not use" clauses (checklist step 3).
 
 ## Static validation
 
@@ -81,13 +83,13 @@ git grep -n -E 'copilot-skills-lab|simple-agents|^triggers:|db2-conventions' -- 
   ':!README.md' ':!GUIDE.md' ':!ADDING-A-SKILL.md' ':!READING-OUTPUTS.md' ':!TROUBLESHOOTING.md' \
   ':!docs/history/'
 
-# 1b. No parent-directory paths. Also excluded: the three prompts whose single Markdown link
+# 1b. No parent-directory paths. Also excluded: the four prompts whose single Markdown link
 #     to their mandatory skill is deliberate (see the contract above).
 git grep -n -E '\.\./' -- . \
   ':!README.md' ':!GUIDE.md' ':!ADDING-A-SKILL.md' ':!READING-OUTPUTS.md' ':!TROUBLESHOOTING.md' \
   ':!docs/history/' \
   ':!.github/prompts/generate-documentation.prompt.md' ':!.github/prompts/impact-analysis.prompt.md' \
-  ':!.github/prompts/generate-ctd.prompt.md'
+  ':!.github/prompts/generate-ctd.prompt.md' ':!.github/prompts/plan-tests.prompt.md'
 
 # 2. Every backticked .github/ or shared/ path exists.
 #    Excluded: docs/history/ (names files of the removed set) and the retro plan (names files
@@ -129,4 +131,4 @@ git grep -l -I $'\r' -- .
 test -d skill-template && ! test -e .github/skills/skill-template || echo "skill-template misplaced"
 ```
 
-Checks 1a and 1b exclude the human docs that describe the forbidden patterns. Review their hits by hand: they must be prose about the earlier set, never live instructions. Three kinds of hit are expected and correct: `docs/*.md` files use `../` to link up to a root file, `docs/history/` keeps old paths as a record, and the three prompts named above each Markdown-link their one mandatory skill. The no-`../` rule applies to `.github/**` and `shared/**`, where every backticked path is repository-root-relative. A `copilot-skills-lab` or `simple-agents` hit anywhere else is stale text to fix.
+Checks 1a and 1b exclude the human docs that describe the forbidden patterns. Review their hits by hand: they must be prose about the earlier set, never live instructions. Three kinds of hit are expected and correct: `docs/*.md` files use `../` to link up to a root file, `docs/history/` keeps old paths as a record, and the four prompts named above each Markdown-link their one mandatory skill. The no-`../` rule applies to `.github/**` and `shared/**`, where every backticked path is repository-root-relative. A `copilot-skills-lab` or `simple-agents` hit anywhere else is stale text to fix.

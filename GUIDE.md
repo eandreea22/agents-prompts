@@ -42,11 +42,11 @@ Each conditional step names the reference it needs. A reviewer can read a `SKILL
 
 ### 2.5 Disjoint triggers
 
-Each description states "Use when ..." and "Do not use for ... (use <skill>)". The five descriptions are written to be disjoint (see the table in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#trigger-disjointness-table)). Reverse lookups ("who uses X") belong only to `impact-analysis`; writing files belongs only to `documentation-generation`.
+Each description states "Use when ..." and "Do not use for ... (use <skill>)". The six descriptions are written to be disjoint (see the table in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#trigger-disjointness-table)). Reverse lookups ("who uses X") belong only to `impact-analysis`; writing files belongs only to `documentation-generation`.
 
 ### 2.6 Write guard and no automatic chaining
 
-- Four skills are read-only and answer in chat.
+- Five skills are read-only and answer in chat.
 - `documentation-generation` writes only when a prompt declares `Writes files: yes` or the user explicitly asks to write, save or update files.
 - A skill ends with `Suggested next: <skill> - <reason>`. The orchestrator does not run it unprompted; a prompt's declared pipeline is the only exception.
 
@@ -63,6 +63,14 @@ Each skill has a short "Stop and ask points" section: no subject or an ambiguous
 ### 2.9 Context efficiency
 
 Prefer references over duplication: a rule used by two or more skills lives once in `shared/`. Keep each file inside its size budget.
+
+### 2.10 Test planning reasons, the single writer renders
+
+Deciding which tests a change needs is reasoning: which components the change can break, which scenarios cover them, which boundary and exceptional conditions the code actually handles, and what data each path requires. Writing `tests/test-plan.md` and its companions is rendering. The set keeps the two apart, as it does everywhere else: `test-planning` is read-only, answers in chat and ends with `Suggested next: documentation-generation`, which owns the four test templates and remains the only writer.
+
+Two alternatives were rejected. Folding the reasoning into `documentation-generation` would make the renderer produce findings and widen its trigger from "the act of writing a named file" to a subject, weakening the one guard that stops it firing on every analysis request. A second skill that both plans and writes would break the single-writer rule and duplicate output-root resolution, the write guard and the version history, with no arbitration when two skills target the same root.
+
+The boundary with `impact-analysis` matters as much: it stays the sole owner of reverse lookups, so `test-planning` consumes the dependencies it established instead of re-deriving them, and says `Unknown (not analyzed)` with a `Required next:` item when no impact analysis exists. And because no test is ever run here, the plan states what to verify and how it is observable; `Actual result` and `Status` are left for the tester.
 
 ---
 
@@ -115,7 +123,7 @@ Outputs keep the same shape, so analyses produced under the earlier set stay rea
 
 ### Monolithic agent -> thin orchestrator + skills
 
-The earlier `cobol-analyst` agent carried the whole workflow in one file. This set splits it into an orchestrator (router + rules) and five skills. Only the chosen skill is read.
+The earlier `cobol-analyst` agent carried the whole workflow in one file. This set splits it into an orchestrator (router + rules) and six skills. Only the chosen skill is read.
 
 ### Rules in always-on instruction files -> rules read on demand
 
@@ -127,7 +135,7 @@ The earlier set attached `db2`, `cics`, `mq`, `vsam` instructions by `applyTo` p
 
 ### Prompts carry workflow steps -> prompts carry routing and the write declaration
 
-The four prompts here name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
+The five prompts here name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
 
 ### Language detected from the request -> a stated task language
 
