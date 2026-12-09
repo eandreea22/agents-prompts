@@ -1,0 +1,112 @@
+# Handoff: state of this work as of 2026-12-09
+
+Read this first in a new session. It is the current state of the work, the decisions that must not be re-litigated, and what is still open. It is a developer document, not a Copilot artifact: Copilot never reads `docs/`.
+
+## 1. What this project is
+
+An AI-assisted COBOL/mainframe analysis and documentation toolkit. **The runtime target is GitHub Copilot in VS Code 1.108.2 (Copilot Chat 0.36.2) in a restricted corporate environment**, with Zowe Explorer for mainframe access. Claude Code is only the development environment used to build and improve it; nothing may depend on Claude Code at runtime, and no Claude-specific syntax belongs in the shipped files.
+
+Two places:
+
+| Where | What it is |
+|---|---|
+| **This repository** | The deliverable: **github.com/eandreea22/agents-prompts, owned by the user's colleague** (`eandreea22`). Every repository-relative path below is in here. |
+| **The developer's local workspace** | The folder that holds this clone as a subfolder. Not a git repository. It keeps the source briefs and local-only notes, which are deliberately not published here. |
+
+Three briefs live **only in that local workspace, beside this clone**, and are not part of this repository: `project_description.md` (the original mission), `project2.md` (the skills-architecture experiment brief) and `task - corrections.md` (the current improvements brief). Their contents are not reproduced here; ask the user when you need them.
+
+That local workspace also has its **own stale `CLAUDE.md`**, describing a pre-December layout (`simple-agents/`, a `docs/DECISIONS.md` scheme) that no longer exists. It is not this repository's `CLAUDE.md`; trust the one at this repository's root instead.
+
+Two things that used to be local are now **in the repository**, added in the same change as this file:
+
+- `samples/` - the synthetic COBOL, JCL, copybooks and documents used to exercise the skills. `samples/README.md` is the answer key and **must never be given to the agent under test**.
+- `docs/history/workspace-tracking/` - the frozen archive of the local workspace's planning and tracking docs.
+
+## 2. Repository state right now
+
+Two branches:
+
+| Branch | Head | Contents |
+|---|---|---|
+| **`restructure/skills-only`** | `9849bfb`, in sync with GitHub | The current work. Skills set at the repository root. |
+| `main` | `e7e64e1` | The old two-folder state (`simple-agents/` + `copilot-skills-lab/`). Waiting for the colleague to merge the branch above. |
+
+Commits on `restructure/skills-only`, oldest first:
+1. `9505a04` moved the skills set to the repository root and removed `simple-agents/`
+2. `1b3c43d` rewrote the docs for the new root
+3. `a97e3e7` answered questions now clear themselves; task language made explicit
+4. `65a343f` added the CTD set type
+5. `9849bfb` added the `test-planning` skill
+
+Everything through `9849bfb` is pushed. The addition of `samples/`, `docs/history/workspace-tracking/` and this file is **uncommitted in the working tree**: it waits for the user's explicit approval to commit, as every commit in this repository does.
+
+## 3. The architecture, in one screen
+
+Open **this repository folder itself** as the VS Code workspace folder; `.github/` is only discovered at a workspace-folder root. Add the user's analysis folder as a second root.
+
+- `.github/copilot-instructions.md` - global rules, attached to every request (budget 80 lines).
+- `.github/agents/orchestrator.agent.md` - thin router; its table has exactly one row per skill (budget 100).
+- `.github/prompts/` - 5 prompts: `analyze-program`, `impact-analysis`, `generate-documentation`, `generate-ctd`, `plan-tests`.
+- `.github/skills/<name>/SKILL.md` - 6 skills: `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `documentation-generation`, `test-planning` (budget 120 each; `references/` 150 each).
+- `shared/` - rules used by two or more skills, stored once and referenced by path.
+- `skill-template/` + `ADDING-A-SKILL.md` - how to add a skill. **The template stays outside `.github/skills/`** or Copilot treats it as a real skill.
+- `samples/` - the synthetic test workspace, with its answer key.
+- `docs/` - `research.md` (verified 1.108.2 capabilities, with sources), `improvements-plan.md`, `retro-documentation-plan.md`, this file, and `history/` (frozen archive).
+
+**Invariants. Do not weaken these without an explicit decision:**
+- Only `documentation-generation` writes files, and only behind its guard (a prompt declaring `Writes files: yes`, or an explicit user request to write).
+- Every other skill is read-only, answers in chat, and ends with one `Suggested next:` line.
+- No automatic chaining; one skill per request.
+- Three evidence labels only: Confirmed, Inference, Unknown, with a 0-100 score on Inference. A rule or document can only ever support Inference; Confirmed means read in the source this run.
+- Never invent programs, copybooks, datasets, DB2 objects, business rules, return codes or test data. Missing things go in a `Required next:` block, Blocking first.
+- IDs (`REQ-`, `Q-`, `TSK-`, `ANO-`, `TC-`) are never renumbered, reused or deleted. Version history is append-only.
+- Every backticked path is repository-root-relative; no parent-directory paths.
+- No Markdown links to optional material in skill or agent files - links attach eagerly and defeat progressive disclosure. The one exception: a prompt may link the single skill it always needs.
+- `.github/` and `shared/` are context only: never evidence, never an output target.
+
+Verification: the static checks and test scenarios in `ADDING-A-SKILL.md#static-validation` and `#test-scenarios`, run from the repository root.
+
+## 4. Decisions already taken (do not re-open without the user)
+
+- **Agent Skills are the primary mechanism**, on the user's instruction ("use agent skills; change later if it doesn't work"). They are experimental in 1.108.2 (`chat.useAgentSkills`, default off), so the orchestrator router table doubles as the fallback path. Confirmed working in a real user test on the predecessor branch in December 2026; per-scenario results were not recorded.
+- **Skills only.** `simple-agents/` was removed; it remains in git history.
+- **The skills set lives at the repository root**, so no subfolder has to be opened.
+- **Documents are Markdown-first; programs, JCL and copybooks stay raw.** Only documents go through the converter.
+- **Answered open questions move out.** `06_open_questions.md` holds only open items; a resolved item moves verbatim into `resolved-questions.md`, and its answer becomes a `REQ-` requirement in `02_analysis.md` (the declared requirements source of truth), labelled Inference because it is the user's statement.
+- **Task language is stated, not inferred.** `Task language: English|French`, or `lang: en|fr` on a prompt. English by default, restated in the first line, persisted as a `Language:` field so a re-run inherits it. The selected language governs chat and narrative prose. **Headings, labels, fixed phrases and markers such as `Set type:` stay English** - translating them is what broke project-mode detection in October. One narrow exception: **CTD section headings follow the task language**, because nothing anchors to or greps a generated deliverable; this is stated once, in `.github/skills/documentation-generation/references/ctd-rules.md`.
+- **CTD:** short entries per artifact by default, depth only for an artifact the user names, plain-language explanation only when asked.
+- **Test planning is a read-only skill**; the writer renders it under `tests/`. A second writer was rejected.
+- **JCL rules (not yet built):** the AI proposes a rule in a fixed block and the user applies the confirmed entry by hand - there is no mechanical gate available in 1.108.2 (no hooks, MCP assumed off). Company-specific rules must live in the user's analysis folder, **never in this repository**, which is published on GitHub. A `.gitignore`-excluded file was explicitly rejected.
+
+## 5. What is open
+
+1. **JCL dynamic rules** - Phase 5 of `docs/improvements-plan.md`, designed but not built. Needs two confirmations from the user first: that proposed rules are applied by hand, and that the private store sits in the analysis folder.
+2. **Retro-documentation** - paused by the user. Full plan in `docs/retro-documentation-plan.md`, including five open questions (the load-bearing one: whether `runSubagent` works in the corporate setup, which sets the batch size).
+3. **The colleague must review and merge `restructure/skills-only` into `main`.** It deletes her production set, so it was deliberately not merged. Anyone with a saved workspace pointing at `agents-prompts/simple-agents` must repoint it.
+4. **CTD French subsection headings** were chosen by a worker, not by the user. He said they can be changed later; they are all in `.github/skills/documentation-generation/templates/ctd.template.md`.
+5. **Nothing since the December test has been run in real Copilot.** The open-questions change, the task-language change, the CTD and test planning are all verified statically only. Treat their behaviour as Inference until the user tests them. The scenarios to run are in `ADDING-A-SKILL.md#test-scenarios`.
+6. **The test scenarios do not match `samples/`.** `ADDING-A-SKILL.md#test-scenarios` names `ZZBILL01`, `ZZCUST01`, `ZZREPT02` and `ZZBILJOB`, while `samples/` ships `CUSTBAT`, `CUSTDB2`, `CUSTINQ`, `CUSTREC`, `DCLCUST`, `CUSTJOB`, `CUSTUPD` and `CUSTHDR`. The scenarios are therefore not runnable as written; one side needs reconciling.
+
+## 6. How to work on this
+
+The user's standing instruction: **use the main chat as a control plane** - decisions and summaries - and **delegate execution to agents**. The pattern that has worked:
+
+1. Write a spec to the scratchpad naming authoritative file names, the contract, and the budgets.
+2. Launch parallel workers **split by file ownership, never by topic**, so they cannot collide. Tell each one who owns what.
+3. Run a **read-only verification agent** afterwards that checks cross-worker consistency, budgets, links and the static checks, and may fix trivia.
+4. Commit only after that passes.
+
+Only three agent types were used, all built into Claude Code: **`general-purpose`** (the workers and the verification passes), **`Explore`** (read-only fan-out reading), and **`Plan`** (design before implementation). Nothing here depends on a plugin or a custom agent.
+
+**If subagents are not available in the new session, the method still works - run it inline:**
+
+1. Write the same spec file first. It is what kept four parallel workers consistent, and it is just as useful as a checklist for one worker.
+2. Do the file groups **one at a time, in the spec's order**, and do not start a group until the previous one is finished. The file-ownership split exists to prevent two editors touching one file; sequentially that is free.
+3. Still do the verification sweep as a **separate pass at the end**, re-reading the files rather than trusting what was just written. Most of the real defects in this work were found there, not during writing: contradictory rules, stale counts, a template that promised a file nothing writes.
+4. Expect it to take longer and to use more of one context window. If the window gets tight, commit the finished groups before starting the next.
+
+Operational notes:
+- **Never commit or push in this repository without the user's explicit approval for that action.** It is a colleague's repository.
+- `git commit` is routinely refused by the permission classifier on the first attempt; it has gone through when the user asks again. Staging with `git add -A` is usually allowed. Do not route around a refusal with a subagent - surface it.
+- Git identity is auto-derived as `Florin Hristache <florin.hristache@footprints-ai.com>`; the user accepted it.
+- Agents sometimes report a "blocked write" for files whose names look like reports. The user's standing preference is to rename rather than work around the block (that is why one template is `templates/index.md`).

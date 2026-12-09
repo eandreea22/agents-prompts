@@ -81,7 +81,7 @@ Run from the repository root in Git Bash. Each check should print nothing, unles
 #     Excluded: the human docs that describe these patterns, and docs/history/ (frozen archive).
 git grep -n -E 'copilot-skills-lab|simple-agents|^triggers:|db2-conventions' -- . \
   ':!README.md' ':!GUIDE.md' ':!ADDING-A-SKILL.md' ':!READING-OUTPUTS.md' ':!TROUBLESHOOTING.md' \
-  ':!docs/history/'
+  ':!docs/history/' ':!docs/HANDOFF.md'
 
 # 1b. No parent-directory paths. Also excluded: the four prompts whose single Markdown link
 #     to their mandatory skill is deliberate (see the contract above).

@@ -1,0 +1,79 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CUSTUPD.
+      ******************************************************************
+      * SYNTHETIC SAMPLE - NOT REAL OR PRODUCTION CODE.                *
+      * CUSTOMER STATUS UPDATE SERVICE - CALLABLE BATCH SUBPROGRAM.    *
+      * RECEIVES A NEW CUSTOMER IMAGE, READS THE CURRENT STATUS FROM   *
+      * TABLE SYNCUST.CUSTOMER, UPDATES IT VIA CUSTDB2, THEN CALLS THE *
+      * EXIT PROGRAM WHOSE NAME IS PASSED BY THE CALLER.               *
+      ******************************************************************
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+           EXEC SQL INCLUDE DCLCUST END-EXEC.
+      *    BEFORE IMAGE OF THE CUSTOMER RECORD (OLD-RECORD, OLD-ID ...)
+           COPY CUSTREC REPLACING LEADING ==CUST-== BY ==OLD-==.
+      *    RUN HEADER
+           COPY CUSTHDR.
+      *    ERROR MESSAGE AREA
+           COPY CUSTERR.
+      *    DYNAMIC CALL TARGETS
+       01  WS-PGM                      PIC X(08) VALUE 'CUSTDB2'.
+       01  WS-PGM2                     PIC X(08) VALUE SPACES.
+      *    PARAMETER AREA PASSED TO CUSTDB2 (MUST MATCH LK-DB2-PARMS)
+       01  WS-DB2-PARMS.
+           05  WS-DB2-FUNCTION         PIC X(01).
+           05  WS-DB2-CUST-ID          PIC X(08).
+           05  WS-DB2-NEW-STATUS       PIC X(01).
+           05  WS-DB2-OLD-STATUS       PIC X(01).
+           05  WS-DB2-RETURN-CODE      PIC S9(04) COMP.
+           05  WS-DB2-SQLCODE          PIC S9(09) COMP.
+       LINKAGE SECTION.
+      *    AFTER IMAGE OF THE CUSTOMER RECORD (CUST-RECORD, CUST-ID ...)
+           COPY CUSTREC.
+       01  LK-EXIT-PGM                 PIC X(08).
+       01  LK-UPD-RC                   PIC S9(04) COMP.
+       PROCEDURE DIVISION USING CUST-RECORD LK-EXIT-PGM LK-UPD-RC.
+       0000-MAIN.
+           MOVE ZERO          TO LK-UPD-RC
+           MOVE 'CUSTUPD'     TO HDR-PGM-ID
+           PERFORM 1000-READ-CURRENT
+           IF LK-UPD-RC = ZERO
+              PERFORM 2000-UPDATE-STATUS
+           END-IF
+           IF LK-UPD-RC = ZERO
+              PERFORM 3000-CALL-EXIT
+           END-IF
+           GOBACK.
+       1000-READ-CURRENT.
+           MOVE CUST-ID OF CUST-RECORD TO CUST-ID OF DCLCUSTOMER
+           EXEC SQL
+              SELECT CUST_STATUS
+                INTO :DCLCUSTOMER.CUST-STATUS
+                FROM SYNCUST.CUSTOMER
+               WHERE CUST_ID = :DCLCUSTOMER.CUST-ID
+           END-EXEC
+           IF SQLCODE = 0
+              MOVE CUST-RECORD TO OLD-RECORD
+              MOVE CUST-STATUS OF DCLCUSTOMER TO OLD-STATUS
+           ELSE
+              MOVE SQLCODE    TO ERR-SQLCODE
+              MOVE 'CUSTUPD: CUSTOMER NOT READ' TO ERR-TEXT
+              MOVE 8          TO LK-UPD-RC
+           END-IF.
+       2000-UPDATE-STATUS.
+           MOVE 'U'                        TO WS-DB2-FUNCTION
+           MOVE CUST-ID OF CUST-RECORD     TO WS-DB2-CUST-ID
+           MOVE CUST-STATUS OF CUST-RECORD TO WS-DB2-NEW-STATUS
+           CALL WS-PGM USING WS-DB2-PARMS
+           IF WS-DB2-RETURN-CODE NOT = ZERO
+              MOVE WS-DB2-SQLCODE     TO ERR-SQLCODE
+              MOVE 'CUSTUPD: CUSTDB2 FAILED' TO ERR-TEXT
+              MOVE WS-DB2-RETURN-CODE TO LK-UPD-RC
+           END-IF.
+       3000-CALL-EXIT.
+           MOVE LK-EXIT-PGM TO WS-PGM2
+           IF WS-PGM2 NOT = SPACES
+              CALL WS-PGM2 USING CUST-RECORD OLD-RECORD CUST-RUN-HEADER
+           END-IF.

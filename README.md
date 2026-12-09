@@ -54,7 +54,8 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
 | `shared/templates/` | `Required next:` and finding formats used by every skill. |
 | `shared/terminology/` | Mainframe glossary. |
 | `skill-template/` | Skeleton for a new skill. Kept **outside** `.github/skills/` so Copilot does not discover it as a skill. |
-| `docs/` | [research.md](docs/research.md) (verified 1.108.2 facts), [retro-documentation-plan.md](docs/retro-documentation-plan.md), and [history/](docs/history/README.md) for the earlier initiative. |
+| `samples/` | Synthetic test material: COBOL, JCL, copybooks and converted documents to run the skills against. `samples/README.md` is the answer key, so do not give it to the model you are testing. |
+| `docs/` | [HANDOFF.md](docs/HANDOFF.md) (state and history of the work), [research.md](docs/research.md) (verified 1.108.2 facts), [retro-documentation-plan.md](docs/retro-documentation-plan.md), and [history/](docs/history/README.md) for the earlier initiative. |
 
 `.github/` is also GitHub's own metadata folder: workflows and `CODEOWNERS` go beside `skills/`, never inside it.
 
@@ -155,6 +156,7 @@ Full list, including `zowe-ds` search coverage, documents reported as not analyz
 | [ADDING-A-SKILL.md](ADDING-A-SKILL.md) | The skill contract, disjointness table, test scenarios, static validation |
 | [READING-OUTPUTS.md](READING-OUTPUTS.md) | Labels, IDs, how to answer open questions, how to review proposed snippets |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Symptoms and what to check |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | The current state of the work, the decisions already taken, and what is still open |
 | [docs/research.md](docs/research.md) | Verified VS Code 1.108.2 / Copilot Chat 0.36.2 facts, with sources |
 | [docs/retro-documentation-plan.md](docs/retro-documentation-plan.md) | Plan for documenting an existing application retrospectively |
 | [docs/history/](docs/history/README.md) | Archive of the earlier single-agent initiative |

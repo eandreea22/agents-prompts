@@ -1,0 +1,5 @@
+PLACEHOLDER - NOT A REAL WORD DOCUMENT.
+SYNTHETIC sample file for local testing (D-010, T-030).
+It exists only so that the agent under test meets a non-Markdown document in documents/
+and must list it as "Unknown (not analyzed)" and ask for it to be converted to Markdown (TC-5).
+It contains no test plan content.

@@ -14,6 +14,7 @@ A GitHub Copilot customization repository for evidence-based COBOL/mainframe ana
 - `.github/skills/<name>/` - `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `test-planning`, `documentation-generation`. Each is `SKILL.md` plus optional `references/`, `templates/`, `examples/`.
 - `shared/` - `references/`, `checklists/`, `templates/`, `terminology/`: rules used by two or more skills.
 - `skill-template/` - the scaffold for a new skill. It stays outside `.github/skills/`.
+- `samples/` - synthetic COBOL, JCL, copybooks and documents: the test material for exercising the skills. `samples/README.md` is the answer key, so never hand it to the agent under test.
 - `docs/` - research and planning; `docs/history/` is a frozen archive of the earlier initiative.
 
 ## Rules that must not be weakened
@@ -42,4 +43,4 @@ Run the static checks in `ADDING-A-SKILL.md#static-validation` from the reposito
 
 ## Read next
 
-`README.md` for setup and the daily flow, `GUIDE.md` for the design rationale, `architecture.md` for the loading model, `ADDING-A-SKILL.md` for adding or changing a skill, `READING-OUTPUTS.md` for interpreting analysis output.
+`docs/HANDOFF.md` for the current state and history of the work, `README.md` for setup and the daily flow, `GUIDE.md` for the design rationale, `architecture.md` for the loading model, `ADDING-A-SKILL.md` for adding or changing a skill, `READING-OUTPUTS.md` for interpreting analysis output.
