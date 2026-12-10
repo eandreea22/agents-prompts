@@ -51,7 +51,7 @@ How to add a seventh (or later) skill to this repository without breaking routin
 
 The names below are the synthetic members this repository ships in `samples/`. Open `samples/` as the analysis workspace folder, and keep `samples/README.md` away from the agent under test: it is the answer key. The expected findings for these rows, including the planted traps P-1 to P-12, are in `samples/README.md` sections 3 and 4. The `ZZ*` names in the skills' `examples/` files are illustrative only and exist nowhere on disk.
 
-The set was Confirmed working in a user test (2026-12) on VS Code 1.108.2 with Copilot Chat 0.36.2; per-scenario results were not recorded. Run the rows below to re-verify a change.
+The set was Confirmed working in a user test (2026-12) on VS Code 1.108.2 with Copilot Chat 0.36.2; per-scenario results were not recorded. Run the rows below to re-verify a change, and record what happened in `docs/test-results.md`, which exists so that gap is not repeated.
 
 | Skill | Request | Expected | Negative check |
 |---|---|---|---|

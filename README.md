@@ -186,6 +186,7 @@ Full list, including `zowe-ds` search coverage, documents reported as not analyz
 | [docs/research.md](docs/research.md) | Verified VS Code 1.108.2 / Copilot Chat 0.36.2 facts, with sources |
 | [docs/retro-documentation-plan.md](docs/retro-documentation-plan.md) | Plan for documenting an existing application retrospectively |
 | [docs/improvements-plan.md](docs/improvements-plan.md) | The five improvement phases, what each decided, and what was overridden |
+| [docs/test-results.md](docs/test-results.md) | Per-scenario Copilot results, and the environment each was run in |
 | [docs/history/](docs/history/README.md) | Archive of the earlier single-agent initiative |
 
 Read next: [GUIDE.md](GUIDE.md), then `.github/skills/cobol-analysis/SKILL.md` as a canonical skill.
