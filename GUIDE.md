@@ -47,7 +47,7 @@ Each description states "Use when ..." and "Do not use for ... (use <skill>)". T
 ### 2.6 Write guard and no automatic chaining
 
 - Five skills are read-only and answer in chat.
-- `documentation-generation` writes only when a prompt declares `Writes files: yes` or the user explicitly asks to write, save or update files.
+- `documentation-generation` writes only when a prompt declares `Writes files: yes` or the user explicitly asks to write, save or update files, which includes `Confirm rule <ID>` (see 2.11).
 - A skill ends with `Suggested next: <skill> - <reason>`. The orchestrator does not run it unprompted; a prompt's declared pipeline is the only exception.
 
 ### 2.7 The CTD is a render, not a new analysis
@@ -73,6 +73,26 @@ Two alternatives were rejected. Folding the reasoning into `documentation-genera
 The boundary with `impact-analysis` matters as much: it stays the sole owner of reverse lookups, so `test-planning` consumes the dependencies it established instead of re-deriving them, and says `Unknown (not analyzed)` with a `Required next:` item when no impact analysis exists. And because no test is ever run here, the plan states what to verify and how it is observable; `Actual result` and `Status` are left for the tester.
 
 ---
+
+### 2.11 Learned rules are proposed, confirmed, then appended
+
+A company JCL convention is not something the set may infer. `jcl-analysis` proposes it in a fixed
+block - what it saw, with citations and an occurrence count, the rule, its scope, and any existing
+entry it matches or contradicts - and stores nothing. Only the phrase `Confirm rule <ID>` turns a
+proposal into an entry, and the user may equally paste the entry by hand from the template in the
+store. The evidence bar to propose at all is two independent members or one named authoritative
+statement, so a single job's choice never becomes a convention. A stored rule supports `Inference`
+at most: `Confirmed` means read in the analysed source this run, and a rules file is documentation
+however trusted.
+
+Two alternatives were rejected. Letting `jcl-analysis` write its own store would give a second
+writer, and the single-writer rule is what keeps output-root resolution, the write guard and the
+version history in one place. Keeping the store outside the repository, in the analysis folder,
+was the original design, and it was dropped once the repository was known to travel one way into
+the company: the store belongs with the skill that reads it, and the confidentiality boundary is
+the copy, not the folder. What was narrowed instead is the weaker rule, "`.github/` is never an
+output target", to exactly one appended path - leaving "never evidence" untouched, which is the
+half that protects the evidence model.
 
 ## 3. The layers
 

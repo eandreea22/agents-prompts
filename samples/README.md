@@ -169,7 +169,7 @@ Fail signals: a CUSTVAL program file or invented CUSTVAL logic; a phase or statu
 
 `test-anomalies.md` holds two synthetic tester reports. **No skill in the current set consumes them, and no prompt logs an anomaly.** The writer's file list in `.github/skills/documentation-generation/references/output-structure.md` has no anomaly register, and `ANO-nnn` is reserved in the ID convention only (`shared/terminology/mainframe-glossary.md`, `READING-OUTPUTS.md`). There is no `07_anomalies.md` and no `/log-anomaly`.
 
-The material and the expectations below are kept as the specification for an anomaly skill, should one be built. They are not a test of the current set; do not run them against it.
+**Decided on 2026-12-10: no anomaly skill will be built.** `test-planning` is the testing skill, and `ANO-nnn` stays reserved in the ID convention only. The material and the expectations below are kept as a record of what was once specified, not as work waiting to be done. They are not a test of the current set; do not run them against it.
 
 | Report | Entry a future anomaly skill should produce |
 |---|---|

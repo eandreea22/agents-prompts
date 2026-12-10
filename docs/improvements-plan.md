@@ -150,8 +150,8 @@ Phases 1 and 2 are small, self-contained and fix defects you have actually hit; 
 
 ## 10. Decisions needed before implementation
 
-1. Open questions: a separate `resolved-questions.md` (recommended), or two sections inside `06`?
-2. French headings: English headings with French prose (recommended), bilingual headings, or an appended translation table?
-3. CTD per-artifact subsections: short "referenced only" entries (recommended), or analyse everything in scope in depth?
+1. ~~Open questions: a separate `resolved-questions.md` (recommended), or two sections inside `06`?~~ **Answered as recommended**, implemented in `a97e3e7`.
+2. ~~French headings: English headings with French prose (recommended), bilingual headings, or an appended translation table?~~ **Answered as recommended**, implemented in `a97e3e7`, with one narrow exception added later: the six `ctd.md` section headings follow the task language.
+3. ~~CTD per-artifact subsections: short "referenced only" entries (recommended), or analyse everything in scope in depth?~~ **Answered as recommended**, implemented in `65a343f`: short entries by default, depth only for an artifact the user names.
 4. ~~JCL rules: confirm Phase 1 is manual application by you, and confirm the private store lives in the analysis folder.~~ **Answered 2026-12-10, both differently:** application is by hand *or* by the AI on `Confirm rule <ID>`, and the store lives inside the skill because the repository travels into the company and nothing modified there is pushed back out. The store ships empty; real entries exist only in the in-company copy.
-5. Phase order: confirm 1 and 2 first.
+5. ~~Phase order: confirm 1 and 2 first.~~ **Confirmed and followed:** phases 1 and 2 landed together in `a97e3e7`, then 3, 4 and 5 in order.

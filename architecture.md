@@ -46,7 +46,7 @@ Each prompt selects `agent: orchestrator`. Confirmed ([research](docs/research.m
 
 `.github/agents/orchestrator.agent.md`, tools `read`, `search`, `edit`, `todo`. Rules:
 
-1. Read workspace sources freely. Read `.github/` and `shared/` files only through the router or a skill's References; they are never evidence or output.
+1. Read workspace sources freely. Read `.github/` and `shared/` files only through the router or a skill's References; they are never evidence, and never output but for the one exception in the write guard below.
 2. Pick one skill per request from the router table. If two are needed, state the plan in the todo list and run them one at a time on the user's say-so. If the request is ambiguous, ask one question.
 3. If skills are listed in `<skills>`, use them; otherwise `readFile` the router path.
 4. Never write unless the `documentation-generation` write guard passes.
@@ -129,13 +129,15 @@ The orchestrator does not run the suggestion unprompted. The only exception is a
 
 `documentation-generation` is the only skill that writes. Its first step is the guard: proceed only when the invoking prompt declares `Writes files: yes` or the user explicitly asks to create, write, save, update or revalidate files. Otherwise answer in chat and stop.
 
+`Confirm rule <ID>` and `Reject rule <ID>` are such an explicit request, and they take the one branch that writes outside an output root: a single appended entry in `.github/skills/jcl-analysis/references/jcl-local-rules.md`, the company JCL rules store. That run has no output root, writes no index and appends no version-history entry, and it touches no other file under `.github/`. `jcl-analysis` proposes the rule and never writes it, so the single-writer rule holds; what is narrowed is "`.github/` is never an output target", to exactly that one path. `.github/` remains never evidence, and a stored rule supports `Inference` at most, never `Confirmed`.
+
 ## Shared evidence model
 
 Defined once in `shared/references/evidence-rules.md`: Confirmed (seen in raw source read in this run, with citation), Inference (reasoned, with 0-100 confidence), Unknown (not determinable; documentation gaps use `To be confirmed`).
 
 ## Output location and shape
 
-Defined in `.github/skills/documentation-generation/references/output-structure.md`: output root resolution, `analysis-index.md`, `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`, `impact.md`, `traceability.md`, project set 01-06, and the conditional `resolved-questions.md`, `ctd.md` and `tests/` files.
+Defined in `.github/skills/documentation-generation/references/output-structure.md`: output root resolution, `analysis-index.md`, `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md`, `impact.md`, `traceability.md`, project set 01-06, and the conditional `resolved-questions.md`, `ctd.md` and `tests/` files. The JCL rules store is the one file written outside an output root; see the write guard above.
 
 `tests/test-plan.md`, `tests/test-cases.md` and `tests/test-data.md` are additional and conditional: written only when `test-planning` produced content, normally through `/plan-tests`. `tests/io-validation.md` is written only when file-based testing is in scope. The plan itself is derived by the read-only `test-planning` skill; the writer renders it from the four test templates and adds no scenario, dataset or result of its own.
 
