@@ -7,7 +7,7 @@ Attached to every Copilot request when this folder is a workspace root. The skil
 - The workspace holds raw mainframe source (COBOL, copybooks, JCL/PROC, DDL, members possibly without file extensions) retrieved through Zowe Explorer: downloaded into local folders such as `programs/`, or added as Zowe data-set folders (display name `[QUALIFIER]DATASET.NAME`, for example `[SDEV]HLQ.SRC.COBOL`).
 - Business documents converted to Markdown are typically in `documents/`. Raw source is authoritative; a Markdown copy of source is secondary.
 - Input handling detail: `shared/references/workspace-inputs.md`.
-- Never use `.github/` or `shared/` files as evidence or output. They are context only; anything taken from them is Inference at most.
+- Never use `.github/` or `shared/` files as evidence or output. They are context only; anything taken from them is Inference at most. One exception, for output only: a JCL rule the user confirms by ID is appended to `.github/skills/jcl-analysis/references/jcl-local-rules.md`. It is still never evidence.
 
 ## Evidence labels
 

@@ -10,7 +10,7 @@ Three steps, in order. The first match wins.
 2. **An existing `analysis-index.md` whose title or request matches the current subject.** Search `**/analysis-index.md` across the workspace. If one matches, update in place. If several match, list the candidates and ask the user which to use.
 3. **Fallback.** `analysis/<slug>/` at the root of the workspace folder that holds the analyzed sources (or the folder with `documents/`, if present). `<slug>` is the change id in lowercase kebab-case if given, otherwise the program/job name, otherwise a short topic slug.
 
-All outputs go only under the output root. **Never** write into source folders, `documents/`, or `.github/`. **Never** edit source files.
+All outputs go only under the output root. **Never** write into source folders, `documents/`, or `.github/`. **Never** edit source files. The single exception is the rule branch in Step 3 of `.github/skills/documentation-generation/SKILL.md`, which appends one confirmed entry to `.github/skills/jcl-analysis/references/jcl-local-rules.md`; that run has no output root and writes nothing else.
 
 **State** the chosen output root in the first line of the chat answer.
 

@@ -1,6 +1,6 @@
 ---
 name: documentation-generation
-description: "Use only when the user explicitly asks to create, write, save, update or revalidate analysis files: analysis-index.md, programs/<MEMBER>.md, copybooks/<MEMBER>.md, jobs/<JOB>.md, impact.md, traceability.md, a project set (01-06), ctd.md (a CTD, the technical design document), or the test files tests/test-plan.md, tests/test-cases.md, tests/test-data.md and tests/io-validation.md, for example via /generate-documentation, /impact-analysis, /generate-ctd or /plan-tests. The only skill that writes files. Do not use for analysis or questions answered in chat (use cobol-analysis, copybook-analysis, jcl-analysis or impact-analysis). Do not use to decide which tests to run or what data they need (use test-planning)."
+description: "Use only when the user explicitly asks to create, write, save, update or revalidate analysis files: analysis-index.md, programs/<MEMBER>.md, copybooks/<MEMBER>.md, jobs/<JOB>.md, impact.md, traceability.md, a project set (01-06), ctd.md (a CTD, the technical design document), or the test files tests/test-plan.md, tests/test-cases.md, tests/test-data.md and tests/io-validation.md, for example via /generate-documentation, /impact-analysis, /generate-ctd or /plan-tests. Also use when the user confirms a proposed JCL rule with 'Confirm rule <ID>' or refuses one with 'Reject rule <ID>', which appends that one entry to the JCL rules store. The only skill that writes files. Do not use for analysis or questions answered in chat (use cobol-analysis, copybook-analysis, jcl-analysis or impact-analysis). Do not use to decide which tests to run or what data they need (use test-planning)."
 ---
 
 # Skill: documentation-generation
@@ -15,7 +15,7 @@ Read `shared/references/workspace-inputs.md` for where sources live and how to r
 
 ## Steps
 
-0. **Guard.** Write files only when the active prompt declares `Writes files: yes`, or the user explicitly asks to write, save, update or revalidate files. Otherwise do not write: answer in chat and offer to write the files (name them).
+0. **Guard.** Write files only when the active prompt declares `Writes files: yes`, or the user explicitly asks to write, save, update or revalidate files. Otherwise do not write: answer in chat and offer to write the files (name them). `Confirm rule <ID>` and `Reject rule <ID>` are such explicit requests; they take the rule branch in Step 3, which has its own chat answer, and skip Steps 1, 2 and 4 to 9.
 1. **Apply answers.** On a run that updates an existing output set, before anything is written, read the open register first (locate the set with the output-root rules in `.github/skills/documentation-generation/references/output-structure.md`): `06_open_questions.md` in a project set, otherwise the `## Required next` section of `analysis-index.md`. For each item whose `Answer:` is not empty:
    - Create or update the matching `REQ-nn` in `02_analysis.md`, the requirements source of truth. A user answer is the user's statement, so label the requirement `Inference` with a score until a source confirms it, and cite the `Q-nn` it came from.
    - Update `01_overview.md` if scope changed, `03_implementation_plan.md` and `04_tasks.md` if the plan changed, and add a Sources row per `.github/skills/documentation-generation/references/provenance.md` if the answer says an artifact arrived.
@@ -29,6 +29,14 @@ Read `shared/references/workspace-inputs.md` for where sources live and how to r
    - JCL job or PROC: `.github/skills/jcl-analysis/SKILL.md`
    - Impact, callers, users: `.github/skills/impact-analysis/SKILL.md`
 3. **Resolve the output root.** Read `.github/skills/documentation-generation/references/output-structure.md`. Write only inside the output root; never into source folders or `.github/`.
+
+   **Rule branch, the one exception.** On `Confirm rule <ID>` or `Reject rule <ID>` the target is exactly one file, `.github/skills/jcl-analysis/references/jcl-local-rules.md`, and there is no output root, no index and no version-history entry. Read `shared/references/jcl-rule-proposals.md` first, then:
+   - Append the single entry under its category heading, in the store's template format, with every mandatory field filled. Use the ID exactly as the proposal block issued it: never renumber it.
+   - The ID must come from a proposal block in this conversation. No proposal, or more than one ID in the reply: stop and ask.
+   - That ID is already taken in the store (another entry landed meanwhile): stop and ask, so the proposal can be re-issued with the next free number. Never reuse or shift a number.
+   - Append only. Never edit, reorder, renumber or delete an existing entry; never rewrite the file; never touch any other file under `.github/`.
+   - The entry already exists, or it conflicts with a `Validated` entry: stop, report both IDs, write nothing.
+   - Then answer in chat with the ID, its category, its status and the one file changed. Stop; no other step runs.
 4. **Choose the files.** Per `output-structure.md`: always `analysis-index.md`; `programs/<MEMBER>.md`, `copybooks/<MEMBER>.md`, `jobs/<JOB>.md` only for artifacts analyzed in depth; `impact.md` and `traceability.md` only on overflow; project set `01`-`06` when `Set type: project`; `ctd.md` when `Set type: ctd`; `tests/test-plan.md`, `tests/test-cases.md` and `tests/test-data.md` when `test-planning` produced a plan in this conversation, plus `tests/io-validation.md` only when file-based testing is in scope; `resolved-questions.md` only when an item was resolved.
 5. **Render.** Apply the matching template:
    - `.github/skills/documentation-generation/templates/analysis-index.template.md`
@@ -86,7 +94,7 @@ Read on demand:
 ## Hard constraints
 
 - Only writer skill; never write unless the Step 0 guard passes.
-- Write only inside the output root; never into source folders or `.github/`; never edit source files.
+- Write only inside the output root; never into source folders or `.github/`; never edit source files. The single exception is the Step 3 rule branch, which appends one confirmed entry to `.github/skills/jcl-analysis/references/jcl-local-rules.md` and nothing else. `.github/` and `shared/` remain never evidence.
 - Never create empty or "N/A" files; omit empty sections.
 - Every file created is registered in the index; one Version history entry per run.
 - Labels only Confirmed, Inference, Unknown (optional 0-100). Gaps: `To be confirmed`. Validation not run: `Not validated in the current environment.`

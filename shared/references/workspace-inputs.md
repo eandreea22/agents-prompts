@@ -6,7 +6,7 @@ How every skill locates and reads its inputs. The workspace is a partial view of
 
 - Start from what the user names (program, copybook, job, change id, path).
 - Search file names and content with `fileSearch`, `textSearch`, and `listDirectory` (use `textSearch` if `codebase` is unavailable). Do not assume fixed folders.
-- `.github/` and `shared/` hold instructions, never evidence: do not search, cite, or analyze them, and never write output there.
+- `.github/` and `shared/` hold instructions, never evidence: do not search, cite, or analyze them, and never write output there. The one exception is the JCL rules store, `.github/skills/jcl-analysis/references/jcl-local-rules.md`, appended to only on a confirmed rule per `shared/references/jcl-rule-proposals.md`. Even then it is never evidence: a stored rule supports `Inference` at most.
 
 ## Raw source first
 

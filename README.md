@@ -91,7 +91,7 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
 
 ## 8. Output rules
 
-Only `documentation-generation` writes. It never writes into source folders, `documents/` or `.github/`, never edits sources, and never creates empty or "N/A" files. The first line of its chat answer names the output root.
+Only `documentation-generation` writes. It never writes into source folders, `documents/` or `.github/`, never edits sources, and never creates empty or "N/A" files. The first line of its chat answer names the output root. It has exactly one exception, described in section 8.1.
 
 Output root resolution, first match wins (`.github/skills/documentation-generation/references/output-structure.md`):
 
@@ -130,6 +130,31 @@ The skills set was **Confirmed working in a user test (2026-12)** in VS Code 1.1
 
 Static checks (paths, frontmatter, budgets, LF) are in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#static-validation).
 
+### 8.1. Company JCL rules
+
+`jcl-analysis` can learn your JCL conventions, one confirmed rule at a time. The store is
+`.github/skills/jcl-analysis/references/jcl-local-rules.md`, and it ships with no entries, so
+it guides nothing until you add some.
+
+When a job shows a convention that is not IBM or vendor behaviour, and it appears in **two or
+more members** or a named document states it, Copilot prints a proposal block: what it saw,
+with citations and an occurrence count, the rule in one sentence, its rationale and scope, and
+any existing entry that matches or conflicts. Nothing is stored yet.
+
+You then either:
+
+- reply `Confirm rule JCLR-<CAT>-nnn`, and `documentation-generation` appends that one entry; or
+- copy the template at the top of the store file, fill it in, and paste it under its category
+  heading yourself.
+
+`Reject rule <ID>` records it as rejected so it is not proposed again. "Yes", "ok" and
+"correct" store nothing: the phrase is required on purpose. A stored rule supports `Inference`
+at most, never `Confirmed`, and is cited by its ID. A `Validated` entry is never edited; a
+change is a new entry that supersedes it.
+
+**Keep this repository private to the company.** The store holds internal conventions. Never
+put credentials, host names, user IDs or production dataset names in an entry.
+
 ## 9. Adding a skill
 
 Copy `skill-template/`, write a disjoint description, add one router row, run the checks. Full contract, disjointness table, test scenarios and static validation: [ADDING-A-SKILL.md](ADDING-A-SKILL.md).
@@ -159,6 +184,7 @@ Full list, including `zowe-ds` search coverage, documents reported as not analyz
 | [docs/HANDOFF.md](docs/HANDOFF.md) | The current state of the work, the decisions already taken, and what is still open |
 | [docs/research.md](docs/research.md) | Verified VS Code 1.108.2 / Copilot Chat 0.36.2 facts, with sources |
 | [docs/retro-documentation-plan.md](docs/retro-documentation-plan.md) | Plan for documenting an existing application retrospectively |
+| [docs/improvements-plan.md](docs/improvements-plan.md) | The five improvement phases, what each decided, and what was overridden |
 | [docs/history/](docs/history/README.md) | Archive of the earlier single-agent initiative |
 
 Read next: [GUIDE.md](GUIDE.md), then `.github/skills/cobol-analysis/SKILL.md` as a canonical skill.

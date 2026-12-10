@@ -49,13 +49,14 @@ Open **this repository folder itself** as the VS Code workspace folder; `.github
 - `.github/agents/orchestrator.agent.md` - thin router; its table has exactly one row per skill (budget 100).
 - `.github/prompts/` - 5 prompts: `analyze-program`, `impact-analysis`, `generate-documentation`, `generate-ctd`, `plan-tests`.
 - `.github/skills/<name>/SKILL.md` - 6 skills: `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `documentation-generation`, `test-planning` (budget 120 each; `references/` 150 each).
-- `shared/` - rules used by two or more skills, stored once and referenced by path.
+- `shared/` - rules used by two or more skills, stored once and referenced by path, `references/jcl-rule-proposals.md` among them (the company JCL rule protocol).
+- `.github/skills/jcl-analysis/references/jcl-local-rules.md` - the company JCL rules store. Empty of entries as shipped; `jcl-rules.md` beside it stays IBM and vendor semantics only.
 - `skill-template/` + `ADDING-A-SKILL.md` - how to add a skill. **The template stays outside `.github/skills/`** or Copilot treats it as a real skill.
 - `samples/` - the synthetic test workspace, with its answer key.
 - `docs/` - `research.md` (verified 1.108.2 capabilities, with sources), `improvements-plan.md`, `retro-documentation-plan.md`, this file, and `history/` (frozen archive).
 
 **Invariants. Do not weaken these without an explicit decision:**
-- Only `documentation-generation` writes files, and only behind its guard (a prompt declaring `Writes files: yes`, or an explicit user request to write).
+- Only `documentation-generation` writes files, and only behind its guard (a prompt declaring `Writes files: yes`, or an explicit user request to write). `Confirm rule <ID>` is such a request and takes the rule branch in its Step 3.
 - Every other skill is read-only, answers in chat, and ends with one `Suggested next:` line.
 - No automatic chaining; one skill per request.
 - Three evidence labels only: Confirmed, Inference, Unknown, with a 0-100 score on Inference. A rule or document can only ever support Inference; Confirmed means read in the source this run.
@@ -63,7 +64,7 @@ Open **this repository folder itself** as the VS Code workspace folder; `.github
 - IDs (`REQ-`, `Q-`, `TSK-`, `ANO-`, `TC-`) are never renumbered, reused or deleted. Version history is append-only. `ANO-` is reserved in the convention only: no skill writes an anomaly register.
 - Every backticked path is repository-root-relative; no parent-directory paths.
 - No Markdown links to optional material in skill or agent files - links attach eagerly and defeat progressive disclosure. The one exception: a prompt may link the single skill it always needs.
-- `.github/` and `shared/` are context only: never evidence, never an output target.
+- `.github/` and `shared/` are context only: never evidence, never an output target. One narrow output exception, added 2026-12-10: the JCL rules store, appended one confirmed entry at a time. Never evidence even then.
 
 Verification: the static checks and test scenarios in `ADDING-A-SKILL.md#static-validation` and `#test-scenarios`, run from the repository root.
 
@@ -77,11 +78,11 @@ Verification: the static checks and test scenarios in `ADDING-A-SKILL.md#static-
 - **Task language is stated, not inferred.** `Task language: English|French`, or `lang: en|fr` on a prompt. English by default, restated in the first line, persisted as a `Language:` field so a re-run inherits it. The selected language governs chat and narrative prose. **Headings, labels, fixed phrases and markers such as `Set type:` stay English** - translating them is what broke project-mode detection in October. One narrow exception: **CTD section headings follow the task language**, because nothing anchors to or greps a generated deliverable; this is stated once, in `.github/skills/documentation-generation/references/ctd-rules.md`.
 - **CTD:** short entries per artifact by default, depth only for an artifact the user names, plain-language explanation only when asked.
 - **Test planning is a read-only skill**; the writer renders it under `tests/`. A second writer was rejected.
-- **JCL rules (not yet built):** the AI proposes a rule in a fixed block and the user applies the confirmed entry by hand - there is no mechanical gate available in 1.108.2 (no hooks, MCP assumed off). Company-specific rules must live in the user's analysis folder, **never in this repository**, which is published on GitHub. A `.gitignore`-excluded file was explicitly rejected.
+- **JCL rules (built 2026-12-10).** Superseding the earlier decision: the user stated the repository stays at company level and is never shared publicly, so the store lives **inside the skill**, at `.github/skills/jcl-analysis/references/jcl-local-rules.md`, not in the analysis folder. Two apply paths, both supported and equivalent: the user pastes a template entry by hand, or replies `Confirm rule <ID>` and `documentation-generation` appends that one entry. `jcl-analysis` stays read-only and only proposes. There is still no mechanical gate in 1.108.2 (no hooks, MCP assumed off), so the gate is the confirmation phrase plus the person typing it. A `.gitignore`-excluded file remains rejected. **Unverified:** the repository currently has a GitHub remote, `github.com/eandreea22/agents-prompts`; whether it is private is not established, and real company rules should not be committed until it is.
 
 ## 5. What is open
 
-1. **JCL dynamic rules** - Phase 5 of `docs/improvements-plan.md`, designed but not built. Needs two confirmations from the user first: that proposed rules are applied by hand, and that the private store sits in the analysis folder.
+1. **JCL dynamic rules are built** (Phase 5), on decisions that replaced the two the design had asked for: the store sits in the skill, and the AI may append a confirmed entry. What is open is narrower: the store ships with **no entries**, so it guides nothing until the user adds rules; and whether the GitHub remote is private must be established before any real company rule is committed.
 2. **Retro-documentation** - paused by the user. Full plan in `docs/retro-documentation-plan.md`, including five open questions (the load-bearing one: whether `runSubagent` works in the corporate setup, which sets the batch size).
 3. **The colleague must review and merge `restructure/skills-only` into `main`.** It deletes her production set, so it was deliberately not merged. Anyone with a saved workspace pointing at `agents-prompts/simple-agents` must repoint it.
 4. **CTD French subsection headings** were chosen by a worker, not by the user. He said they can be changed later; they are all in `.github/skills/documentation-generation/templates/ctd.template.md`.

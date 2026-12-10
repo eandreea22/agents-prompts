@@ -89,6 +89,23 @@ The first line of a writing answer names the output root, chosen in this order: 
 - An empty prompt (for example `/analyze-program` with no text), a subject naming more than one artifact, or an ambiguous request gets exactly one question. Answer it.
 - One skill runs per request and skills never chain automatically: a `Suggested next:` line is a suggestion, so run it yourself if you want it.
 
+## A JCL rule was stored, or keeps being proposed
+
+The store is `.github/skills/jcl-analysis/references/jcl-local-rules.md`.
+
+- **An entry appeared that you did not confirm.** Only `Confirm rule <ID>` may store one. Delete
+  the entry, and check `git diff` on that file: nothing else should have changed. Report it, the
+  phrase is the whole gate.
+- **The same candidate is proposed every run.** It was never stored. Either confirm it, or reply
+  `Reject rule <ID>` so it is recorded as rejected and dropped.
+- **A rule you stored is ignored.** Check `Status:` is exactly `Validated`, that the entry sits
+  under the right category heading, and that its `Review-by` date has not passed: past it the
+  entry is `Stale` and is not applied. Run static check 9 for missing mandatory fields.
+- **A rule is reported as `Confirmed`.** That is wrong: a stored rule is `Inference` at most,
+  cited by ID. Confirmed means read in the analysed source this run.
+- **Two entries contradict each other.** Expected behaviour is to report both IDs and stop.
+  Resolve it by superseding one: a new entry whose `Supersedes` names the old ID.
+
 ## How to report an issue
 
 Collect the following, mask any production or personal data, and report it to the maintainers of this repository:

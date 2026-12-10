@@ -1,6 +1,6 @@
 # Improvements and new features: analysis and implementation plan
 
-Status: Phases 1-4 implemented (2026-12-10); Phase 5 designed, not implemented. Source request: `task - corrections.md` (local workspace, not committed). Target: VS Code 1.108.2 / Copilot Chat 0.36.2, this repository opened as the workspace folder. Phases 1-4 landed in commits `a97e3e7` (open questions, task language), `65a343f` (CTD) and `9849bfb` (test planning), and are verified statically only: their behaviour in real Copilot is Inference until tested. Phase 5 and the decisions in section 10 item 4 are still open.
+Status: Phases 1-5 implemented (2026-12-10). Section 6's two hard constraints were overridden by the user on 2026-12-10; see the note at the head of that section. Source request: `task - corrections.md` (local workspace, not committed). Target: VS Code 1.108.2 / Copilot Chat 0.36.2, this repository opened as the workspace folder. Phases 1-4 landed in commits `a97e3e7` (open questions, task language), `65a343f` (CTD) and `9849bfb` (test planning), and are verified statically only: their behaviour in real Copilot is Inference until tested. Phase 5 landed in the same change as this line. Section 10 item 4 is answered, differently from what it proposed.
 
 Labels used below: Confirmed (read in the files), Inference, Unknown.
 
@@ -89,6 +89,19 @@ Never-invent enforcement: dataset names, records, DB2 rows and volumes are never
 
 ## 6. JCL rules: dynamic but controlled
 
+> **Superseded in part, 2026-12-10.** The user decided that this repository stays at company
+> level and is never shared publicly, and that the AI may append a rule the user has confirmed.
+> That overturns both hard constraints below. As built: the store is
+> `.github/skills/jcl-analysis/references/jcl-local-rules.md`, inside the skill, not in the
+> analysis folder; `jcl-analysis` still only proposes, and `documentation-generation` appends a
+> confirmed entry through one narrow, named exception to the "never write into `.github/`" rule,
+> leaving the single-writer invariant intact. A template in the store file supports the
+> by-hand path, and static check 9 in `ADDING-A-SKILL.md` verifies entry integrity. Everything
+> else below - the schema, status model, evidence bar, label mapping, conflict and supersede
+> protocol, and the guardrails - was built as written. One file, with the seven categories as
+> sections, replaced seven category files: IDs carry their category, so splitting later is
+> lossless, and the budget is only at risk once real rules exist.
+
 **Today** (Confirmed): `jcl-rules.md` (100 lines), `dataset-tracking.md` (74) and `condition-handling.md` (79) contain IBM and vendor semantics only - zero company content. `jcl-rules.md` is read for every job; the others load on markers. Nothing in the repository is a company-rules store, and there is no `.gitignore`.
 
 **The two hard constraints.**
@@ -121,7 +134,7 @@ Never-invent enforcement: dataset names, records, DB2 rows and volumes are never
 | 2 | Task language: core block, persisted field, `language.md`, prompt arguments | - |
 | 3 | `test-planning` skill + test templates in the writer + `/plan-tests` | 2 (so plans honour the language) |
 | 4 | CTD: template, `ctd-rules.md`, `Set type: ctd`, `/generate-ctd` | 3 (section 3.5) |
-| 5 | JCL rules: shared protocol, generic seed, skill steps, security bullet | - (can run in parallel with 3-4) |
+| 5 | JCL rules: shared protocol, seed store with template, skill steps, writer rule branch, security bullet, static check 9 | - (ran last, after 1-4) |
 
 Phases 1 and 2 are small, self-contained and fix defects you have actually hit; they should land first and be tested before the bigger additions.
 
@@ -139,5 +152,5 @@ Phases 1 and 2 are small, self-contained and fix defects you have actually hit; 
 1. Open questions: a separate `resolved-questions.md` (recommended), or two sections inside `06`?
 2. French headings: English headings with French prose (recommended), bilingual headings, or an appended translation table?
 3. CTD per-artifact subsections: short "referenced only" entries (recommended), or analyse everything in scope in depth?
-4. JCL rules: confirm Phase 1 is manual application by you, and confirm the private store lives in the analysis folder.
+4. ~~JCL rules: confirm Phase 1 is manual application by you, and confirm the private store lives in the analysis folder.~~ **Answered 2026-12-10, both differently:** application is by hand *or* by the AI on `Confirm rule <ID>`, and the store lives inside the skill because the repository stays at company level.
 5. Phase order: confirm 1 and 2 first.
