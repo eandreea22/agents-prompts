@@ -113,7 +113,7 @@ Only three agent types were used, all built into Claude Code: **`general-purpose
 
 Operational notes:
 - **Never commit or push in this repository without the user's explicit approval for that action.** It is a colleague's repository.
-- `git commit` has been refused by the permission classifier on a first attempt in earlier sessions, and went through when the user asked again. On 2026-12-10 three commits and two pushes all went through first time, so treat the refusal as possible, not expected. Staging with `git add -A` is usually allowed. Do not route around a refusal with a subagent - surface it.
+- The permission classifier refuses git actions unpredictably. `git commit` has been refused on a first attempt in earlier sessions and went through when the user asked again. On 2026-12-10 four commits and two pushes went through first time, and then a `git push` of the same branch to the same remote was refused as "Destructive or Unwanted Actions" minutes later. So expect no pattern: ask the user to approve again. Staging with `git add -A` is usually allowed. Do not route around a refusal with a subagent - surface it.
 - Git identity is auto-derived as `Florin Hristache <florin.hristache@footprints-ai.com>`; the user accepted it.
 - Agents sometimes report a "blocked write" for files whose names look like reports. The user's standing preference is to rename rather than work around the block (that is why one template is `templates/index.md`).
 
