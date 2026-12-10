@@ -152,7 +152,8 @@ You then either:
 at most, never `Confirmed`, and is cited by its ID. A `Validated` entry is never edited; a
 change is a new entry that supersedes it.
 
-**Keep this repository private to the company.** The store holds internal conventions. Never
+**Entries stay inside the company.** The store holds internal conventions. It ships empty, is
+filled only in the in-company copy, and is never pushed back out to an outside remote. Never
 put credentials, host names, user IDs or production dataset names in an entry.
 
 ## 9. Adding a skill

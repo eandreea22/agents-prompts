@@ -6,7 +6,8 @@ at most, never `Confirmed`. The protocol for proposing, confirming, superseding 
 is in `shared/references/jcl-rule-proposals.md`. IBM and vendor semantics belong in
 `.github/skills/jcl-analysis/references/jcl-rules.md`, never here.
 
-**This file holds internal company conventions.** Keep this repository private to the company.
+**This file holds internal company conventions.** It ships empty and is filled only inside the
+company: entries are added to the in-company copy and never pushed back to an outside remote.
 Never put credentials, host names, user IDs, IP addresses or personal data in an entry: a rule
 is a convention, not configuration. See `shared/references/security.md`.
 

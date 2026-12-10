@@ -90,7 +90,8 @@ Never-invent enforcement: dataset names, records, DB2 rows and volumes are never
 ## 6. JCL rules: dynamic but controlled
 
 > **Superseded in part, 2026-12-10.** The user decided that this repository stays at company
-> level and is never shared publicly, and that the AI may append a rule the user has confirmed.
+> level and is never shared publicly - it travels one way, into the company, and changes made
+> inside never come back out - and that the AI may append a rule the user has confirmed.
 > That overturns both hard constraints below. As built: the store is
 > `.github/skills/jcl-analysis/references/jcl-local-rules.md`, inside the skill, not in the
 > analysis folder; `jcl-analysis` still only proposes, and `documentation-generation` appends a
@@ -152,5 +153,5 @@ Phases 1 and 2 are small, self-contained and fix defects you have actually hit; 
 1. Open questions: a separate `resolved-questions.md` (recommended), or two sections inside `06`?
 2. French headings: English headings with French prose (recommended), bilingual headings, or an appended translation table?
 3. CTD per-artifact subsections: short "referenced only" entries (recommended), or analyse everything in scope in depth?
-4. ~~JCL rules: confirm Phase 1 is manual application by you, and confirm the private store lives in the analysis folder.~~ **Answered 2026-12-10, both differently:** application is by hand *or* by the AI on `Confirm rule <ID>`, and the store lives inside the skill because the repository stays at company level.
+4. ~~JCL rules: confirm Phase 1 is manual application by you, and confirm the private store lives in the analysis folder.~~ **Answered 2026-12-10, both differently:** application is by hand *or* by the AI on `Confirm rule <ID>`, and the store lives inside the skill because the repository travels into the company and nothing modified there is pushed back out. The store ships empty; real entries exist only in the in-company copy.
 5. Phase order: confirm 1 and 2 first.

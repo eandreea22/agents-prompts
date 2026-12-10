@@ -148,6 +148,14 @@ for id in $(printf '%s\n' "$live" | grep -o -E '^### JCLR-[A-Z]{3}-[0-9]{3}' | s
   printf '%s\n' "$entry" | grep -q -E '^- Status: (Validated|Proposed|Rejected|Superseded|Stale)$' \
     || echo "$id: bad Status"
 done
+
+# 10. The rules store travels into the company, never back out. In a clone whose remote is
+#     outside the company, the store must hold no entries. Run this before any push from such
+#     a clone; inside the company, where entries are expected, skip it.
+git remote -v | head -1
+printf '%s\n' "$live" | grep -c -E '^### JCLR-' | grep -q '^0$' || echo "store holds entries: do not push outward"
 ```
+
+Check 10 is the only one that is conditional: it guards the outward half of the one-way rule, so it applies in a clone with an outside remote and not in the in-company copy, where real entries are the point.
 
 Checks 1a and 1b exclude the human docs that describe the forbidden patterns. Review their hits by hand: they must be prose about the earlier set, never live instructions. Four kinds of hit are expected and correct: `docs/*.md` files use `../` to link up to a root file, `docs/history/` keeps old paths as a record, `samples/_legacy-markdown/` points at the raw source beside it, and the four prompts named above each Markdown-link their one mandatory skill. The no-`../` rule applies to `.github/**` and `shared/**`, where every backticked path is repository-root-relative. A `copilot-skills-lab` or `simple-agents` hit anywhere else is stale text to fix.

@@ -10,7 +10,7 @@ Referenced by every skill that reads source, documentation, or logs.
 - **Copy production data.** Use masked or synthetic examples. If a cited source contains personal or confidential records, cite the location but do not reproduce the data.
 - **Weaken security controls.** Do not recommend relaxing RACF rules, access controls, audit logging, or change-management procedures.
 - **Bypass approvals.** Do not recommend skipping change-management, deployment gates, or approval procedures.
-- **Leak internal conventions.** Company JCL rules in `.github/skills/jcl-analysis/references/jcl-local-rules.md` are internal: this repository must stay private to the company, and no entry may carry credentials, host names, user IDs, IP addresses, personal data or production dataset names. A rule is a convention, not configuration. Before a rule is stored, check that the remote it would be pushed to is private; if that is not established, propose the rule and let the user store it.
+- **Leak internal conventions.** Company JCL rules in `.github/skills/jcl-analysis/references/jcl-local-rules.md` are internal. The store travels **into** the company and never back out: real entries are added only in the in-company copy, and a clone whose remote points outside the company keeps the store empty. Never push a store that holds real entries to an outside remote, and never copy an entry into a chat answer, an analysis file or a commit message that leaves the company. No entry may carry credentials, host names, user IDs, IP addresses, personal data or production dataset names: a rule is a convention, not configuration.
 
 ## Flag
 
