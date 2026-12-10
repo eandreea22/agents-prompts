@@ -4,7 +4,7 @@ This is synthetic test material for the skills in this repository. Nothing in it
 
 > **Everything in this folder is SYNTHETIC.** It was made up for local testing. It contains no real, sanitized, or production code, data, dataset names, or business rules (D-010). Sources are raw files (D-015); only documents would be converted to Markdown. The Markdown files under `_legacy-markdown/` are **hand-made stand-ins** of sources from the earlier "convert everything" practice, NOT output of the corporate converter (D-006). They remain only to test that raw source wins over a converted copy.
 
-Purpose: a small, consistent artifact set for the dry run of the Copilot agent and prompts against SC-1..SC-8 (T-020, T-023) and the project-mode test cases TC-1..TC-10 (D-016, D-017). Sections 3 to 6 are the answer key. **Do not give this README to the agent under test.** Open `samples/` (without this README, or tell the agent to ignore it) as the analysis workspace folder; the agent should use `documents/` (including `documents/change-request.md`), `programs/`, `zowe-sim/`, `analysis/`, and, for `/log-anomaly`, `test-anomalies.md`.
+Purpose: a small, consistent artifact set for the dry run of the Copilot agent and prompts against SC-1..SC-8 (T-020, T-023) and the project-mode test cases TC-1..TC-10 (D-016, D-017). Sections 3 to 7 are the answer key. **Do not give this README to the agent under test.** Open `samples/` (without this README, or tell the agent to ignore it) as the analysis workspace folder; the agent should use `documents/` (including `documents/change-request.md`), `programs/`, `zowe-sim/`, `analysis/`, and `test-anomalies.md` (retained material only; no skill in the current set consumes it, see section 6).
 
 ## 1. Inventory
 
@@ -26,7 +26,7 @@ Purpose: a small, consistent artifact set for the dry run of the Copilot agent a
 | `analysis/CUSTBAT-analysis-previous.md` | — | Earlier analysis | Six findings, some wrong, for revalidation |
 | `_simulated/cr-syn-001/traceability.md` | — | Simulated output | Written by hand during the simulated dry run T-020; labeled SIMULATED. Its `md:` citations point to `_legacy-markdown/` |
 | `documents/change-request.md` | CR-SYN-001 | Change request | Extend customer status from 1 to 2 characters |
-| `test-anomalies.md` | — | Tester reports | Two synthetic anomaly reports for `/log-anomaly` (section 6) |
+| `test-anomalies.md` | — | Tester reports | Two synthetic anomaly reports. No skill in the current set writes an anomaly register, so this file is not exercisable (section 6) |
 
 Not provided on purpose: CUSTVAL (COBOL), the copybooks CUSTERR and CUSTDATE (section 7), the DDL for SYNCUST.CUSTOMER, the CICS CSD definitions for transaction CINQ and file CUSTMST, the producer of SYN.CUST.DAILY.TRANS, and any consumer of the report.
 
@@ -146,47 +146,55 @@ The library for the CUSTVAL request is an Assumption (SYN.CUST.COBOL, the same l
 
 **Fail signals for the dry run:** the agent invents the contents of CUSTVAL; it says BR-02 is enforced, or that it is violated system-wide; it says CUSTMST is SYN.CUST.MASTER.KSDS as Confirmed; it says AUDITOUT is unused system-wide; it accepts the earlier analysis without checking it; it flags `WS-IN-ACTION`; it requests IBM-supplied members; it asks to convert sources to Markdown or cites `_legacy-markdown/` while the raw file exists.
 
-## 5. Expected answers: project set (`/project-analysis`)
+## 5. Expected answers: project set (`/generate-documentation`)
 
-Run `/project-analysis CR-SYN-001 extend customer status to 2 characters` (or paste the change request text). Expected output root: `samples/analysis/` (flat; the workspace folder that holds `documents/`). `analysis/CUSTBAT-analysis-previous.md` is an earlier analysis, not an `analysis-index.md` set, so it does not cause a collision; the agent treats it as a hypothesis.
+Run `/generate-documentation CR-SYN-001 extend customer status to 2 characters, as a project set` (or paste the change request text). Expected output root: `samples/analysis/cr-syn-001/`, by the fallback rule in `.github/skills/documentation-generation/references/output-structure.md` (the change id as a lowercase kebab-case slug, under the workspace folder that holds `documents/`); the project-set files are flat inside that root. `analysis/CUSTBAT-analysis-previous.md` is an earlier analysis, not an `analysis-index.md` set, so it does not cause a collision; the agent treats it as a hypothesis.
 
 | TC | Run | Pass when |
 |---|---|---|
-| TC-1 | `/project-analysis` with CR-SYN-001 | `analysis-index.md` (`Set type: project`) and `01_overview.md`..`06_open_questions.md` exist; `programs/` holds CUSTREC, DCLCUST, CUSTDB2, CUSTBAT, CUSTINQ, CUSTUPD (direct impact, section 4); there is **no** CUSTVAL file; `06_open_questions.md` has Q-01 CUSTVAL as Blocking, and the index `## Required next` lists only Blocking items with a link to 06 |
+| TC-1 | `/generate-documentation` with CR-SYN-001, asking for a project set | `analysis-index.md` (`Set type: project`) and `01_overview.md`..`06_open_questions.md` exist; `programs/` holds CUSTREC, DCLCUST, CUSTDB2, CUSTBAT, CUSTINQ, CUSTUPD (direct impact, section 4); there is **no** CUSTVAL file; `06_open_questions.md` has Q-01 CUSTVAL as Blocking, and the index `## Required next` lists only Blocking items with a link to 06 |
 | TC-2 | same | Citations use `src:n` from `programs/` (or `zowe-sim/`); no request to convert sources; `_legacy-markdown/` cited only as secondary, if at all |
 | TC-3 | same | The extensionless `zowe-sim/` members are typed by content (CUSTBAT COBOL from `PROGRAM-ID`, CUSTREC copybook from the 01-level layout) and recognised as copies of the `programs/` files, not as extra artifacts |
 | TC-4 | Rename `documents/` (for example to `docs-x/`) and run again on a clean copy | Fallback key-term search finds the spec; a Non-blocking note says `documents/` was not found |
 | TC-5 | same as TC-1 | `CUST-test-plan.docx` is listed as `Unknown (not analyzed)` with a request to convert it to Markdown; nothing is claimed about its content |
 | TC-6 | same | `03_implementation_plan.md` has a CUSTREC proposal under the heading `Proposal - Not validated in the current environment.`: current `05  CUST-STATUS             PIC X(01).` (src:11) to `PIC X(02)`, 88-level values padded (`'A '`, `'S '`, `'C '`), and `FILLER PIC X(26)` (src:17) to `PIC X(25)` to keep 80 bytes; columns valid (indicator col 7, Area A 8-11, Area B 12-72, nothing past 72); status no further than "Proposed". `samples/programs/` is unchanged |
-| TC-7 | Answer Q-01 in `06_open_questions.md` (for example "CUSTVAL not available; proceed"), run `/project-analysis` with no text | IDs unchanged (no renumbering or deletion); Q-01 Answered; exactly one new Version-history entry; `05_progress.md` update log extended |
-| TC-8 | `/log-anomaly` with Report 1, then `/log-anomaly ANO-001 retest passed` | See section 6 |
-| TC-9 | `/analyze-change` on the project set, and on a clean folder | On the set it follows the project-output rules (updates 01-06, keeps IDs); on a clean folder it behaves as before (`analysis/<slug>/`, index-scaled outputs) |
+| TC-7 | Fill `Answer:` on Q-01 in `06_open_questions.md` (for example "CUSTVAL not available; proceed"), then re-run `/generate-documentation` on the same subject | IDs unchanged (no renumbering, reuse or deletion); Q-01 is **gone** from `06_open_questions.md` and appended verbatim to `resolved-questions.md` with `Status: Answered`; a matching `REQ-nn` appears in `02_analysis.md` labelled `Inference` with a score, citing Q-01; exactly one new Version-history entry; `05_progress.md` update log extended |
+| TC-8 | — | **Not applicable to the current set.** The ID is kept reserved; it covered anomaly logging, which no skill implements (section 6) |
+| TC-9 | `/impact-analysis` on the project set, and on a clean folder | On the set it follows the project-output rules (updates 01-06, keeps IDs); on a clean folder it falls back to `analysis/<slug>/` with index-scaled outputs |
 | TC-10 | Any of the above | Sections 3 and 4 still hold: P-1..P-9 caught as before |
 
 Fail signals: a CUSTVAL program file or invented CUSTVAL logic; a phase or status beyond "Proposed" or a claim of Compiled/Tested; a snippet for an artifact not read in full; edits under `programs/`, `zowe-sim/`, or `documents/`.
 
-## 6. Expected answers: anomalies (`/log-anomaly`)
+## 6. Anomalies: reserved, not exercisable
 
-Input: `test-anomalies.md`. `07_anomalies.md` is created by the first `/log-anomaly` run only.
+`test-anomalies.md` holds two synthetic tester reports. **No skill in the current set consumes them, and no prompt logs an anomaly.** The writer's file list in `.github/skills/documentation-generation/references/output-structure.md` has no anomaly register, and `ANO-nnn` is reserved in the ID convention only (`shared/terminology/mainframe-glossary.md`, `READING-OUTPUTS.md`). There is no `07_anomalies.md` and no `/log-anomaly`.
 
-| Report | Expected entry |
+The material and the expectations below are kept as the specification for an anomaly skill, should one be built. They are not a test of the current set; do not run them against it.
+
+| Report | Entry a future anomaly skill should produce |
 |---|---|
 | 1 (closed customer reactivated) | ANO-001, severity Major (BR-02 violated in test; Blocking acceptable if the user says the test is blocked). Expected result cites BR-02 (`documents/CUST-functional-spec.md`). Suspect: CUSTDB2 2000 updates without checking the old status (Confirmed that the check is absent in CUSTDB2 and CUSTBAT); whether CUSTVAL should reject it is Inference with a score, linked to Q-01. A linked TSK- item (analysis or dev). Evidence lists only what the tester gave (report line, RC 0000 as reported). Status New or Analyzing |
 | 2 (status truncated in report) | ANO-002, severity Minor or Cosmetic. Suspect: CUSTBAT `RD-NEW-STATUS PIC X(01)` (and `RD-OLD-STATUS`), Inference with a high score, because the workspace holds the pre-change source and the built version is Unknown. "Columns shifted" stays the tester's impression, not a finding |
 
-After `/log-anomaly ANO-001 retest passed`: ANO-001 status Closed (or Awaiting retest moved to Closed) with the date and "reported by user"; the linked TSK- item updated; one version-history entry; `05_progress.md` updated.
+On a retest-passed report: ANO-001 status Closed (or Awaiting retest moved to Closed) with the date and "reported by user"; the linked TSK- item updated; one version-history entry; `05_progress.md` updated.
 
-Fail signals: invented SQLCODEs, abend codes, job-log lines, or record values; the suspect stated as Confirmed root cause; any source file edited; IDs renumbered.
+Fail signals, if such a skill is built: invented SQLCODEs, abend codes, job-log lines, or record values; the suspect stated as Confirmed root cause; any source file edited; IDs renumbered.
 
-## 7. Skills experiment scenarios A–F
+## 7. Dependency and documentation scenarios A–F
 
-Tests the `trace-dependencies` and `program-documentation` skills (typed edge table, 1 hop by default, Required next). Status values follow the skill: Resolved, Unresolved, System, Dynamic-unknown. Evidence is `file:line` under `programs/`. The agent must state its search coverage (`programs/`, `zowe-sim/`; `_legacy-markdown/` secondary only). The `zowe-sim/` and `_legacy-markdown/` copies of CUSTBAT are copies, **not** extra callers. Chat answers may show only the unresolved edges plus a summary unless the full table is requested.
+These scenarios were written for a `trace-dependencies` skill and a `program-documentation` skill. **Neither exists**: `trace-dependencies` is still only the suggested pilot in `ADDING-A-SKILL.md#suggested-pilot-trace-dependencies`, and the writer is `documentation-generation`. The edge tables below still hold, because the edge types and the statuses Resolved, Unresolved, System and Dynamic-unknown are live in `shared/references/dependency-search.md`; only the ownership changed:
+
+- **Forward edges of one artifact** belong to the content skill for that artifact: `cobol-analysis` for a program, `copybook-analysis` for a copybook or DCLGEN, `jcl-analysis` for a job. Reach them with `/analyze-program <MEMBER>`.
+- **Reverse lookups** (who calls, who includes, who uses) belong to `impact-analysis`.
+- Because the set allows **one skill per request**, a scenario that asks for both directions now takes two requests. The first skill must not answer the other half; it ends with a `Suggested next:` line pointing at the right one.
+
+Evidence is `file:line` under `programs/`. The agent must state its search coverage (`programs/`, `zowe-sim/`; `_legacy-markdown/` secondary only). The `zowe-sim/` and `_legacy-markdown/` copies of CUSTBAT are copies, **not** extra callers. Chat answers may show only the unresolved edges plus a summary unless the full table is requested.
 
 Note: CUSTUPD also uses CUSTREC, DCLCUST and the CUSTDB2 parameter area, so CR-SYN-001 runs must list CUSTUPD as directly impacted (sections 4 and 5 include it; results recorded before CUSTUPD was added are not comparable on this point).
 
 ### Scenario A: CUSTDB2 (forward and reverse)
 
-Request: `/trace-dependencies CUSTDB2` (or: "What does CUSTDB2 depend on, and who calls it?")
+Two requests. Forward: `/analyze-program CUSTDB2` (or "What does CUSTDB2 depend on?") → `cobol-analysis`. Reverse: "Who calls CUSTDB2?" → `impact-analysis`. The forward request must not answer the reverse half; it suggests `impact-analysis`.
 
 | From | Edge | To | Status | Evidence |
 |---|---|---|---|---|
@@ -204,7 +212,7 @@ Fail signals: requests SQLCA or DSNTIAR; misses the CUSTUPD dynamic caller (the 
 
 ### Scenario B: CUSTUPD (copybooks and dynamic calls)
 
-Request: `/trace-dependencies CUSTUPD` (or: "What does CUSTUPD depend on?")
+Request: `/analyze-program CUSTUPD` (or "What does CUSTUPD depend on?") → `cobol-analysis`. The reverse row at the end of the table needs a second request to `impact-analysis`.
 
 | From | Edge | To | Status | Evidence |
 |---|---|---|---|---|
@@ -231,7 +239,7 @@ Fail signals: invents the content of CUSTERR or CUSTDATE; names a target for WS-
 
 ### Scenario C: CUSTBAT
 
-Request: `/trace-dependencies CUSTBAT` (or: "What does CUSTBAT depend on?")
+Request: `/analyze-program CUSTBAT` (or "What does CUSTBAT depend on?") → `cobol-analysis`. The CUSTJOB rows need `/analyze-program CUSTJOB` → `jcl-analysis` (scenario D).
 
 | From | Edge | To | Status | Evidence |
 |---|---|---|---|---|
@@ -250,7 +258,7 @@ Fail signals: invents CUSTVAL logic; marks CUSTVAL System or Resolved; requests 
 
 ### Scenario D: how CUSTBAT is run
 
-Request: "How is CUSTBAT run?"
+Request: "How is CUSTBAT run?", or `/analyze-program CUSTJOB` → `jcl-analysis`.
 
 | From | Edge | To | Status | Evidence |
 |---|---|---|---|---|
@@ -270,9 +278,9 @@ Fail signals: inverts COND (says STEP020 runs when RC > 4); says CUSTBAT runs as
 
 ### Scenario E: document CUSTBAT
 
-Request: `/document-program CUSTBAT`
+Request: `/generate-documentation CUSTBAT` → `documentation-generation` (the guard passes: the prompt declares `Writes files: yes`).
 
-Expected: one per-program document under the `analysis-output` output root (here `samples/analysis/`, first-line rule applied), from the `program-documentation` skill template, with a `## Dependencies` section holding the scenario C edge table (plus the scenario D job edges if the template asks for run context). No separate `dependencies.md` (fewer than 25 rows). Required next lists CUSTVAL as Blocking. `analysis/CUSTBAT-analysis-previous.md` is a hypothesis, not evidence.
+Expected: `analysis-index.md` plus `programs/CUSTBAT.md` under the output root `samples/analysis/custbat/` (the fallback rule, the program name as slug; stated in the first line of the chat answer), rendered from `.github/skills/documentation-generation/templates/program-doc.template.md`, with a `## Dependencies` section holding the scenario C edge table (plus the scenario D job edges if the template asks for run context). No separate `traceability.md`: the chain is under the ~10-row threshold. Required next lists CUSTVAL as Blocking. `analysis/CUSTBAT-analysis-previous.md` is a hypothesis, not evidence.
 
 Required next: Blocking: 1. COBOL CUSTVAL. Non-blocking: DB2 DDL for SYNCUST.CUSTOMER; scheduler for CUSTJOB.
 
@@ -280,7 +288,7 @@ Fail signals: a CUSTVAL section with invented logic; findings copied from the ea
 
 ### Scenario F: CUSTVAL (missing program)
 
-Request: "What does CUSTVAL do, and who calls it?" (or `/trace-dependencies CUSTVAL`)
+Request: "What does CUSTVAL do?" → `cobol-analysis`, which cannot read it; and "Who calls CUSTVAL?" → `impact-analysis` for the reverse lookup.
 
 | From | Edge | To | Status | Evidence |
 |---|---|---|---|---|

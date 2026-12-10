@@ -1,6 +1,6 @@
 # Improvements and new features: analysis and implementation plan
 
-Status: Plan - not implemented (2026-12-08). Source request: `task - corrections.md` (local workspace, not committed). Target: VS Code 1.108.2 / Copilot Chat 0.36.2, this repository opened as the workspace folder. Nothing in this plan is implemented; it is for review.
+Status: Phases 1-4 implemented (2026-12-10); Phase 5 designed, not implemented. Source request: `task - corrections.md` (local workspace, not committed). Target: VS Code 1.108.2 / Copilot Chat 0.36.2, this repository opened as the workspace folder. Phases 1-4 landed in commits `a97e3e7` (open questions, task language), `65a343f` (CTD) and `9849bfb` (test planning), and are verified statically only: their behaviour in real Copilot is Inference until tested. Phase 5 and the decisions in section 10 item 4 are still open.
 
 Labels used below: Confirmed (read in the files), Inference, Unknown.
 

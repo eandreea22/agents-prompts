@@ -1,4 +1,4 @@
-# Handoff: state of this work as of 2026-12-09
+# Handoff: state of this work as of 2026-12-10
 
 Read this first in a new session. It is the current state of the work, the decisions that must not be re-litigated, and what is still open. It is a developer document, not a Copilot artifact: Copilot never reads `docs/`.
 
@@ -13,9 +13,9 @@ Two places:
 | **This repository** | The deliverable: **github.com/eandreea22/agents-prompts, owned by the user's colleague** (`eandreea22`). Every repository-relative path below is in here. |
 | **The developer's local workspace** | The folder that holds this clone as a subfolder. Not a git repository. It keeps the source briefs and local-only notes, which are deliberately not published here. |
 
-Three briefs live **only in that local workspace, beside this clone**, and are not part of this repository: `project_description.md` (the original mission), `project2.md` (the skills-architecture experiment brief) and `task - corrections.md` (the current improvements brief). Their contents are not reproduced here; ask the user when you need them.
+Three briefs belong **only in that local workspace, beside this clone**, and are not part of this repository: `project_description.md` (the original mission), `project2.md` (the skills-architecture experiment brief) and `task - corrections.md` (the improvements brief that produced `docs/improvements-plan.md`). Their contents are not reproduced here; ask the user when you need them.
 
-That local workspace also has its **own stale `CLAUDE.md`**, describing a pre-December layout (`simple-agents/`, a `docs/DECISIONS.md` scheme) that no longer exists. It is not this repository's `CLAUDE.md`; trust the one at this repository's root instead.
+**As of 2026-12-10 only `task - corrections.md` is actually there**, one level up from this repository's root. It was briefly inside the clone and was moved back out, because this repository is published on GitHub and `git add -A` is the routine staging step here. `project_description.md`, `project2.md` and the stale local `CLAUDE.md` that earlier handoffs described (a pre-December `simple-agents/` layout with a `docs/DECISIONS.md` scheme) are no longer on disk beside the clone. Trust this repository's root `CLAUDE.md`.
 
 Two things that used to be local are now **in the repository**, added in the same change as this file:
 
@@ -28,7 +28,7 @@ Two branches:
 
 | Branch | Head | Contents |
 |---|---|---|
-| **`restructure/skills-only`** | `9849bfb`, in sync with GitHub | The current work. Skills set at the repository root. |
+| **`restructure/skills-only`** | `883bd9a` plus the uncommitted work below | The current work. Skills set at the repository root. |
 | `main` | `e7e64e1` | The old two-folder state (`simple-agents/` + `copilot-skills-lab/`). Waiting for the colleague to merge the branch above. |
 
 Commits on `restructure/skills-only`, oldest first:
@@ -37,8 +37,9 @@ Commits on `restructure/skills-only`, oldest first:
 3. `a97e3e7` answered questions now clear themselves; task language made explicit
 4. `65a343f` added the CTD set type
 5. `9849bfb` added the `test-planning` skill
+6. `883bd9a` added the synthetic samples, the workspace archive and this file
 
-Everything through `9849bfb` is pushed. The addition of `samples/`, `docs/history/workspace-tracking/` and this file is **uncommitted in the working tree**: it waits for the user's explicit approval to commit, as every commit in this repository does.
+Everything through `883bd9a` is pushed and in sync with GitHub. On top of it, the test-scenario reconciliation and these documentation corrections are **uncommitted in the working tree** until the user approves a commit, as every commit in this repository does.
 
 ## 3. The architecture, in one screen
 
@@ -59,7 +60,7 @@ Open **this repository folder itself** as the VS Code workspace folder; `.github
 - No automatic chaining; one skill per request.
 - Three evidence labels only: Confirmed, Inference, Unknown, with a 0-100 score on Inference. A rule or document can only ever support Inference; Confirmed means read in the source this run.
 - Never invent programs, copybooks, datasets, DB2 objects, business rules, return codes or test data. Missing things go in a `Required next:` block, Blocking first.
-- IDs (`REQ-`, `Q-`, `TSK-`, `ANO-`, `TC-`) are never renumbered, reused or deleted. Version history is append-only.
+- IDs (`REQ-`, `Q-`, `TSK-`, `ANO-`, `TC-`) are never renumbered, reused or deleted. Version history is append-only. `ANO-` is reserved in the convention only: no skill writes an anomaly register.
 - Every backticked path is repository-root-relative; no parent-directory paths.
 - No Markdown links to optional material in skill or agent files - links attach eagerly and defeat progressive disclosure. The one exception: a prompt may link the single skill it always needs.
 - `.github/` and `shared/` are context only: never evidence, never an output target.
@@ -85,7 +86,7 @@ Verification: the static checks and test scenarios in `ADDING-A-SKILL.md#static-
 3. **The colleague must review and merge `restructure/skills-only` into `main`.** It deletes her production set, so it was deliberately not merged. Anyone with a saved workspace pointing at `agents-prompts/simple-agents` must repoint it.
 4. **CTD French subsection headings** were chosen by a worker, not by the user. He said they can be changed later; they are all in `.github/skills/documentation-generation/templates/ctd.template.md`.
 5. **Nothing since the December test has been run in real Copilot.** The open-questions change, the task-language change, the CTD and test planning are all verified statically only. Treat their behaviour as Inference until the user tests them. The scenarios to run are in `ADDING-A-SKILL.md#test-scenarios`.
-6. **The test scenarios do not match `samples/`.** `ADDING-A-SKILL.md#test-scenarios` names `ZZBILL01`, `ZZCUST01`, `ZZREPT02` and `ZZBILJOB`, while `samples/` ships `CUSTBAT`, `CUSTDB2`, `CUSTINQ`, `CUSTREC`, `DCLCUST`, `CUSTJOB`, `CUSTUPD` and `CUSTHDR`. The scenarios are therefore not runnable as written; one side needs reconciling.
+6. **Resolved on 2026-12-10.** `ADDING-A-SKILL.md#test-scenarios` now names the members `samples/` actually ships (`CUSTBAT`, `CUSTDB2`, `CUSTREC`, `CUSTJOB`, `CUSTINQ`, `CUSTUPD`, `CUSTHDR`, `DCLCUST`, `CUSTVDEF`), with assertions checked against the source; the `ZZ*` names stay as illustrative placeholders in the skills' `examples/`. Static check 1b gained a `:!samples/` exclusion, since the stand-in Markdown under `samples/_legacy-markdown/` points at the raw source beside it. `samples/README.md` sections 5 to 7 were rewritten too: they described `/project-analysis`, `/log-anomaly`, `/analyze-change`, `/document-program` and the `trace-dependencies` and `program-documentation` skills, none of which exist. **Anomaly logging has no implementation at all** - `ANO-nnn` is reserved in the ID convention only - so `samples/test-anomalies.md` and TC-8 are now marked not exercisable rather than pretending to be tests.
 
 ## 6. How to work on this
 
