@@ -15,9 +15,9 @@ Two places:
 
 Three briefs belong **only in that local workspace, beside this clone**, and are not part of this repository: `project_description.md` (the original mission), `project2.md` (the skills-architecture experiment brief) and `task - corrections.md` (the improvements brief that produced `docs/improvements-plan.md`). Their contents are not reproduced here; ask the user when you need them.
 
-**As of 2026-12-10 only `task - corrections.md` is actually there**, one level up from this repository's root. It was briefly inside the clone and was moved back out, because this repository is published on GitHub and `git add -A` is the routine staging step here. `project_description.md`, `project2.md` and the stale local `CLAUDE.md` that earlier handoffs described (a pre-December `simple-agents/` layout with a `docs/DECISIONS.md` scheme) are no longer on disk beside the clone. Trust this repository's root `CLAUDE.md`.
+**As of 2026-12-10 only `task - corrections.md` is actually there**, one level up from this repository's root. It was briefly inside the clone and was moved back out: this repository has an outside remote, `git add -A` is the routine staging step here, and the briefs are not part of the deliverable. `project_description.md`, `project2.md` and the stale local `CLAUDE.md` that earlier handoffs described (a pre-December `simple-agents/` layout with a `docs/DECISIONS.md` scheme) are no longer on disk beside the clone. Trust this repository's root `CLAUDE.md`.
 
-Two things that used to be local are now **in the repository**, added in the same change as this file:
+Two things that used to be local are now **in the repository**, added in `883bd9a`:
 
 - `samples/` - the synthetic COBOL, JCL, copybooks and documents used to exercise the skills. `samples/README.md` is the answer key and **must never be given to the agent under test**.
 - `docs/history/workspace-tracking/` - the frozen archive of the local workspace's planning and tracking docs.
@@ -28,7 +28,7 @@ Two branches:
 
 | Branch | Head | Contents |
 |---|---|---|
-| **`restructure/skills-only`** | `883bd9a` plus the uncommitted work below | The current work. Skills set at the repository root. |
+| **`restructure/skills-only`** | `3c9e99a`, pushed and in sync with GitHub | The current work. Skills set at the repository root. |
 | `main` | `e7e64e1` | The old two-folder state (`simple-agents/` + `copilot-skills-lab/`). Waiting for the colleague to merge the branch above. |
 
 Commits on `restructure/skills-only`, oldest first:
@@ -38,8 +38,12 @@ Commits on `restructure/skills-only`, oldest first:
 4. `65a343f` added the CTD set type
 5. `9849bfb` added the `test-planning` skill
 6. `883bd9a` added the synthetic samples, the workspace archive and this file
+7. `3b44dac` reconciled the test material with the live skill set
+8. `8d9728e` added the dynamic JCL rules (Phase 5)
+9. `3c9e99a` corrected the JCL store confidentiality rule to the one-way boundary
+10. the handoff update that added section 7 and corrected sections 1, 2, 3, 5 and 6
 
-Everything through `883bd9a` is pushed and in sync with GitHub. On top of it, the test-scenario reconciliation and these documentation corrections are **uncommitted in the working tree** until the user approves a commit, as every commit in this repository does.
+Everything through `3c9e99a` is pushed. Every commit here still waits for the user's explicit approval, as it always has.
 
 ## 3. The architecture, in one screen
 
@@ -66,7 +70,7 @@ Open **this repository folder itself** as the VS Code workspace folder; `.github
 - No Markdown links to optional material in skill or agent files - links attach eagerly and defeat progressive disclosure. The one exception: a prompt may link the single skill it always needs.
 - `.github/` and `shared/` are context only: never evidence, never an output target. One narrow output exception, added 2026-12-10: the JCL rules store, appended one confirmed entry at a time. Never evidence even then.
 
-Verification: the static checks and test scenarios in `ADDING-A-SKILL.md#static-validation` and `#test-scenarios`, run from the repository root.
+Verification: the ten static checks and the twelve test scenarios in `ADDING-A-SKILL.md#static-validation` and `#test-scenarios`, run from the repository root. Check 10 is the only conditional one: in a clone whose remote is outside the company the JCL rules store must hold no entries, so it is skipped in the in-company copy, where entries are the point. Check 1b reports `docs/research.md:3` by design, and check 9 verifies that every rule entry carries all ten mandatory fields and a valid `Status`.
 
 ## 4. Decisions already taken (do not re-open without the user)
 
@@ -86,7 +90,7 @@ Verification: the static checks and test scenarios in `ADDING-A-SKILL.md#static-
 2. **Retro-documentation** - paused by the user. Full plan in `docs/retro-documentation-plan.md`, including five open questions (the load-bearing one: whether `runSubagent` works in the corporate setup, which sets the batch size).
 3. **The colleague must review and merge `restructure/skills-only` into `main`.** It deletes her production set, so it was deliberately not merged. Anyone with a saved workspace pointing at `agents-prompts/simple-agents` must repoint it.
 4. **CTD French subsection headings** were chosen by a worker, not by the user. He said they can be changed later; they are all in `.github/skills/documentation-generation/templates/ctd.template.md`.
-5. **Nothing since the December test has been run in real Copilot.** The open-questions change, the task-language change, the CTD and test planning are all verified statically only. Treat their behaviour as Inference until the user tests them. The scenarios to run are in `ADDING-A-SKILL.md#test-scenarios`.
+5. **Nothing since the December test has been run in real Copilot.** The open-questions change, the task-language change, the CTD, test planning and now the JCL rule flow are all verified statically only. Treat their behaviour as Inference until the user tests them. The twelve scenarios to run are in `ADDING-A-SKILL.md#test-scenarios`, and they are runnable at last: they name the members `samples/` actually ships. Two of them cover the rule flow - that a proposal is only ever proposed, and that `Confirm rule <ID>` appends exactly one entry.
 6. **Resolved on 2026-12-10.** `ADDING-A-SKILL.md#test-scenarios` now names the members `samples/` actually ships (`CUSTBAT`, `CUSTDB2`, `CUSTREC`, `CUSTJOB`, `CUSTINQ`, `CUSTUPD`, `CUSTHDR`, `DCLCUST`, `CUSTVDEF`), with assertions checked against the source; the `ZZ*` names stay as illustrative placeholders in the skills' `examples/`. Static check 1b gained a `:!samples/` exclusion, since the stand-in Markdown under `samples/_legacy-markdown/` points at the raw source beside it. `samples/README.md` sections 5 to 7 were rewritten too: they described `/project-analysis`, `/log-anomaly`, `/analyze-change`, `/document-program` and the `trace-dependencies` and `program-documentation` skills, none of which exist. **Anomaly logging has no implementation at all** - `ANO-nnn` is reserved in the ID convention only - so `samples/test-anomalies.md` and TC-8 are now marked not exercisable rather than pretending to be tests.
 
 ## 6. How to work on this
@@ -109,6 +113,28 @@ Only three agent types were used, all built into Claude Code: **`general-purpose
 
 Operational notes:
 - **Never commit or push in this repository without the user's explicit approval for that action.** It is a colleague's repository.
-- `git commit` is routinely refused by the permission classifier on the first attempt; it has gone through when the user asks again. Staging with `git add -A` is usually allowed. Do not route around a refusal with a subagent - surface it.
+- `git commit` has been refused by the permission classifier on a first attempt in earlier sessions, and went through when the user asked again. On 2026-12-10 three commits and two pushes all went through first time, so treat the refusal as possible, not expected. Staging with `git add -A` is usually allowed. Do not route around a refusal with a subagent - surface it.
 - Git identity is auto-derived as `Florin Hristache <florin.hristache@footprints-ai.com>`; the user accepted it.
 - Agents sometimes report a "blocked write" for files whose names look like reports. The user's standing preference is to rename rather than work around the block (that is why one template is `templates/index.md`).
+
+## 7. What changed on 2026-12-10
+
+Three code commits, plus one move outside the repository, plus the commit that added this section. The day started from `883bd9a`.
+
+**Before the commits: the brief was moved out of the clone.** `task - corrections.md` had been placed at the repository root, untracked, with no `.gitignore` to hold it back. It now sits one level up. Nothing else about it changed.
+
+**`3b44dac` - reconciled the test material with the live skill set.** The test scenarios and the samples answer key both named artifacts and commands that do not exist, so neither was runnable.
+
+- `ADDING-A-SKILL.md#test-scenarios` now names the members `samples/` ships (`CUSTBAT`, `CUSTDB2`, `CUSTREC`, `CUSTJOB`, `CUSTINQ`, `CUSTUPD`, `CUSTHDR`, `DCLCUST`, `CUSTVDEF`) instead of `ZZBILL01` and friends, which exist nowhere on disk. `ZZ*` stays as the illustrative placeholder convention in the skills' `examples/`.
+- Checking the assertions against the source exposed a false one: the old `cobol-analysis` row expected the DB2 checklist to load "because of `EXEC SQL`" while analysing the driver program, but `CUSTBAT` has no `EXEC SQL`. That row became two, `CUSTBAT` for the call and copy graph, `CUSTDB2` for the DB2 checklist.
+- The `jcl-analysis` row no longer looks for a PROC `CUSTJOB` does not have; it tests that `RUN PROGRAM(CUSTBAT)` under `IKJEFT01` is resolved and that `COND=(4,LT,STEP010)` is read in the right direction.
+- Static check 1b gained a `:!samples/` exclusion. Its list predated the samples being committed, so it reported 14 false hits from the stand-in Markdown, whose parent-directory references to `programs/` are correct by design.
+- `samples/README.md` sections 5 to 7 described `/project-analysis`, `/log-anomaly`, `/analyze-change`, `/document-program` and the `trace-dependencies` and `program-documentation` skills, none of which exist. Forward edges now belong to the content skills and reverse lookups to `impact-analysis`, which takes two requests under the one-skill-per-request rule. The documented output roots were wrong too: the real fallback rule gives `samples/analysis/cr-syn-001/` and `samples/analysis/custbat/`, not a flat `samples/analysis/`.
+- **Anomaly logging turned out to have no implementation at all.** `ANO-nnn` is reserved in the ID convention only. Section 6 and TC-8 say so now, and `samples/test-anomalies.md` is kept as the specification for a skill that may be built later.
+- TC-7 was also out of date, from before Phase 1: it expected only "Q-01 Answered", not the move to `resolved-questions.md` and the new `REQ-nn`.
+
+**`8d9728e` - the dynamic JCL rules, Phase 5.** Built on the two decisions recorded in section 4, which replaced what the design had assumed. New `shared/references/jcl-rule-proposals.md` (protocol) and `.github/skills/jcl-analysis/references/jcl-local-rules.md` (the store, shipped empty, seven category sections, paste-in template). `jcl-analysis` gained the load, propose and confirm steps; `documentation-generation` gained the rule branch in its Step 3. Static check 9 verifies entry integrity and was tested against a valid and a broken entry. Three contradictions were caught in the verification sweep and fixed before the commit: the guard listed the wrong skipped steps for a branch that writes its own chat answer; "take the next free number" fought the ID the proposal block had already issued, which would have renumbered an ID; and a `Rejected` entry would have failed check 9, because the mandatory validation fields had no stated meaning for a refusal.
+
+**`3c9e99a` - corrected the confidentiality rule.** `8d9728e` had stated it as "keep this repository private, and verify the remote is private before storing a rule". That was the wrong boundary. The repository travels one way, into the company, and changes made inside never come back out, so the rule is about the copy, not the folder. Restated in the store header, `shared/references/security.md`, `README.md` section 8.1, the section 4 decision and its open item, and the plan's override note. Added static check 10 as the mechanical half: in a clone with an outside remote, the store must hold no entries.
+
+**Also corrected:** this file's branch head, commit list, workspace description, verification line and operational notes, and `docs/improvements-plan.md`, whose status line still read "not implemented" after phases 1 to 4 had shipped. `README.md` gained section 8.1 on the rule flow, `READING-OUTPUTS.md` a `JCLR-` row in the ID table, and `TROUBLESHOOTING.md` a section on rules stored, ignored or re-proposed.
