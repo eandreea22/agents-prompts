@@ -72,7 +72,7 @@ The set was Confirmed working in a user test (2026-12) on VS Code 1.108.2 with C
 
 A good first extension is a read-only `trace-dependencies` skill: "Use when the user asks for the forward dependency graph of one artifact (what a program, job or copybook pulls in: COPY, nested COPY, SQL INCLUDE, CALL, CICS LINK/XCTL, DD/DSN, tables, queues) ... Do not use for who uses an artifact (use impact-analysis) or for explaining one artifact (use cobol-analysis, copybook-analysis, jcl-analysis)."
 
-- Inference (70): its edge types and statuses already exist in the "Forward edges" section of `shared/references/dependency-search.md`, so the skill needs little local knowledge.
+- Inference (70): its edge types and statuses already exist in `shared/references/edge-types.md`, so the skill needs little local knowledge.
 - Watch the overlap: the content skills also list their own forward edges. Narrow them to "direct edges of one artifact" and give `trace-dependencies` the transitive graph, then update all five neighbours' "Do not use" clauses (checklist step 3).
 
 ## Static validation

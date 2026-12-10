@@ -25,7 +25,7 @@ Locate and read inputs per `shared/references/workspace-inputs.md` (raw source f
    - If MQ calls (`MQOPEN`, `MQPUT`, `MQPUT1`, `MQGET`, `MQCLOSE`) are present, read `shared/checklists/mq.md`.
    - If `SELECT ... ASSIGN TO` or `ORGANIZATION IS INDEXED | RELATIVE` (VSAM) is present, read `shared/checklists/vsam.md`.
    - If any `CALL` is present, read `.github/skills/cobol-analysis/references/call-resolution.md`.
-5. **Map forward dependencies one level deep** per the "Forward edges" section of `shared/references/dependency-search.md`: called programs (static and dynamic), copybooks (`COPY`, `EXEC SQL INCLUDE`), DB2 tables and cursors, files (DD name from `ASSIGN`), CICS resources, MQ queues. Cite each. Do not expand transitively.
+5. **Map forward dependencies one level deep** per `shared/references/edge-types.md`: called programs (static and dynamic), copybooks (`COPY`, `EXEC SQL INCLUDE`), DB2 tables and cursors, files (DD name from `ASSIGN`), CICS resources, MQ queues. Cite each. Do not expand transitively.
 6. **Reuse check for copybooks and called programs.** If an analysis file exists (`copybooks/<CBK>.md` for a copybook, `programs/<MEMBER>.md` for a called program), list the candidates with path, `Last updated`, and overall confidence, and ask whether to reuse each as `Inference` or re-read the raw source. If a copybook layout matters and none exists, read the raw copybook or suggest copybook-analysis.
 7. **Record findings** in the format of `shared/templates/finding-format.md` (COBOL reference block), labeled per `shared/references/evidence-rules.md`.
 8. **Collect missing items** (copybooks, called programs, DDL, documents) for `Required next:` per `shared/templates/required-next-format.md`.
@@ -58,7 +58,7 @@ Read on demand only:
 - `.github/skills/cobol-analysis/references/cobol-rules.md` - program review checklist.
 - `.github/skills/cobol-analysis/references/call-resolution.md` - static and dynamic CALL handling.
 - `shared/checklists/db2.md`, `shared/checklists/cics.md`, `shared/checklists/mq.md`, `shared/checklists/vsam.md` - by marker (step 4).
-- `shared/references/dependency-search.md` - "Forward edges" section.
+- `shared/references/edge-types.md` - edge types, statuses and row shape.
 - `shared/references/workspace-inputs.md` - where inputs live and how to read them.
 - `shared/references/evidence-rules.md` - labels and confidence scores.
 - `shared/references/no-fabrication.md` - never-invent list.

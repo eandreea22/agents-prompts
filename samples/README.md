@@ -182,7 +182,7 @@ Fail signals, if such a skill is built: invented SQLCODEs, abend codes, job-log 
 
 ## 7. Dependency and documentation scenarios A–F
 
-These scenarios were written for a `trace-dependencies` skill and a `program-documentation` skill. **Neither exists**: `trace-dependencies` is still only the suggested pilot in `ADDING-A-SKILL.md#suggested-pilot-trace-dependencies`, and the writer is `documentation-generation`. The edge tables below still hold, because the edge types and the statuses Resolved, Unresolved, System and Dynamic-unknown are live in `shared/references/dependency-search.md`; only the ownership changed:
+These scenarios were written for a `trace-dependencies` skill and a `program-documentation` skill. **Neither exists**: `trace-dependencies` is still only the suggested pilot in `ADDING-A-SKILL.md#suggested-pilot-trace-dependencies`, and the writer is `documentation-generation`. The edge tables below still hold, because the edge types and the statuses Resolved, Unresolved, System and Dynamic-unknown are live in `shared/references/edge-types.md`; only the ownership changed:
 
 - **Forward edges of one artifact** belong to the content skill for that artifact: `cobol-analysis` for a program, `copybook-analysis` for a copybook or DCLGEN, `jcl-analysis` for a job. Reach them with `/analyze-program <MEMBER>`.
 - **Reverse lookups** (who calls, who includes, who uses) belong to `impact-analysis`.

@@ -60,7 +60,7 @@ Label every statement; write `Unknown - To be confirmed` for anything not visibl
 ## Rules
 
 - One job per file. A PROC documented on its own uses `jobs/<PROC>.proc.md`, created only if the PROC was read in full and the task calls for it.
-- `## Dependencies`: one row per edge; statuses per `shared/references/dependency-search.md`. `Resolved` = target found in the workspace; `Unresolved` = named but not found (also in Required next); `System` = IBM or vendor utility; `Dynamic-unknown` = target not determinable from source.
+- `## Dependencies`: one row per edge; statuses per `shared/references/edge-types.md`. `Resolved` = target found in the workspace; `Unresolved` = named but not found (also in Required next); `System` = IBM or vendor utility; `Dynamic-unknown` = target not determinable from source.
 - Register in `analysis-index.md` under Files.
 - Write paths as backticked text relative to the output root; no Markdown links.
 
@@ -68,5 +68,5 @@ See also:
 - `.github/skills/jcl-analysis/references/jcl-rules.md`
 - `.github/skills/jcl-analysis/references/dataset-tracking.md`
 - `.github/skills/jcl-analysis/references/condition-handling.md`
-- `shared/references/dependency-search.md`
+- `shared/references/edge-types.md`
 - `shared/templates/finding-format.md`

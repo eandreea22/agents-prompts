@@ -1,6 +1,6 @@
 # impact-analysis reference: traceability chain
 
-Read by `.github/skills/impact-analysis/SKILL.md` to build the chain. Finding who uses an artifact is in the "Reverse lookups" section of `shared/references/dependency-search.md`; this file covers only the chain built from those results.
+Read by `.github/skills/impact-analysis/SKILL.md` to build the chain. Finding who uses an artifact is in the "Reverse lookups" section of `shared/references/dependency-search.md`, and the edge types and statuses are in `shared/references/edge-types.md`; this file covers only the chain built from those results.
 
 ## Chain structure
 

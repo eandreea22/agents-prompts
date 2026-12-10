@@ -52,6 +52,7 @@ Read on demand:
 - `.github/skills/impact-analysis/references/dependency-trace.md`: traceability chain and gaps.
 - `.github/skills/impact-analysis/examples/example-01-change-request.md`: worked example.
 - `shared/references/dependency-search.md`: "Reverse lookups" section.
+- `shared/references/edge-types.md`: the edge types and statuses its rows carry.
 - `shared/references/workspace-inputs.md`
 - `shared/references/evidence-rules.md`
 - `shared/references/no-fabrication.md`

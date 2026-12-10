@@ -115,7 +115,7 @@ Request: `/analyze-program ZZBILL01` (chat only).
 3. **Skill loads** (`.github/skills/cobol-analysis/SKILL.md`).
 4. The agent reads **ZZBILL01's raw source** following `shared/references/workspace-inputs.md`.
 5. **Marker detection.** The source contains `EXEC SQL`; the skill reads `shared/checklists/db2.md`.
-6. **Forward edges.** `COPY ZZCUST01`, `COPY ZZDAT01`, `CALL 'ZZRATE02'` are listed using the "Forward edges" section of `shared/references/dependency-search.md`. Missing members go to `Required next:` per `shared/templates/required-next-format.md`.
+6. **Forward edges.** `COPY ZZCUST01`, `COPY ZZDAT01`, `CALL 'ZZRATE02'` are listed using `shared/references/edge-types.md`. Missing members go to `Required next:` per `shared/templates/required-next-format.md`.
 7. **Labels.** Every claim is Confirmed, Inference or Unknown per `shared/references/evidence-rules.md`.
 8. **Chat answer.** Purpose, flow, dependencies, findings, `Required next:`, and a last line such as `Suggested next: copybook-analysis - ZZCUST01 layout drives the billing fields`.
 9. **Nothing is written.** If the user then asks for files, `/generate-documentation ZZBILL01` routes to `documentation-generation`, whose guard passes because the prompt declares `Writes files: yes`.

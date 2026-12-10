@@ -1,6 +1,6 @@
 # cobol-analysis - reference: CALL resolution
 
-How to resolve and cite `CALL` statements in one COBOL program. Read when the program contains any `CALL`. Edge statuses (Resolved, Unresolved, System, Dynamic-unknown) are defined in the "Forward edges" section of `shared/references/dependency-search.md`.
+How to resolve and cite `CALL` statements in one COBOL program. Read when the program contains any `CALL`. Edge statuses (Resolved, Unresolved, System, Dynamic-unknown) are defined in `shared/references/edge-types.md`.
 
 ## Static CALL
 

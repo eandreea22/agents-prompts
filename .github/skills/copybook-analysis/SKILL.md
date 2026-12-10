@@ -22,7 +22,7 @@ Locate and read inputs per `shared/references/workspace-inputs.md` (raw source f
 4. **Enumerate records:** each 01-level record, subordinate fields with level, PIC, usage, offset, and byte size; 66 and 77 items; 88 condition names with values. Give the record total only when every field size is derivable.
 5. **DCLGEN:** if `EXEC SQL DECLARE ... TABLE` is present, list the declared columns and the host-variable structure, and read `shared/checklists/db2.md`.
 6. **Flag risky constructs:** REDEFINES (overlay and size), OCCURS DEPENDING ON (depending field), COMP and COMP-3 widths, FILLER and reserved areas with unknown semantics.
-7. **Nested COPY.** If the copybook contains `COPY` (with or without `REPLACING`), list each nested member per the "Forward edges" section of `shared/references/dependency-search.md`. Read it if present; otherwise add it to `Required next:`. Do not search for programs that include this copybook.
+7. **Nested COPY.** If the copybook contains `COPY` (with or without `REPLACING`), list each nested member per `shared/references/edge-types.md`. Read it if present; otherwise add it to `Required next:`. Do not search for programs that include this copybook.
 8. **Record findings** in the format of `shared/templates/finding-format.md` (Copybook reference block), labeled per `shared/references/evidence-rules.md`.
 
 ## Stop and ask points
@@ -51,7 +51,7 @@ Last line: `Suggested next: <skill> - <reason>`. Typical choices: `impact-analys
 Read on demand only:
 
 - `.github/skills/copybook-analysis/references/layout-rules.md` - levels, PIC sizing, REDEFINES, OCCURS, 88-levels.
-- `shared/references/dependency-search.md` - "Forward edges" section (nested COPY, COPY REPLACING).
+- `shared/references/edge-types.md` - edge types and statuses, including nested COPY and COPY REPLACING.
 - `shared/checklists/db2.md` - DCLGEN and host variables.
 - `shared/references/workspace-inputs.md` - where inputs live and how to read them.
 - `shared/references/evidence-rules.md` - labels and confidence scores.

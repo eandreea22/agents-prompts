@@ -85,13 +85,13 @@ Every row backed by a reference block in `## Evidence`. No row without a require
 
 - One program per file. Never combine.
 - The file name is the member name (e.g., `programs/ZZPROG1.md`). The PROGRAM-ID is recorded inside the Purpose section if it differs.
-- `## Dependencies`: one row per edge; statuses per `shared/references/dependency-search.md`. `Resolved` = target found in the workspace; `Unresolved` = named but not found (also in Required next); `System` = IBM or vendor module; `Dynamic-unknown` = target held in a variable and not determinable from source.
+- `## Dependencies`: one row per edge; statuses per `shared/references/edge-types.md`. `Resolved` = target found in the workspace; `Unresolved` = named but not found (also in Required next); `System` = IBM or vendor module; `Dynamic-unknown` = target held in a variable and not determinable from source.
 - Register the file in `analysis-index.md` under Files.
 - Each update is recorded in the index Version history.
 - Write paths as backticked text relative to the output root; no Markdown links.
 
 See also:
 - `.github/skills/cobol-analysis/references/cobol-rules.md`
-- `shared/references/dependency-search.md`
+- `shared/references/edge-types.md`
 - `shared/templates/finding-format.md`
 - `shared/templates/required-next-format.md`

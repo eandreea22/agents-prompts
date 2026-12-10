@@ -30,7 +30,7 @@ No prior analysis files exist.
    - Read `shared/checklists/db2.md` (SQL present).
    - Read `.github/skills/cobol-analysis/references/call-resolution.md` (static CALL present).
    - CICS, MQ, and VSAM checklists are not read.
-4. **Forward edges** (one level, per the "Forward edges" section of `shared/references/dependency-search.md`):
+4. **Forward edges** (one level, per `shared/references/edge-types.md`):
    - Copybooks ZZCUST01, ZZDAT01: in workspace. No `copybooks/ZZCUST01.md` or `copybooks/ZZDAT01.md` exists, so no reuse question.
    - Called program ZZRATE02: in workspace, static CALL from `2100-CALC-AMOUNT`. Not analyzed in full here.
    - DB2 tables `CUSTOMER`, `BILLING_FEE`: named in `EXEC SQL`. No DDL or DCLGEN in workspace.

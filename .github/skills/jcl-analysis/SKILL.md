@@ -60,6 +60,7 @@ Read on demand:
 - `.github/skills/jcl-analysis/references/condition-handling.md`: COND, IF/THEN/ELSE, abends.
 - `.github/skills/jcl-analysis/examples/example-01-batch-job.md`: worked example.
 - `shared/checklists/vsam.md`: IDCAMS and VSAM datasets.
+- `shared/references/edge-types.md`: edge types and statuses for the step and dataset rows.
 - `shared/references/workspace-inputs.md`
 - `shared/references/evidence-rules.md`
 - `shared/references/no-fabrication.md`

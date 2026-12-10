@@ -64,5 +64,5 @@ See also:
 - `.github/skills/documentation-generation/templates/test-data-prep.template.md`
 - `.github/skills/documentation-generation/templates/test-case.template.md`
 - `.github/skills/jcl-analysis/references/dataset-tracking.md`
-- `shared/references/dependency-search.md`
+- `shared/references/edge-types.md`
 - `shared/references/no-fabrication.md`

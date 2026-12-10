@@ -78,10 +78,10 @@ Contract: frontmatter `name` (= folder) and `description` only; description "Use
 
 | Skill | Mode | Reads on demand |
 |---|---|---|
-| `cobol-analysis` | read-only | `cobol-rules.md`, `call-resolution.md`; `shared/checklists/{db2,cics,mq,vsam}.md` by marker; "Forward edges" of `shared/references/dependency-search.md` |
-| `copybook-analysis` | read-only | `layout-rules.md`; forward and nested-COPY part of `shared/references/dependency-search.md` |
+| `cobol-analysis` | read-only | `cobol-rules.md`, `call-resolution.md`; `shared/checklists/{db2,cics,mq,vsam}.md` by marker; `shared/references/edge-types.md` |
+| `copybook-analysis` | read-only | `layout-rules.md`; the COPY and nested-COPY part of `shared/references/edge-types.md` |
 | `jcl-analysis` | read-only | `jcl-rules.md`, `dataset-tracking.md`, `condition-handling.md`; `shared/checklists/vsam.md` for IDCAMS |
-| `impact-analysis` | read-only | `impact-classes.md`, `dependency-trace.md` (chain only); "Reverse lookups" of `shared/references/dependency-search.md`; `shared/templates/finding-format.md` |
+| `impact-analysis` | read-only | `impact-classes.md`, `dependency-trace.md` (chain only); "Reverse lookups" of `shared/references/dependency-search.md`; `shared/references/edge-types.md`; `shared/templates/finding-format.md` |
 | `test-planning` | read-only | `test-scenarios.md`, `test-data-rules.md`; what `impact-analysis` established for dependencies, never re-derived here |
 | `documentation-generation` | writer | `output-structure.md`, `provenance.md`, `templates/*.template.md`, `shared/templates/finding-format.md`; `references/ctd-rules.md` and `templates/ctd.template.md` only for `Set type: ctd`; the four test templates only when test planning produced content |
 
@@ -110,7 +110,7 @@ Run of "explain ZZBILL01":
 2. Router (or `<skills>` list) selects `cobol-analysis`; its `SKILL.md` is read.
 3. ZZBILL01's raw source is read per `shared/references/workspace-inputs.md`.
 4. `EXEC SQL` present: `shared/checklists/db2.md` is read. No `EXEC CICS`: the CICS checklist is not.
-5. `COPY` and `CALL` statements are listed via the "Forward edges" section of `shared/references/dependency-search.md`.
+5. `COPY` and `CALL` statements are listed via `shared/references/edge-types.md`.
 6. Evidence rules and the `Required next:` format are applied.
 7. Chat answer ends with `Suggested next:`. Nothing is written.
 
