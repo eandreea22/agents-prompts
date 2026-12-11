@@ -29,10 +29,16 @@ check("every edge file is named by its batch", all(e[0].split("-")[1] == os.path
 fw = {e[0]: e for e in edges}
 rv = []
 for f in glob.glob(os.path.join(root, "reverse", "*.md")):
-    txt = open(f, encoding="utf-8").read().split("## Referencers per target")[0]
-    for l in txt.split("\n"):
-        if l.startswith("|") and not l.startswith("|---"):
-            rv.append([c.strip() for c in l.strip().strip("|").split("|")])
+    hdr = None
+    for l in open(f, encoding="utf-8"):
+        if not l.startswith("|") or l.startswith("|---"):
+            hdr = None if not l.startswith("|") else hdr
+            continue
+        c = [x.strip() for x in l.strip().strip("|").split("|")]
+        if c[:1] == ["To"]:
+            hdr = c
+        elif hdr and hdr == ["To", "Edge", "From", "Qualifier", "Edge ID"]:
+            rv.append(c)
 rv = [r for r in rv if r and r[0] != "To"]
 bad = [r for r in rv if r[4] not in fw or fw[r[4]][4] != r[0] or fw[r[4]][3] != r[1] or fw[r[4]][2] != r[2]]
 check("every reverse row inverts a forward row", not bad, str(bad[:2]))
@@ -45,27 +51,28 @@ inv = rows(os.path.join(root, "inventory.md"))
 members = [r[0] for r in inv]
 check("inventory has no duplicate member", len(members) == len(set(members)))
 cards = [os.path.basename(p)[:-3] for p in glob.glob(os.path.join(root, "members", "*", "*.md"))]
+cardpath = {os.path.basename(p)[:-3]: p for p in glob.glob(os.path.join(root, "members", "*", "*.md"))}
 check("inventory = carded", sorted(members) == sorted(cards), f"{len(members)} vs {len(cards)}")
 check("every inventory status is Carded in a finished set", all(r[8] == "Carded" for r in inv))
 files_with_edges = {e[1] for e in edges if not e[2].startswith("STK") or True}
 canon = {r[3] for r in inv}
 check("every edge file value is a canonical file", {e[1] for e in edges} <= canon, str(sorted({e[1] for e in edges} - canon)))
 no_edge = [r[0] for r in inv if r[3] not in {e[1] for e in edges}]
-leaf_ok = all(r[1] in ("Copybook", "Control card", "BMS", "Unknown - To be confirmed", "DCLGEN") and "No forward edge." in open(os.path.join(root, "members", r[1].replace(" ", "-"), r[0] + ".md"), encoding="utf-8").read() for r in inv if r[3] not in {e[1] for e in edges})
+leaf_ok = all(r[1] in ("Copybook", "Control card", "BMS", "Unknown - To be confirmed", "DCLGEN") and "No forward edge." in open(cardpath[r[0]], encoding="utf-8").read() for r in inv if r[3] not in {e[1] for e in edges})
 check("a member with no edge is a leaf type and its card says so; JOB/PROC/COBOL/DDL members always have edges", leaf_ok, str(no_edge))
 
-# unresolved targets: exactly one Q each
+# unresolved targets: exactly one Q block names each (header layout free: "Q-04 Blocking" or "Q-04 [Blocking]")
 rn = open(os.path.join(root, "required-next.md"), encoding="utf-8").read()
+blocks = [b for b in re.split(r"\n\s*\n", rn) if re.match(r"\s*Q-\d+\b", b)]
 unres = sorted({e[4] for e in edges if e[7] in ("Unresolved", "Dynamic-unknown")})
 for t in unres:
-    n = len(re.findall(r"^Q-\d+ .*\n(?:.*\n){0,6}?", rn, re.M)) and sum(1 for blk in rn.split("\n\n") if blk.startswith("Q-") and t in blk.split("\n")[1])
+    n = sum(1 for b in blocks if re.search(r"(?<![\w.-])" + re.escape(t) + r"(?![\w.-])", b))
     check(f"unresolved {t} has exactly one Q-nn", n == 1, str(n))
-qids = re.findall(r"^(Q-\d+) ", rn, re.M)
+qids = [re.match(r"\s*(Q-\d+)", b).group(1) for b in blocks]
 check("Q ids unique and ascending", qids == sorted(set(qids)) and len(qids) == len(set(qids)))
-# every Blocking before Non-blocking
-sev = re.findall(r"^Q-\d+ (Blocking|Non-blocking)", rn, re.M)
+sev = [re.search(r"Non-blocking|Blocking", b).group(0) for b in blocks]
 check("Blocking items first", sev == sorted(sev, key=lambda s: s != "Blocking"))
-
+check("every Q item has Status and Answer and Date", all(all(k in b for k in ("Status:", "Answer:", "Date:")) for b in blocks))
 # mermaid
 def mer_nodes_edges(txt):
     blocks = re.findall(r"```mermaid\n(.*?)```", txt, re.S)
@@ -95,8 +102,9 @@ check("every job has a flow page", all(os.path.exists(os.path.join(root, "flows"
 # label discipline
 lab = [e[8] for e in edges]
 check("no Confirmed label on an Inference edge shape", all(not (e[3] in ("JOB-FEEDS-JOB", "DOC-MENTIONS") and e[8].startswith("Confirmed")) for e in edges))
-net = open(os.path.join(root, "flows", "_network-stk.md"), encoding="utf-8").read() if os.path.exists(os.path.join(root, "flows", "_network-stk.md")) else ""
-check("every derived job link is labelled Inference", all("Inference" in r[3] for r in rows(os.path.join(root, "flows", "_network-stk.md"))))
+nets = glob.glob(os.path.join(root, "flows", "_network-*.md"))
+links = [r for f in nets for r in rows(f) if len(r) == 4]
+check("every derived job link is labelled Inference", all(r[3].startswith("Inference") for r in links), str(len(links)))
 # sizes
 big = [(p, os.path.getsize(p)) for p in glob.glob(os.path.join(root, "**", "*.md"), recursive=True) if os.path.getsize(p) > 40 * 1024]
 check("no file over 40 KB", not big, str(big))
@@ -104,8 +112,8 @@ over = [os.path.basename(f) for f in glob.glob(os.path.join(root, "edges", "*.md
 check("no edge file over 300 rows", not over, str(over))
 # fixed words / no forbidden labels
 alltxt = "\n".join(open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(root, "**", "*.md"), recursive=True))
-check("no label other than Confirmed/Inference/Unknown for edges", all(re.match(r"(Confirmed|Inference) \(\d+\)", l) for l in lab))
-check("every Inference carries a 0-100 score", all(0 <= int(re.search(r"\((\d+)\)", l).group(1)) <= 100 for l in lab))
+check("every edge label is `Confirmed` (no score) or `Inference (n)`", all(l == "Confirmed" or re.fullmatch(r"Inference \(\d+\)", l) for l in lab), str([l for l in lab if not (l == "Confirmed" or re.fullmatch(r"Inference \(\d+\)", l))][:3]))
+check("every Inference score is 0-100", all(0 <= int(re.search(r"\((\d+)\)", l).group(1)) <= 100 for l in lab if l.startswith("Inference")))
 check("'unused' is never written", "unused" not in alltxt.lower().replace("never call", ""))
 check("no source library path in the set (the set is never inside a source folder)", "/retro-app/" not in root.replace("\\", "/") + "/" or "retro/stk" in root.replace("\\", "/"))
 print("\n%d FAILED" % len(fails) if fails else "\nALL PASS")

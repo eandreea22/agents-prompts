@@ -5,19 +5,19 @@ Read for batch mode. The edge types and statuses are in `shared/references/edge-
 ## One block per member
 
 ```text
-Member: STKUPD01   Type: COBOL   File: cobol/STKUPD01.cbl   Lines: 52
+Member: STKUPD01   Type: COBOL   File: cobol/STKUPD01.cbl   Lines: 48
 Brief: <one to three lines, from the source; no business intent beyond comments, which are Inference>
 
 | ID | From | Edge | To | Qualifier | Line | Status | Label |
 |---|---|---|---|---|---|---|---|
-| E-B007-012 | STKUPD01 | CALL-static | STKVAL01 | - | 34 | Resolved | Confirmed (95) |
+| E-B007-012 | STKUPD01 | CALL-static | STKVAL01 | - | 34 | Resolved | Confirmed |
 ```
 
 - The columns are those of `shared/templates/retro-code-rows.md`; the block above leaves out the File column because the header line names the file, and the writer adds it when it renders `edges/B<nnn>.md`.
 - Edge ID `E-B<batch>-<nnn>`: three digits, continuing across the members of a batch, never reused. A batch redone keeps its batch number and overwrites its file, so IDs restart inside it; a batch file with no entry in the batch log is redone, never appended to.
 - From: the member for COBOL, copybook and DDL; `JOB/STEP[/DD]` for JCL; `PROC/PSTEP[/DD]` for a PROC; the object name for DDL.
 - Line is the line in the member's own file. The qualifier is free text; keep step, DD, DISP, generation, section, `REPLACING` pattern or the variable that set a dynamic target.
-- Label: `Confirmed` when the statement was read; `Inference` with a score for anything derived, such as `DISP=OLD` or a dynamic call with two candidates.
+- Label: `Confirmed` (no score) when the statement was read; `Inference (n)` with a 0-100 score for anything derived, such as `DISP=OLD` or a dynamic call with two candidates.
 - A repeated edge with the same (From, Edge, To, Qualifier) collapses to its first line plus `+n`.
 
 ## Inventory pass (B1)

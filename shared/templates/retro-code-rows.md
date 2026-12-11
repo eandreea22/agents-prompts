@@ -4,6 +4,8 @@ The shapes of the code files of a retro set (Part B). `trace-dependencies` retur
 
 Field names, headers, labels, status terms and IDs stay English. Narrative prose follows the task language. Size limits: about 300 rows or 40 KB per file; Mermaid at most about 30 nodes and 50 edges per diagram.
 
+Label column: `Confirmed` with no score, or `Inference (n)` with a 0-100 score. A derived row (a job-to-job link, DISP=OLD, a dynamic candidate, a mention in a document) is always `Inference (n)`.
+
 ## IDs
 
 Never renumbered, reused or deleted. A new one takes the next free number.
@@ -41,9 +43,11 @@ Shards: `programs`, `copybooks`, `procs-includes`, `datasets`, `tables`, `queues
 | To | Edge | From | Qualifier | Edge ID |
 |---|---|---|---|---|
 
-Each row inverts exactly one row of `edges/`. Per target, a count of referencers and the line `no referencer in workspace; outside Unknown` when there is none.
+Each row inverts exactly one row of `edges/`. After the table, an optional second table `| To | Referencers |` gives the count per target; a target with none reads `no referencer in workspace; outside Unknown`. The first table is the only one with the header `To | Edge | From | Qualifier | Edge ID`.
 
 ## `members/<TYPE>/<MEMBER>.md`
+
+`<TYPE>` is the inventory Type with spaces replaced by hyphens (`JCL-include`, `Control-card`). `Unknown - To be confirmed` is filed under `Unknown`.
 
 A card built from stored rows only; no source is re-read. Always labelled `Depth: inventory card`; depth stays with `/generate-documentation`.
 
@@ -64,7 +68,7 @@ Type: <type>   Library: <library>   File: <canonical file>   Depth: inventory ca
 <files read, other copies>
 ```
 
-## `flows/<JOB>.md`, `flows/_network-<subsystem>.md`
+## `flows/<JOB>.md`, `flows/_network-<subsystem>.md` (the name follows the grouping the user approved)
 
 - A job flow: a step table (Step, Executes, Kind, Condition, Reads, Writes) and a Mermaid diagram. Every node exists in `edges/`. Split by step range above the diagram limit.
 - A network page: the job-to-job links (From job, To job, Through, Label `Inference`) and a Mermaid diagram. A link is derived and its order is Unknown without scheduler definitions.
@@ -80,6 +84,10 @@ Type: <type>   Library: <library>   File: <canonical file>   Depth: inventory ca
 |---|---|---|---|---|---|
 
 Kind: `differing copy`, `document against code`, `document against document`. Each side is cited with its file and lines; neither is chosen. For a document against code row, the code describes current behaviour and the document claim stays Inference.
+
+## Open questions
+
+`required-next.md` follows `shared/templates/required-next-format.md`, project-set `Q-nn` body, including `Status`, `Answer` and `Date`. One item per unresolved or dynamic target, whatever the layout of the header line.
 
 ## `coverage.md`
 

@@ -8,16 +8,16 @@ Brief: Runs STKRPT01 to write the weekly stock report from the current generatio
 
 | ID | From | Edge | To | Qualifier | Line | Status | Label |
 |---|---|---|---|---|---|---|---|
-| E-B002-014 | STKJOB03/STEP010 | EXEC-PGM | STKRPT01 | - | 3 | Resolved | Confirmed (95) |
-| E-B002-015 | STKJOB03/STEP010/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | order 1 | 4 | Resolved | Confirmed (95) |
-| E-B002-016 | STKJOB03/STEP010/RPTIN | DSN-read | SYN.STK.DAILY.GDG | gen 0 | 5 | Resolved | Confirmed (95) |
-| E-B002-017 | STKJOB03/STEP010/RPTOUT | DSN-write | SYN.STK.REPORT.WEEKLY | DISP=(NEW,CATLG,DELETE) | 6 | Resolved | Confirmed (95) |
-| E-B002-018 | STKJOB03/STEP020 | EXEC-PROC | STKPROC9 | - | 8 | Unresolved | Confirmed (95) |
+| E-B002-014 | STKJOB03/STEP010 | EXEC-PGM | STKRPT01 | - | 3 | Resolved | Confirmed |
+| E-B002-015 | STKJOB03/STEP010/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | order 1 | 4 | Resolved | Confirmed |
+| E-B002-016 | STKJOB03/STEP010/RPTIN | DSN-read | SYN.STK.DAILY.GDG | gen 0 | 5 | Resolved | Confirmed |
+| E-B002-017 | STKJOB03/STEP010/RPTOUT | DSN-write | SYN.STK.REPORT.WEEKLY | DISP=(NEW,CATLG,DELETE) | 6 | Resolved | Confirmed |
+| E-B002-018 | STKJOB03/STEP020 | EXEC-PROC | STKPROC9 | - | 8 | Unresolved | Confirmed |
 
-Member: STKSUBX1   Type: COBOL   File: cobol/STKSUBX1.cbl   Lines: 8
+Member: STKSUBX1   Type: COBOL   File: cobol/STKSUBX1.cbl   Lines: 7
 Brief: Calls one sub-program, STKMISS1, and stops.
 
-| E-B002-019 | STKSUBX1 | CALL-static | STKMISS1 | - | 6 | Unresolved | Confirmed (95) |
+| E-B002-019 | STKSUBX1 | CALL-static | STKMISS1 | - | 6 | Unresolved | Confirmed |
 
 Counts: 6 edges; 4 Resolved, 2 Unresolved.
 Required next:

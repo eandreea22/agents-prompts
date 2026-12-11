@@ -79,7 +79,7 @@ for b in ("B001", "B002", "B003", "B004"):
     mem = sorted({m for m, _, f in members if BATCH[f] == b})
     txt = f"# Edges - batch {b}\nBatch: {b}   Members: {', '.join(mem)}   Date: {DATE}\n\n"
     txt += table(["ID", "File", "From", "Edge", "To", "Qualifier", "Line", "Status", "Label"],
-                 [[e["id"], e["file"], e["frm"], e["edge"], e["to"], e["q"], e["line"], e["st"], "Confirmed (95)" if e["lab"] == "C" else "Inference (70)"] for e in es])
+                 [[e["id"], e["file"], e["frm"], e["edge"], e["to"], e["q"], e["line"], e["st"], "Confirmed" if e["lab"] == "C" else "Inference (70)"] for e in es])
     w(f"edges/{b}.md", txt)
 
 # ---- reverse --------------------------------------------------------------------------------------------------
@@ -114,7 +114,7 @@ LIB = {"jcl": "jcl", "proclib": "proclib", "jclinc": "jclinc", "ctlcards": "ctlc
 inv = []
 for m, t, f in members:
     other = "zowe-sim/STK.COBOL.OLD/STKVAL01.cbl (differs)" if m == "STKVAL01" else "-"
-    lab = "Inference (60)" if t == "Unknown - To be confirmed" else "Confirmed (90)"
+    lab = "Inference (60)" if t == "Unknown - To be confirmed" else "Confirmed"
     inv.append([m, t, LIB[f.split("/")[0]], f, other, briefs[m], lab, BATCH[f], "Carded"])
 w("inventory.md", "# Inventory\n\n" + table(["Member", "Type", "Library", "Canonical file", "Other copies", "Brief", "Label", "Batch", "Status"], inv))
 cnt = collections.Counter(t for _, t, _ in members)
@@ -214,7 +214,7 @@ for e in edges:
     if e["edge"] == "DSN-readwrite": dsrows[e["to"]]["p"].append(e["frm"]); dsrows[e["to"]]["c"].append(e["frm"])
     if e["edge"] == "IDCAMS-DEFINE": dsrows[e["to"]]["d"].append(e["frm"])
 w("datasets.md", "# Datasets\n\n" + table(["Dataset", "Producers", "Consumers", "Definer", "Label"],
-   [[d, "; ".join(v["p"]) or "-", "; ".join(v["c"]) or "-", "; ".join(v["d"]) or "-", "Confirmed (95)"] for d, v in sorted(dsrows.items()) if not d.startswith("&")]))
+   [[d, "; ".join(v["p"]) or "-", "; ".join(v["c"]) or "-", "; ".join(v["d"]) or "-", "Confirmed"] for d, v in sorted(dsrows.items()) if not d.startswith("&")]))
 
 # callgraph
 cg = [[e["frm"], e["to"], e["edge"], e["st"], e["id"]] for e in edges if e["edge"] in ("CALL-static", "CICS-LINK") or (e["edge"] == "CALL-dynamic" and e["st"] == "Resolved" and e["lab"] == "C")]
@@ -227,7 +227,7 @@ w("conflicts.md", "# Conflicts\n\n" + table(["ID", "Kind", "Side A", "Side B", "
   ["CON-03", "document against code", "docs-in/stk-description.md line 7: STKJOB03 produces the report every day", "jcl/STKJOB03.jcl line 2: a comment says it runs weekly (Sunday); the frequency is a comment, so both sides are Inference", "Low", "Q-09"],
 ]))
 def qitem(q, sev, typ, cat, reason, needed, retrieve):
-    return f"{q} {sev}\n   Type: {typ}\n   Category: {cat}\n   Reason: {reason}\n   Needed to determine: {needed}\n   Retrieve: {retrieve}\n   Owner: Unknown\n   Status: Open\n   Answer:\n\n"
+    return f"{q} {sev}\n   Type: {typ}\n   Category: {cat}\n   Reason: {reason}\n   Needed to determine: {needed}\n   Retrieve: {retrieve}\n   Owner: Unknown\n   Status: Open\n   Answer:\n   Date: {DATE} (raised)\n\n"
 rn = "# Required next\n\n"
 rn += qitem("Q-01", "Blocking", "PROC: STKPROC9", "missing source artifact", "called from STKJOB03/STEP020 (jcl/STKJOB03.jcl:8)", "what the second step of STKJOB03 runs", "Unknown - To be confirmed")
 rn += qitem("Q-02", "Blocking", "Copybook: STKLOST", "missing source artifact", "copied by STKVAL01 (cobol/STKVAL01.cbl:7)", "the layout the copy brings into STKVAL01", "Unknown - To be confirmed")

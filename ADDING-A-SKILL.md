@@ -95,7 +95,7 @@ git grep -n -E 'copilot-skills-lab|simple-agents|^triggers:|db2-conventions' -- 
   ':!README.md' ':!GUIDE.md' ':!ADDING-A-SKILL.md' ':!READING-OUTPUTS.md' ':!TROUBLESHOOTING.md' \
   ':!docs/history/' ':!docs/HANDOFF.md'
 
-# 1b. No parent-directory paths. Also excluded: the seven prompts whose single Markdown link
+# 1b. No parent-directory paths. Also excluded: the six prompts whose single Markdown link
 #     to their mandatory skill is deliberate (see the contract above), and samples/, whose
 #     stand-in Markdown points at the raw source beside it.
 git grep -n -E '\.\./' -- . \
@@ -104,7 +104,7 @@ git grep -n -E '\.\./' -- . \
   ':!.github/prompts/generate-documentation.prompt.md' ':!.github/prompts/impact-analysis.prompt.md' \
   ':!.github/prompts/generate-ctd.prompt.md' ':!.github/prompts/plan-tests.prompt.md' \
   ':!.github/prompts/consolidate-documents.prompt.md' \
-  ':!.github/prompts/retro-start.prompt.md' ':!.github/prompts/retro-continue.prompt.md'
+  ':!.github/prompts/retro-start.prompt.md'
 
 # 2. Every backticked .github/ or shared/ path exists.
 #    Excluded: docs/history/ (names files of the removed set) and the retro plan (names files
