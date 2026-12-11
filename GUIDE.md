@@ -42,7 +42,7 @@ Each conditional step names the reference it needs. A reviewer can read a `SKILL
 
 ### 2.5 Disjoint triggers
 
-Each description states "Use when ..." and "Do not use for ... (use <skill>)". The seven descriptions are written to be disjoint (see the table in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#trigger-disjointness-table)). Reverse lookups ("who uses X") belong only to `impact-analysis`; writing files belongs only to `documentation-generation`.
+Each description states "Use when ..." and "Do not use for ... (use <skill>)". The seven descriptions are written to be disjoint (see the table in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#trigger-disjointness-table)). A live reverse lookup ("who uses X") for one question belongs only to `impact-analysis`, and extracting, storing and inverting edges across many members belongs only to `trace-dependencies`; writing files belongs only to `documentation-generation`.
 
 ### 2.6 Write guard and no automatic chaining
 
@@ -70,7 +70,7 @@ Deciding which tests a change needs is reasoning: which components the change ca
 
 Two alternatives were rejected. Folding the reasoning into `documentation-generation` would make the renderer produce findings and widen its trigger from "the act of writing a named file" to a subject, weakening the one guard that stops it firing on every analysis request. A second skill that both plans and writes would break the single-writer rule and duplicate output-root resolution, the write guard and the version history, with no arbitration when two skills target the same root.
 
-The boundary with `impact-analysis` matters as much: it stays the sole owner of reverse lookups, so `test-planning` consumes the dependencies it established instead of re-deriving them, and says `Unknown (not analyzed)` with a `Required next:` item when no impact analysis exists. And because no test is ever run here, the plan states what to verify and how it is observable; `Actual result` and `Status` are left for the tester.
+The boundary with `impact-analysis` matters as much: it stays the owner of live reverse lookups, so `test-planning` consumes the dependencies it established instead of re-deriving them, and says `Unknown (not analyzed)` with a `Required next:` item when no impact analysis exists. And because no test is ever run here, the plan states what to verify and how it is observable; `Actual result` and `Status` are left for the tester.
 
 ---
 

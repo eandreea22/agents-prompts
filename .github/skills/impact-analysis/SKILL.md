@@ -1,6 +1,6 @@
 ---
 name: impact-analysis
-description: "Use when the user describes a proposed change or asks who uses or what is affected by an artifact: callers of a program, programs including a copybook, jobs running a program, readers/writers of a dataset, DB2 table or MQ queue. Classifies each artifact direct, indirect or potential and builds the traceability chain. Sole owner of reverse lookups. Read-only; answers in chat. Do not use to explain one program, copybook or job (use cobol-analysis, copybook-analysis, jcl-analysis) or to write files (use documentation-generation), or for which tests to run and how to prepare their data (use test-planning)."
+description: "Use when the user describes a proposed change or asks who uses or what is affected by an artifact: callers of a program, programs including a copybook, jobs running a program, readers/writers of a dataset, DB2 table or MQ queue. Classifies each artifact direct, indirect or potential and builds the traceability chain. Owns live reverse lookups for one question. Read-only; answers in chat. Do not use to explain one program, copybook or job (use cobol-analysis, copybook-analysis, jcl-analysis), for a hop-by-hop dependency graph or a dependency map of many members (use trace-dependencies) or to write files (use documentation-generation), or for which tests to run and how to prepare their data (use test-planning)."
 ---
 
 # Skill: impact-analysis
@@ -9,7 +9,7 @@ description: "Use when the user describes a proposed change or asks who uses or 
 
 Find who uses an artifact (reverse lookups) and classify each affected artifact `direct`, `indirect`, or `potential` for a proposed change, with a reason and a label; build the traceability chain.
 Read-only: answers in chat and writes no files.
-Sole owner of reverse lookups; other skills only follow forward edges. Does not explain one artifact in depth and does not propose code changes.
+Owns live reverse lookups for one question, searched in the workspace; other content skills only follow forward edges, and extracting, storing and inverting edges across many members belongs to `trace-dependencies`. May use a stored reverse index as a candidate list, Inference until checked against source. Does not explain one artifact in depth and does not propose code changes.
 
 ## Inputs
 

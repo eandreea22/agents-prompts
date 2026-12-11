@@ -24,10 +24,10 @@ Extract the entry artifact's own edges (1 hop by default). Cite each edge with t
 | CALL-dynamic | `CALL WS-VAR` | X only if a value is visible (`VALUE 'X'`, `MOVE 'X' TO WS-VAR`); otherwise Dynamic-unknown; record the variable and where it is set |
 | CICS-LINK, XCTL, START | `EXEC CICS LINK PROGRAM(..)`, `XCTL PROGRAM(..)`, `START TRANSID(..)` | program or transaction; a variable target follows the CALL-dynamic rule |
 | CICS-FILE | `EXEC CICS READ/WRITE/REWRITE/DELETE/STARTBR FILE(..)` | CICS file (definition Unknown unless provided) |
-| DD<->SELECT | `SELECT F ASSIGN TO DDN` matched to `//DDN DD` in the step that runs the program | DD name, then its DSN |
-| DSN-read, DSN-write, DSN-readwrite, DSN-temp | DD `DSN=` with `DISP=`: SHR read; NEW or MOD write; OLD by the program OPEN mode (INPUT read, OUTPUT/EXTEND write, I-O readwrite), else Inference; GDG `(+1)` write, `(0)`/`(-1)` read; `&&name` or a `PASS` disposition is DSN-temp, passed between steps | dataset |
+| SELECT-ASSIGN (joined to the job DD as DD<->SELECT) | `SELECT F ASSIGN TO DDN`; the row names the DD (`DD:DDN`). The join to `//DDN DD` in the step that runs the program is made when the job and the program are both known | DD name, then its DSN |
+| DSN-read, DSN-write, DSN-readwrite, DSN-temp | DD `DSN=` with `DISP=`: SHR read; NEW or MOD write; OLD by the program OPEN mode (INPUT read, OUTPUT/EXTEND write, I-O readwrite), else Inference (batch extraction does not read the program, so OLD is DSN-readwrite, Inference); GDG `(+1)` write, `(0)`/`(-1)` read; `&&name` or a `PASS` disposition is DSN-temp, passed between steps | dataset |
 | TABLE-read, TABLE-write | `EXEC SQL` SELECT or cursor FETCH = read; INSERT, UPDATE, DELETE = write | table or view |
-| QUEUE-put, QUEUE-get | MQOPEN object name with MQPUT/MQPUT1 or MQGET | queue (a variable name follows the CALL-dynamic rule) |
+| QUEUE-put, QUEUE-get | MQOPEN object name (the literal last moved to `MQOD-OBJECTNAME`) with MQPUT/MQPUT1 or MQGET; the row sits at the MQPUT or MQGET line | queue (a variable name follows the CALL-dynamic rule) |
 | STEPLIB-JOBLIB | `STEPLIB DD` or `JOBLIB DD` with a DSN list | the libraries searched for the program, in order; a search path, not a member edge |
 | JCLLIB-ORDER | `// JCLLIB ORDER=(..)` | the libraries searched for PROCs and INCLUDEs, in order |
 | DD-backref | `DSN=*.STEP.DD` or `DD *.STEP.DD` (referback) | the DD it refers to; the same dataset as that DD |
@@ -47,7 +47,7 @@ Edges that only batch extraction needs (utility control-card actions, the derive
 
 - **Resolved:** a member edge (program, copybook, PROC, JCL member) whose source was found in the workspace; a TABLE, DSN, or QUEUE edge whose name is visible in the evidence. Missing DDL or catalog details for a Resolved table or dataset are Non-blocking unless the question asks about its columns or attributes.
 - **Unresolved:** member name known, source not found.
-- **System:** IBM-supplied (SQLCA, SQLDA, DSNTIAR, DFH*, CSQ*, IKJEFT01, IDCAMS, SORT, ...); never requested. See `shared/references/no-fabrication.md`.
+- **System:** IBM-supplied (SQLCA, SQLDA, DSNTIAR, DFH*, CSQ*, the MQI verbs MQCONN, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE and MQDISC, IKJEFT01, IDCAMS, SORT, ...); never requested. See `shared/references/no-fabrication.md`.
 - **Dynamic-unknown:** target name not visible.
 
 ## Copybooks
