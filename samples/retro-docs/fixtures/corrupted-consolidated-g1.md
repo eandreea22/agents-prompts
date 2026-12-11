@@ -1,4 +1,4 @@
-# Group: EV-2025-011 (corrupted fixture)
+# Group: EV-2025-011
 Sources, in reading order: DOC-01, DOC-02
 
 ## Topic: Rapport

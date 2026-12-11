@@ -31,7 +31,8 @@ Fill this once per run session; a result is meaningless without it.
 - `chat.useAgentSkills`: on | off  (both are worth a pass: off exercises the router fallback)
 - Workspace trusted: yes | no
 - Workspace roots: `agents-prompts/` and the analysis folder used
-- Analysis folder: the copy of `samples/` made outside this repository, without its `README.md`
+- Analysis folder, rows 1 to 12: a copy of `samples/` made outside this repository, without its `README.md` and without `retro-docs/`
+- Analysis folder, rows 13 and 14: a second copy holding only `retro-docs/docs-in/`. Never mix the two: the French documents contradict what the code rows expect to be Unknown
 
 ## Results
 

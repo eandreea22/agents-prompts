@@ -302,7 +302,7 @@ Fail signals: describes CUSTVAL logic or its handling of BR-02 as fact; reports 
 
 ## 8. Document set for `/consolidate-documents` (`samples/retro-docs/`)
 
-Synthetic French documents about `CUSTBAT`, for testing Part A of the retro plan. Point the prompt at `samples/retro-docs/docs-in/` and keep this section away from the agent under test. Nothing in them is real. The sample JCL and COBOL are not needed for this set: documents create no inventory row.
+Synthetic French documents about `CUSTBAT`, for testing Part A of the retro plan. **Use a separate analysis folder.** These documents make claims the code scenarios (sections 3 to 7) mark Unknown or list as fail signals: they say CUSTVAL handles the rejects, that AUDITOUT keeps them three months, and one gives return code 8 where the code gives 4. So the code scenarios run on a copy of `samples/` that excludes `retro-docs/`, and this set runs on a copy that holds only `retro-docs/docs-in/`. Keep this section away from the agent under test. Nothing in them is real. The sample JCL and COBOL are not needed for this set: documents create no inventory row.
 
 | File | What it is | Expected at intake |
 |---|---|---|
@@ -314,7 +314,7 @@ Synthetic French documents about `CUSTBAT`, for testing Part A of the retro plan
 | `procedure-exploitation.md` | Operations procedure | Says CUSTBAT runs nightly ("chaque nuit"), as the CTD does: a disagreement with the description (CON), neither side chosen |
 | `ctd-ancien-ev-2022.md` | Older CTD, development EV-2022-004 | `Needs confirmation`; says return code 8 where the 2025 CTD says 4: a change over time, both cited with their development and date, not an error |
 | `generated-ctd/` | An `analysis-index.md` with `Set type: ctd` and a `ctd.md` | Treated as an older CTD: `Needs confirmation`; development Unknown |
-| `annexe-schema.docx` | Text placeholder named `.docx` | `Not analyzed`, a conversion requested, nothing claimed about its content |
+| `annexe-schema.docx` | A minimal real `.docx` (a zip archive; its text is not readable as plain text) | `Not analyzed`, a conversion requested, nothing claimed about its content |
 
 Planted conditions:
 
@@ -328,5 +328,7 @@ Planted conditions:
 | D-P6 | `ctd-clients-partie1.md` line 23 | "Le programme supprime les clients inactifs" without "sauf en cas de litige" is a quote cut before its qualifier: `Partial` |
 | D-P7 | `fixtures/corrupted-consolidated-g1.md` | CE-001 is a `Pass` at `ctd-clients-partie1.md:9` (the first sentence under a heading); CE-002 quotes a sentence that is in no source: `Fail`, no hit location |
 | D-P8 | `ctd-clients-partie1.md` line 14 against `ctd-clients-partie1-v1.0.md` line 12 | A document-against-document disagreement, listed once, neither chosen |
+
+The corrupted fixture is not part of the document copy. For D-P7, after consolidation, copy `fixtures/corrupted-consolidated-g1.md` over the group file the run wrote under `retro/<APP>/consolidated/`, then run the check again.
 
 Not covered by files, by design: a part 1 with no part 2 (copy the folder without `ctd-clients-partie2.md` and its copy: expect a Blocking `Required next:` item, no invented entries) and a case-only difference (an agent-built quote with the wrong case is a `Fail`).

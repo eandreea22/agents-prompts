@@ -3,7 +3,7 @@ name: consolidate-documents
 description: Organise a folder of application documents (CTD, CFD, descriptions, procedures) into a consolidated, source-traceable set and check it, before any code analysis.
 argument-hint: Documents folder [app: <APP>] [Document language: fr] [Document use: guide|check|none] [Document roles: file = role; ...] [lang: en|fr]
 agent: orchestrator
-tools: ['read', 'search', 'edit', 'todo']
+tools: ['read', 'search', 'edit', 'todo', 'runSubagent']
 ---
 
 Organise the documents named by the user with the [knowledge-consolidation](../skills/knowledge-consolidation/SKILL.md) skill, then write the results.
@@ -16,6 +16,7 @@ Writes files: yes (through `.github/skills/documentation-generation/SKILL.md` on
 - `app: <APP>` names the application and the output root `retro/<APP>/`. If absent, ask one question.
 - `Document language:` is what the documents are written in (often `fr`); `Document use:` is `guide` (default for a named folder), `check` or `none`; `lang: en|fr` or `Task language:` is what the AI writes. Restate all three in the first line of the answer.
 - `Document roles:` is the user's own statement of which document is what (a CTD, part 2 of another, a copy or a later version, the development it describes). Use it first; it is not a guess.
+- A prompt's `tools:` list sets the tools it can use, so `runSubagent` is listed; if it is unavailable the batches are halved and run one at a time.
 - This prompt only reads the documents folder. It never moves, renames or edits a source document.
 
 ## Pipeline (declared)
