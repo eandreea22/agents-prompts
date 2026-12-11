@@ -15,6 +15,7 @@ Extract the entry artifact's own edges (1 hop by default). Cite each edge with t
 | EXEC-PGM | JCL `EXEC PGM=X` | program X (IKJEFT01, IDCAMS, SORT, IEBGENER, IEFBR14 are System; trace their control cards) |
 | EXEC-PROC | JCL `EXEC X` or `EXEC PROC=X` | PROC member X; symbolics stay `Unknown - To be confirmed` unless their value is visible |
 | RUN-PROGRAM | IKJEFT01 `SYSTSIN` with `DSN SYSTEM(..)` and `RUN PROGRAM(X) PLAN(..)` | program X |
+| USES-PLAN | `RUN PROGRAM(X) PLAN(P)` in `SYSTSIN` | DB2 plan P (the program edge is RUN-PROGRAM); the plan's contents are Unknown unless provided |
 | JCL-INCLUDE | JCL `INCLUDE MEMBER=X` (JCLLIB order if visible) | member X |
 | COPY | COBOL `COPY X` | copybook X |
 | COPY-REPLACING | `COPY X REPLACING ==A== BY ==B==` | copybook X; record the pattern |
@@ -24,9 +25,23 @@ Extract the entry artifact's own edges (1 hop by default). Cite each edge with t
 | CICS-LINK, XCTL, START | `EXEC CICS LINK PROGRAM(..)`, `XCTL PROGRAM(..)`, `START TRANSID(..)` | program or transaction; a variable target follows the CALL-dynamic rule |
 | CICS-FILE | `EXEC CICS READ/WRITE/REWRITE/DELETE/STARTBR FILE(..)` | CICS file (definition Unknown unless provided) |
 | DD<->SELECT | `SELECT F ASSIGN TO DDN` matched to `//DDN DD` in the step that runs the program | DD name, then its DSN |
-| DSN-read, DSN-write | DD `DSN=` with `DISP=`: SHR read; NEW or MOD write; OLD by the program OPEN mode (INPUT read, OUTPUT/EXTEND write, I-O both), else Inference; GDG `(+1)` write, `(0)`/`(-1)` read; `&&name` temporary, passed between steps | dataset |
+| DSN-read, DSN-write, DSN-readwrite, DSN-temp | DD `DSN=` with `DISP=`: SHR read; NEW or MOD write; OLD by the program OPEN mode (INPUT read, OUTPUT/EXTEND write, I-O readwrite), else Inference; GDG `(+1)` write, `(0)`/`(-1)` read; `&&name` or a `PASS` disposition is DSN-temp, passed between steps | dataset |
 | TABLE-read, TABLE-write | `EXEC SQL` SELECT or cursor FETCH = read; INSERT, UPDATE, DELETE = write | table or view |
 | QUEUE-put, QUEUE-get | MQOPEN object name with MQPUT/MQPUT1 or MQGET | queue (a variable name follows the CALL-dynamic rule) |
+| STEPLIB-JOBLIB | `STEPLIB DD` or `JOBLIB DD` with a DSN list | the libraries searched for the program, in order; a search path, not a member edge |
+| JCLLIB-ORDER | `// JCLLIB ORDER=(..)` | the libraries searched for PROCs and INCLUDEs, in order |
+| DD-backref | `DSN=*.STEP.DD` or `DD *.STEP.DD` (referback) | the DD it refers to; the same dataset as that DD |
+| CTL-CARD | a `SYSIN` or utility DD with `DSN=LIB(MBR)` | the control-card member; read it when the question needs the utility's action |
+| PROC-DD-override | `//STEP.DD DD` in a job step addressed to a PROC step | replaces the PROC's DD for that run; the dataset is the job's, not the PROC's |
+| STEP-NEXT | step order, with `COND=` or `IF`/`THEN`/`ELSE` | the following step; record the condition and what it skips |
+| SQL-CALL | `EXEC SQL CALL X` | stored procedure X (definition Unknown unless provided) |
+| SORT-USING-GIVING | COBOL `SORT ... USING f GIVING g` or `INPUT`/`OUTPUT PROCEDURE` | files f and g, matched like DD<->SELECT; a procedure is a paragraph in the same program |
+| CICS-RETURN-TRANSID | `EXEC CICS RETURN TRANSID(..)` | transaction; a variable name follows the CALL-dynamic rule |
+| CICS-TSQ, CICS-TDQ | `EXEC CICS WRITEQ`/`READQ` `TS` or `TD` `QUEUE(..)` | queue; a variable name follows the CALL-dynamic rule |
+| CICS-MAP | `EXEC CICS SEND`/`RECEIVE MAP(..) MAPSET(..)` | map and mapset (BMS source Unknown unless provided) |
+| DCLGEN-DECLARES | `EXEC SQL DECLARE X TABLE` inside a DCLGEN member | table X; the member is the host-variable layout of that table |
+
+Edges that only batch extraction needs (utility control-card actions, the derived job-to-job edge, edges from documents, DDL and CSD edges, symbolic resolution) are not here; they belong to the retro plan until `trace-dependencies` exists.
 
 ## Status per edge
 

@@ -28,7 +28,7 @@ Two branches:
 
 | Branch | Head | Contents |
 |---|---|---|
-| **`restructure/skills-only`** | pushed to `59191d1`; later commits are local only | The current work. Skills set at the repository root. |
+| **`restructure/skills-only`** | pushed to `a62300b`; later commits are local only | The current work. Skills set at the repository root. |
 | `main` | `e7e64e1` | The old two-folder state (`simple-agents/` + `copilot-skills-lab/`). Waiting for the colleague to merge the branch above. |
 
 Commits on `restructure/skills-only`, oldest first:
@@ -49,8 +49,10 @@ Commits on `restructure/skills-only`, oldest first:
 15. `48f1379` revised the retro-documentation plan (Part A)
 16. `f3ae4d6` fixed four gaps in the retro plan and the handoff
 17. `59191d1` older-CTD clarification and the quote-comparison fix
+18. `acd77bd` Part A of the retro plan
+19. `a62300b` separated the document samples from the code samples
 
-This list is always at most one commit behind: the commit that last edited it cannot name itself, and `git log origin/main..HEAD` is the authority. Pushed: everything through `59191d1`. **Local only, not pushed:** any later commit, Part A among them; run `git log origin/restructure/skills-only..HEAD` for the exact list. Every push waits for the user's explicit approval, as it always has; a commit on this branch is covered by the user's standing instruction that work done here is committed on `restructure/skills-only`.
+This list is always at most one commit behind: the commit that last edited it cannot name itself, and `git log origin/main..HEAD` is the authority. Pushed: everything through `a62300b`. **Local only, not pushed:** any later commit, Part A among them; run `git log origin/restructure/skills-only..HEAD` for the exact list. Every push waits for the user's explicit approval, as it always has; a commit on this branch is covered by the user's standing instruction that work done here is committed on `restructure/skills-only`.
 
 ## 3. The architecture, in one screen
 
@@ -182,3 +184,11 @@ An independent review of the Part A commit found problems the tests of the new f
 - **`annexe-schema.docx` was readable text announcing it was a placeholder.** It is now a minimal real `.docx` (a zip archive), so "claims nothing about its content" is a real test.
 - **The prompt's `tools:` list.** The VS Code prompt-file documentation says the list sets the tools a prompt can use and that a subagent needs the agent tool set listed, so `runSubagent` (the 1.108.2 name in `docs/research.md`) is now in the list. That is read from the current documentation, not tested on 1.108.2: Inference.
 - A nit in `shared/references/language.md`: the new markers and ID prefixes now sit in the always-English list that calls itself the full list.
+
+### Part B started (2026-12-11, after the push)
+
+- **Only WP1b was done, on purpose.** The plan's gate G1 says the routing rows must pass in Copilot before a second new skill is built on the first. `knowledge-consolidation` is the first new skill, and nothing has been run in Copilot, so `trace-dependencies` (the second) is **not built**. WP1b is not a skill, so it is not gated.
+- **WP1b, partly:** `shared/references/edge-types.md` (82 lines) gained the forward edges the existing skills' own artifacts produce, and named `DSN-readwrite`, `DSN-temp` and `USES-PLAN`. The batch-only edges (utility card actions, JOB-FEEDS-JOB, DOC-MENTIONS, DDL, VSAM and CSD edges, symbolics) wait for `trace-dependencies`. The four skills that read this file now see more edge types; that is a change in what they may list and has not been run in Copilot.
+- **Tested before the commit:** a script checked that all 27 table rows have three columns and unique names, and compared the plan's edge names with the file. That found three edges the plan names but the file described only in prose, now added.
+- **To continue Part B, the user decides one thing:** either run the routing rows first (the gate), or lift the gate and build `trace-dependencies` now. Building it first means a mistake in routing across eight skills would be found late.
+
