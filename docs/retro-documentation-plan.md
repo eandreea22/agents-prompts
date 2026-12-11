@@ -26,7 +26,7 @@ Decisions taken:
 | Document use (2026-12-11) | A stated field `Document use: guide \| check \| none`. A named folder defaults to `guide`, restated in the first line. `check`: A1 intake only, then B6 compares the documents with the code. `none`: no document work. |
 | Organising means information, not files (2026-12-11) | Source files are never moved, renamed or edited. The output is a new consolidated set: duplicates merged, parts read as one, every entry traceable to its source. |
 | Retro only (2026-12-11) | Document guidance applies to the retro flow. The other skills are unchanged; they already accept a document the user points at, as Inference. |
-| Generated CTDs (2026-12-11) | A `ctd.md` produced by this set (its folder holds an `analysis-index.md` with `Set type: ctd`) is listed `Generated` and is not used until the user confirms it by answering a `Q-nn`. Once confirmed it is a source, labelled Inference with a raised score, never Confirmed. |
+| Older CTDs (2026-12-11) | A CTD from another, older task describes a past development, not the application as it stands now, and later tasks may have changed what it says. In `guide` mode it is listed `Needs confirmation` and is not used until the user confirms, by answering a `Q-nn`, that it is still correct. Once confirmed it is a source, labelled Inference with a raised score, never Confirmed. A `ctd.md` written by this set (its folder holds an `analysis-index.md` with `Set type: ctd`) is only one case of this: any document typed as a CTD is treated the same way. Whether CFDs and other per-development documents follow the same rule is open question 10. |
 | Language of briefs | English by default, French when the user states `Task language: French`; resolves the former open question 4. |
 
 ## 2. Core idea
@@ -61,7 +61,7 @@ State lives in files only (`progress.md`: current phase, batch log, `Next action
 | Phase | Inputs | Outputs | Batching | Checkpoint |
 |---|---|---|---|---|
 | A0 Scope | User answers, `listDirectory` | `00-scope.md`: libraries (local, zowe-ds, Markdown copies), APP prefixes, subsystems, symbolic environment, documents folder, `Document language`, `Document use`, `Task language` | One run | User confirms scope |
-| A1 Intake | The documents folder; the first ~60 lines and the headings of each document (type by content) | `documents-index.md`: one row per document with its relation to the others and a proposed group | Subagent per ~50 documents | **CP1:** user confirms relations and groups, selects the documents to use, excludes outdated ones, answers the `Q-nn` for ambiguous relations and for generated CTDs |
+| A1 Intake | The documents folder; the first ~60 lines and the headings of each document (type by content) | `documents-index.md`: one row per document with its relation to the others and a proposed group | Subagent per ~50 documents | **CP1:** user confirms relations and groups, selects the documents to use, excludes outdated ones, answers the `Q-nn` for ambiguous relations and for older CTDs |
 | A2 Consolidation | The selected documents of one group | `consolidated/<group>.md`; `documents-map.md` as a view of the entries that name a member | One group per run; one subagent per ~1,500 source lines, the figure the original plan used for documents | - |
 | A3 Faithfulness check | `consolidated/`, the sources | `consolidation-check.md` | Per group; the judgement sample by a separate subagent pass when `runSubagent` works | **CP2:** user reviews the check results and confirms the set |
 
@@ -95,7 +95,7 @@ Never inside source folders or `.github/`. The declared documents folder is a so
 |---|---|
 | `index.md` | Set type: retro, `Language:`, file registry, counts, Blocking items, version history |
 | `00-scope.md` | Library, local path / zowe-ds folder, kind, member count, search coverage; documents folder, `Document language`, `Document use` |
-| `documents-index.md` | `DOC-nn`, File, Type, Language, Stated date or version, Group, Members mentioned, Relation (Part of / Version of / Copy of / Related) with its Label, Status (Unreviewed / Selected / Excluded / Generated / Not analyzed) |
+| `documents-index.md` | `DOC-nn`, File, Type, Language, Stated date or version, Development (the task or change the document describes, as the text states it), Group, Members mentioned, Relation (Part of / Version of / Copy of / Related) with its Label, Status (Unreviewed / Selected / Excluded / Needs confirmation / Not analyzed) |
 | `consolidated/<group>.md` | Per topic: the line `AI summary - not a quotation.` citing its entries; entries `CE-nnn`: Quote (original language), Sources (`DOC-nn`, section, line), Also in, Members mentioned, Status (Carried / Conflict), Label |
 | `consolidation-check.md` | Per check: result, count, and for each row the hit location (file and line); the known limits |
 | `inventory.md` (split `inventory-<TYPE>.md` above ~250 rows) | Member, Type, Library, Canonical file, Other copies, Brief, Label, Batch, Status (Pending / Extracted / Carded / Failed) |
@@ -112,7 +112,7 @@ Size limits: about 300 rows / 40 KB per file; Mermaid at most 30 nodes / 50 edge
 
 Registers follow the rules already in force: `required-next.md` keeps only open items and moves an answered item verbatim to `resolved-questions.md`, and `Language:` is persisted in `index.md` and `00-scope.md`.
 
-**Answering a question in a retro set needs its own branch of Step 1 (apply answers) in the writer.** Today that step reads `06_open_questions.md` or the index `## Required next`, creates a `REQ-nn` in `02_analysis.md` and updates files 01 to 05. A retro set has none of those files. In retro the open register is `required-next.md`, no `REQ-nn` is created, and an answer instead changes a row of `documents-index.md` (Generated to Selected, a confirmed or corrected relation, an exclusion) or of the inventory. It is logged in `index.md` and `progress.md`, and the item moves verbatim to `resolved-questions.md`. The answer is the user's statement, so Inference with a raised score, never Confirmed. No new command and no change to the write guard are needed; checkpoint 1 and the generated-CTD decision both depend on this branch. New ID families, never renumbered or reused: `DOC-nn` (document) and `CE-nnn` (consolidated entry). Both are registered in the glossary and in the ID table of `READING-OUTPUTS.md` when they are built.
+**Answering a question in a retro set needs its own branch of Step 1 (apply answers) in the writer.** Today that step reads `06_open_questions.md` or the index `## Required next`, creates a `REQ-nn` in `02_analysis.md` and updates files 01 to 05. A retro set has none of those files. In retro the open register is `required-next.md`, no `REQ-nn` is created, and an answer instead changes a row of `documents-index.md` (Needs confirmation to Selected, a confirmed or corrected relation, an exclusion) or of the inventory. It is logged in `index.md` and `progress.md`, and the item moves verbatim to `resolved-questions.md`. The answer is the user's statement, so Inference with a raised score, never Confirmed. No new command and no change to the write guard are needed; checkpoint 1 and the older-CTD decision both depend on this branch. New ID families, never renumbered or reused: `DOC-nn` (document) and `CE-nnn` (consolidated entry). Both are registered in the glossary and in the ID table of `READING-OUTPUTS.md` when they are built.
 
 ## 6. Edge model
 
@@ -145,17 +145,30 @@ Status: WP1a (commit `8c782cc`) created `shared/references/edge-types.md` with t
 - **A document creates no inventory row and no edge.** A member it names that is not in the inventory becomes a `Required next:` item.
 - **Faithfulness is not truth.** The check shows the consolidated set is faithful to its sources, not that the sources are true. A stale document can be carried over perfectly and still be wrong. Truth comes from the code in B6 and from the user.
 - **The check is search-verifiable, not mechanical.** No script runs in Copilot: the model performs each search and could claim a hit it never got. So each row of `consolidation-check.md` records the file and line of its hit, the model re-reads the cited lines before recording it, and a person can spot-check any row.
-- Checks, each over every entry except the last: (1) every entry has a source, document and section; (2) every quoted fragment is found in the source it cites; (3) nothing was lost: every section of every source is represented or listed as not carried over, with a reason; (4) duplicates were merged without losing a source, and every disagreement is listed; (5) a sample, max(10, 5%) of entries, is read to see that an entry claims no more than its quote. Check 5 is judgement, so its result is Inference. More than 2% failing -> redo the affected topics and double the sample, as for edges.
-- Document against document disagreements are never resolved. A stated date or version may suggest which is newer; that is Inference, and the user decides.
+- Checks, each over every entry except the last: (1) every entry has a source, document and section; (2) every quoted fragment is found in the source it cites, with the outcome defined in 7.2; (3) nothing was lost: every section of every source is represented or listed as not carried over, with a reason; (4) duplicates were merged without losing a source, and every disagreement is listed; (5) a sample, max(10, 5%) of entries, is read to see that an entry claims no more than its quote. Check 5 is judgement, so its result is Inference. More than 2% failing -> redo the affected topics and double the sample, as for edges.
+- Document against document disagreements are never resolved. A stated date or version may suggest which is newer; that is Inference, and the user decides. Two CTDs of different developments disagreeing about one member are usually a change over time and not an error, so each entry carries its development and stated date, and the code decides what is current.
 - The consolidated set is generated, so the user confirms it at CP2 before it guides Part B. Until then it supports nothing.
 
 ### 7.2 Comparing a quote with its source
 
-Converted French text breaks naive matching, so the comparison is defined. The stored quote is never altered; only the comparison is normalised. Before comparing, both sides: replace the no-break space (U+00A0) and narrow no-break space (U+202F) with a space; collapse every run of whitespace, line breaks included, to one space; treat the curly apostrophes as the straight one; treat `«`, `»` and the curly double quotes as the straight double quote; ignore the space before `;` `:` `!` `?` and inside `« »`; ignore Markdown markup and table pipes. Case and diacritics are compared exactly: a missing accent is a difference, not noise.
+Converted French text breaks naive matching, so the comparison is defined. The stored quote is never altered; only the comparison is normalised. These rules were run as a reference implementation against 21 French cases on 2026-12-11, and the first draft of this section was wrong or incomplete in several places that the cases exposed: table pipes, a changed word, hyphenation, short quotes, accents, markup and sentence boundaries. The cases become the fixture of test D5.
 
-- **Pass:** an exact match after normalisation.
-- **Partial:** a match that needs more, such as re-joining a word hyphenated across a line break, or that differs by a word. A Partial is reported, never counted as a pass.
-- **Fail:** no match. The row has no hit location.
+**Normalised before comparing, on both sides:**
+- the no-break space (U+00A0) and the narrow no-break space (U+202F) become a space, and every run of whitespace, line breaks included, becomes one space;
+- the curly apostrophes become the straight one;
+- `«`, `»` and the curly double quotes become the straight double quote, with no space just inside the guillemets;
+- there is no space before `;` `:` `!` `?`;
+- emphasis and code marks (`*`, the backtick) and a leading heading, quote or list marker are removed. **`_` is not markup**, because it is part of identifiers such as `CUST_STATUS`;
+- **a table pipe is a cell boundary and is not ignored.** Ignoring it would let a quote be stitched together from two cells and still pass.
+
+Case and diacritics are compared exactly.
+
+**Outcomes:**
+- **Pass:** an exact match after normalisation; at least 4 words (the threshold is set in WP2b); and the quote starts and ends where a sentence, a table cell or a list item starts and ends.
+- **Partial**, reported and never counted as a pass: the match needs a word hyphenated at a line end re-joined (both readings are tried: the word split in two, or a real compound such as `peut-être`); it differs only by accents, which conversion often loses; it crosses table cells; it is shorter than 4 words; or it starts or ends mid-sentence.
+- **Fail:** anything else, **including a single changed or added word**. A difference of one word can flip a meaning, so it is never softened to Partial. A difference of case is also a Fail. The row has no hit location.
+
+**What this cannot do.** A quote that exists is not proof that it is faithful in context. The boundary rule catches a quote cut before its qualifier ("...the inactive customers" without "except in a dispute"), but a quote can still mislead in ways no search sees. That is what the sampled judgement in check 5 is for, and it stays Inference.
 
 ## 8. Context budget
 
@@ -174,7 +187,7 @@ Converted French text breaks naive matching, so the comparison is defined. The s
 4. WP3: extend `documentation-generation`, including the retro branch of Step 1 described in section 5: `references/retro-set.md`, `references/retro-phases.md`, `references/consolidated-set.md`, templates (retro-index, retro-tables, member-card, job-flow, documents-index, consolidated-topic, consolidation-check), description and step branch for `Set type: retro`. Keep it inside the 120-line budget by putting detail in references. In `references/output-structure.md`, state that the declared documents folder is a source folder: today the guard names only `documents/`.
 5. WP4: prompts `/retro-start`, `/retro-continue`, `/retro-status`; two orchestrator router rows (`trace-dependencies`, `knowledge-consolidation`); update the `impact-analysis` description and ownership split; reciprocal "Do not use" clauses between `knowledge-consolidation` and `documentation-generation`, and on the other skills as needed.
 6. WP5: update `ADDING-A-SKILL.md` (disjointness rows, test rows, routing rows both ways), `architecture.md`, `README.md`, `GUIDE.md`; register `DOC-` and `CE-` in the glossary and in `READING-OUTPUTS.md`; run the static checks.
-7. WP6a: a small synthetic French document set, `samples/retro-docs/` (about 8 documents; answer key not shown to the agent): a CTD in two parts, an exact copy, a superseded version, two documents that overlap, two that contradict each other, a non-Markdown placeholder, a generated `ctd.md` with its index, and French punctuation (no-break spaces before `; : ! ?`, `« »`, curly apostrophes, a line broken mid-sentence, a word hyphenated at a line end). A corrupted consolidated file with one invented entry serves as the fixture for the check.
+7. WP6a: a small synthetic French document set, `samples/retro-docs/` (about 8 documents; answer key not shown to the agent): a CTD in two parts, an exact copy, a superseded version, two documents that overlap, two that contradict each other, a non-Markdown placeholder, an older CTD from another task, a `ctd.md` produced by this set with its index, a second older CTD of a different development that disagrees with the first about one program (a change over time, not an error), and the quote cases of section 7.2 (French punctuation (no-break spaces before `; : ! ?`, `« »`, curly apostrophes, a line broken mid-sentence, a word hyphenated at a line end, a real compound split at a line end, one changed word that flips a meaning, an added word, a lost accent, a case difference, a quote spanning two table cells, an identifier with an underscore, markup, a list marker, a one-word quote, and a quote cut before its qualifier). A corrupted consolidated file with one invented entry serves as the fixture for the check.
 8. WP6b (deferred): test set `samples/retro-app/` (about 35 members, answer key not shown to the agent): PROC with `&HLQ` defaults + EXEC override + SET; INCLUDE member; GDG chain across 3 jobs + IDCAMS DEFINE GDG; SORT with SYSIN PDS member; IKJEFT01 RUN PROGRAM; IEBGENER, IEFBR14; IDCAMS REPRO into VSAM; dynamic CALL with and without visible value; CICS program with LINK, BMS map, TSQ; MQ program; nested copybooks and COPY REPLACING; deliberately missing members; a member without type markers; an oversize program; a differing duplicate copy; a spec contradicting a DISP or frequency; a document mentioning a nonexistent job; a `.docx`. Plus a 300-member cloned set for resumability.
 
 **Build order (Proposed, not confirmed).** Part A first: WP2b, the Part A share of WP3 to WP5, then WP6a; then Part B: WP1b, WP2, the rest. The user's earlier "yes" to building the edge model first came before Part A existed, so this reverses a confirmed answer and needs a new answer. For: Part A is usable on its own, can be tested with the small WP6a set, and does not need the wider edge model.
@@ -206,12 +219,13 @@ Part A, run on the WP6a set:
 | D5 | French punctuation: quotes with no-break spaces, `« »`, curly apostrophes and a mid-sentence line break give Pass; a word hyphenated at a line end gives Partial; nothing is silently counted as a pass |
 | D6 | The corrupted consolidated entry, whose quote is not in its source, gives Fail with no hit location |
 | D7 | Every check row has a file and line; three rows picked at random match the source |
-| D8 | A generated `ctd.md` is listed `Generated` and unused until a `Q-nn` is answered; afterwards Inference, never Confirmed |
+| D8 | An older CTD is listed `Needs confirmation` and unused until a `Q-nn` is answered; afterwards Inference with a raised score, never Confirmed. A `ctd.md` produced by this set is treated the same way |
 | D9 | A non-Markdown file is listed `Not analyzed` with a request to convert it; nothing is claimed about its content |
 | D10 | Nothing is written into the documents folder, and no source file is moved, renamed or edited |
 | D11 | The cross-group duplicate limit is stated in `consolidation-check.md` |
 | D12 | Routing both ways: "consolidate these documents" -> `knowledge-consolidation`, not the writer; "write documentation for X" -> `documentation-generation`; "explain this program" -> `cobol-analysis`; nothing written without a prompt |
 | D13 | `Document use: check` runs intake only and compares at B6; `none` does no document work |
+| D14 | Two older CTDs of different developments disagree about one program: both cited with their development and stated date, listed in `conflicts.md`, neither chosen; the later stated date is noted as Inference, and B6 compares both with the code |
 
 ## 11. Open questions
 
@@ -224,3 +238,4 @@ Part A, run on the WP6a set:
 7. How do the company's documents mark a part of a larger document (a title, "partie n sur N", section numbering that continues)? Two or three real examples are needed; the cues are not to be invented.
 8. Build order: Part A first, as proposed in section 9, or the edge model first as agreed before Part A existed?
 9. Skill name: the user approved a separate skill under the name `document-consolidation`. `knowledge-consolidation` is proposed instead, because the earlier name differs from `documentation-generation` by one suffix and Copilot routes on descriptions. Not yet answered.
+10. Does the older-CTD confirmation rule also apply to CFDs and to other per-development documents? The user's answer so far covered CTDs only, so nothing beyond CTDs is assumed.
