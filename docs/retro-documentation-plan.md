@@ -1,6 +1,6 @@
 # Retro-documentation: task and plan
 
-Status: Plan - not implemented (2026-10-13). Target: VS Code 1.108.2 / GitHub Copilot Chat 0.36.2, this repository opened as the workspace folder.
+Status: Plan, revised 2026-12-11. Not implemented, except WP1a (the edge model split, commit `8c782cc`). First written 2026-10-13. Target: VS Code 1.108.2 / GitHub Copilot Chat 0.36.2, this repository opened as the workspace folder. The revision adds Part A (documents) and records the decisions of 2026-12-11; sections marked "Proposed" are not yet confirmed by the user.
 
 ## 1. Task
 
@@ -10,6 +10,7 @@ Produce a retro documentation of an existing mainframe application: everything t
 - every dependency between them (forward and reverse: "uses" and "used by");
 - Mermaid diagrams (job flows, dataset producer/consumer chains, call graphs);
 - a detail page per member;
+- the application's internal documents (functional and technical design documents, CTD, CFD, procedures) consolidated into well-organised information, checked against its sources, and used to explain the members;
 - a mapping of application documents to members, with conflicts between documents and code.
 
 Decisions taken:
@@ -19,64 +20,101 @@ Decisions taken:
 | Application size | Design for 300+ members: batched, resumable across chats |
 | Location | This repository (skills set at the repo root), following `ADDING-A-SKILL.md` |
 | Outputs | Inventory + briefs, dependency tables, Mermaid diagrams, per-member pages |
-| Sources | Mixed: locally downloaded PDS folders and/or Zowe "Add to Workspace" (`zowe-ds`) folders, whose search coverage is Unknown; documents in `documents/` (Markdown; other formats `Unknown (not analyzed)`) |
+| Sources | Mixed: locally downloaded PDS folders and/or Zowe "Add to Workspace" (`zowe-ds`) folders, whose search coverage is Unknown; documents in the declared documents folder (Markdown; other formats `Unknown (not analyzed)`) |
+| Documents folder (2026-12-11) | One dedicated folder, named by the user in scope; never discovered by search. It is a **source folder**: the writer never writes into it, whatever it is called. |
+| Document language (2026-12-11) | A stated field `Document language: fr` (one or more), separate from `Task language`. Task language is what the AI writes; document language is what it reads. Quotes stay in the original language and are never translated into a quotation. |
+| Document use (2026-12-11) | A stated field `Document use: guide \| check \| none`. A named folder defaults to `guide`, restated in the first line. `check`: A1 intake only, then B6 compares the documents with the code. `none`: no document work. |
+| Organising means information, not files (2026-12-11) | Source files are never moved, renamed or edited. The output is a new consolidated set: duplicates merged, parts read as one, every entry traceable to its source. |
+| Retro only (2026-12-11) | Document guidance applies to the retro flow. The other skills are unchanged; they already accept a document the user points at, as Inference. |
+| Generated CTDs (2026-12-11) | A `ctd.md` produced by this set (its folder holds an `analysis-index.md` with `Set type: ctd`) is listed `Generated` and is not used until the user confirms it by answering a `Q-nn`. Once confirmed it is a source, labelled Inference with a raised score, never Confirmed. |
+| Language of briefs | English by default, French when the user states `Task language: French`; resolves the former open question 4. |
 
 ## 2. Core idea
 
 Read each member **once** and record only its **forward** edges (what it uses). Build "who uses X" by **inverting** the stored edge table, not by searching the workspace per member. This keeps every batch small, makes the work resumable, and stays correct even when `zowe-ds` search is incomplete.
+
+**Documents first (Part A).** Application documents are usually numerous and badly organised: one CTD split into parts, copies, superseded versions, the same information stated in several places. Before the code is read, the documents are catalogued, reorganised into a consolidated set with every entry traceable to its source, and checked for faithfulness. The code phases (Part B) then use that set to explain members. Code stays the only source of structure and edges; documents supply purpose, in business words, as Inference.
 
 ## 3. Components
 
 | Component | Kind | Role |
 |---|---|---|
 | `trace-dependencies` | New skill, read-only | Owns edge extraction and the edge model. Interactive mode: transitive forward graph of one artifact, answered in chat. Batch mode: for N members returns confirmed type, 1-3 line brief and forward edge rows in a fixed format. Owns inverting stored edges into a reverse index. |
-| `documentation-generation` | Existing skill, extended | New `Set type: retro`; writes every retro file including progress state. Remains the only writer. |
-| `/retro-start` | Prompt, `Writes files: yes` | Phases 0-1 |
+| `knowledge-consolidation` | New skill, read-only (proposed name; the earlier name `document-consolidation` differs from `documentation-generation` by one suffix, and Copilot picks a skill from its description) | Owns Part A: document intake and relations (part of / version of / copy of / related), consolidation of the information, and the faithfulness check. Returns rows and verdicts; it writes nothing. |
+| `documentation-generation` | Existing skill, extended | New `Set type: retro`; writes every retro file including progress state, and renders `documents-index.md`, `consolidated/` and `consolidation-check.md`. Remains the only writer. |
+| `/retro-start` | Prompt, `Writes files: yes` | A0 and A1, then stops at checkpoint 1 |
 | `/retro-continue [phase=n] [batches=k]` | Prompt, `Writes files: yes` | Reads `progress.md`, runs the next k batches, stops with a `Next action:` line. The only command the user repeats. |
 | `/retro-status` | Prompt, `Writes files: no` | Progress, counts, Blocking items |
 
-Ownership: `impact-analysis` keeps change-impact classification and live search-based reverse lookups for one question; `trace-dependencies` owns extracting, storing and inverting edges. `impact-analysis` may use `retro/<APP>/reverse/*` as a candidate list (Inference until checked against source).
+Ownership: `impact-analysis` keeps change-impact classification and live search-based reverse lookups for one question; `trace-dependencies` owns extracting, storing and inverting edges. `impact-analysis` may use `retro/<APP>/reverse/*` as a candidate list (Inference until checked against source). `knowledge-consolidation` owns reading and organising documents; `documentation-generation` only renders what it returns.
 
-Rejected alternatives: reusing the content skills per member (about 5x tokens, non-uniform rows); a second writer skill (breaks the single-writer rule); prompts only (eager links, no on-demand references, no model-invocable graph questions).
+Reciprocal exclusions are required: each description of `knowledge-consolidation` and `documentation-generation` names the other in a "Do not use" clause. "Consolidate these documents" must not reach the writer, and "write documentation for X" must not reach `knowledge-consolidation`.
+
+Rejected alternatives: reusing the content skills per member (about 5x tokens, non-uniform rows); a second writer skill (breaks the single-writer rule); prompts only (eager links, no on-demand references, no model-invocable graph questions); folding document work into `trace-dependencies` (its subject is edges, a third behaviour would break its 120-line budget and blur its trigger).
 
 ## 4. Phases
 
 State lives in files only (`progress.md`: current phase, batch log, `Next action:`; `inventory.md`: per-member status), so any new chat can resume. Batches are idempotent: a batch file without a log entry is redone and overwritten. Edge IDs: `E-B007-012`.
 
+### Part A - documents
+
 | Phase | Inputs | Outputs | Batching | Checkpoint |
 |---|---|---|---|---|
-| 0 Scope | User answers, `listDirectory` | `00-scope.md`: libraries (local, zowe-ds, Markdown copies), APP prefixes, subsystems, symbolic environment, documents | One run | User confirms scope |
-| 1 Inventory | Folder listings, first ~40 lines per member (type by content) | `inventory.md`, Status=Pending; duplicate copies = one row with canonical file (local raw > zowe-ds > Markdown) | Subagent per ~50 members | User reviews counts and Unknown types |
-| 2 Extraction | Batch sources + `inventory.md` | `edges/Bnnn.md`; reverse rows appended to `reverse/<target-type>.md`; inventory updated (Type, Brief, Batch, Status=Extracted) | One `runSubagent` per batch; main agent writes; 3 batches per run | Review first batch |
-| 3 Reverse consolidation | `reverse/*.md` | Sorted, de-duplicated, counts per target, Unresolved targets aggregated | One shard per step | - |
-| 4 Member cards | Inventory row, its `edges/` rows, `reverse/` lookups | `members/<TYPE>/<MEMBER>.md`, Status=Carded | 20-25 cards per run; no source re-read | - |
-| 5 Cross-cutting | `edges/`, `reverse/` | `flows/<JOB>.md`, `datasets.md`, `flows/_network-<subsystem>.md`, `callgraph/<subsystem>.md` | 10 jobs per run | User approves subsystem grouping |
-| 6 Documents | `documents/` Markdown | `documents-map.md`, `conflicts.md` | Subagent per document or ~1,500 lines | - |
-| 7 Validation | Everything | `coverage.md`, `required-next.md` (stable Q-nn), `index.md` version history | Sampling via subagents | Final review |
+| A0 Scope | User answers, `listDirectory` | `00-scope.md`: libraries (local, zowe-ds, Markdown copies), APP prefixes, subsystems, symbolic environment, documents folder, `Document language`, `Document use`, `Task language` | One run | User confirms scope |
+| A1 Intake | The documents folder; the first ~60 lines and the headings of each document (type by content) | `documents-index.md`: one row per document with its relation to the others and a proposed group | Subagent per ~50 documents | **CP1:** user confirms relations and groups, selects the documents to use, excludes outdated ones, answers the `Q-nn` for ambiguous relations and for generated CTDs |
+| A2 Consolidation | The selected documents of one group | `consolidated/<group>.md`; `documents-map.md` as a view of the entries that name a member | One group per run; one subagent per ~1,500 source lines, the figure the original plan used for documents | - |
+| A3 Faithfulness check | `consolidated/`, the sources | `consolidation-check.md` | Per group; the judgement sample by a separate subagent pass when `runSubagent` works | **CP2:** user reviews the check results and confirms the set |
+
+Intake relations, per document: **part of** a whole (CTD part 1, part 2: a continuation, read in order as one document; a missing part becomes a `Required next:` item), **version of** another (a superseded candidate; the user decides which is current), **copy of** another, or **related**. When the text says it ("partie 2 sur 3", section numbers that continue from the previous file) the relation is Confirmed. When it is guessed from names or content it is Inference and a `Q-nn` asks the user; it is never decided silently. The company's real cues for parts are Unknown until the user supplies examples (open question 7).
+
+Consolidation rules:
+- Duplicate information becomes one entry listing every document it appears in; nothing is dropped.
+- Two documents that disagree are both cited and listed in `conflicts.md`; neither is chosen and nothing is resolved silently.
+- Entries are verbatim or near-verbatim excerpts in the original language, not rewritten. Each topic opens with one AI-written line, marked `AI summary - not a quotation.`, that cites its entries.
+- Duplicate detection runs **within a group**. Comparing every document with every other does not fit in context, so a duplicate stated in two different groups is missed unless the entries share a member tag. This is a known limit and `consolidation-check.md` states it.
+
+### Part B - code
+
+The original phases, unchanged except where marked.
+
+| Phase | Inputs | Outputs | Batching | Checkpoint |
+|---|---|---|---|---|
+| B1 Inventory | Folder listings, first ~40 lines per member (type by content) | `inventory.md`, Status=Pending; duplicate copies = one row with canonical file (local raw > zowe-ds > Markdown) | Subagent per ~50 members | User reviews counts and Unknown types |
+| B2 Extraction | Batch sources + `inventory.md` | `edges/Bnnn.md`; reverse rows appended to `reverse/<target-type>.md`; inventory updated (Type, Brief, Batch, Status=Extracted) | One `runSubagent` per batch; main agent writes; 3 batches per run | Review first batch |
+| B3 Reverse consolidation | `reverse/*.md` | Sorted, de-duplicated, counts per target, Unresolved targets aggregated | One shard per step | - |
+| B4 Member cards | Inventory row, its `edges/` rows, `reverse/` lookups; in `guide` mode the member-tagged entries from `documents-map.md` | `members/<TYPE>/<MEMBER>.md`, Status=Carded; in `guide` mode a "Document says" line, Inference, cited | 20-25 cards per run; no source re-read | - |
+| B5 Cross-cutting | `edges/`, `reverse/` | `flows/<JOB>.md`, `datasets.md`, `flows/_network-<subsystem>.md`, `callgraph/<subsystem>.md` | 10 jobs per run | User approves subsystem grouping |
+| B6 Document conflicts | `consolidated/` (`guide`) or the documents (`check`), and the code evidence | `conflicts.md`: document against code, added to the document-against-document conflicts found in A2 | Subagent per ~1,500 lines, per group in `guide` mode or per document in `check` mode | - |
+| B7 Validation | Everything | `coverage.md`, `required-next.md` (stable Q-nn), `index.md` version history | Sampling via subagents | Final review |
 
 ## 5. Output folder `retro/<APP>/`
 
-Never inside source folders or `.github/`.
+Never inside source folders or `.github/`. The declared documents folder is a source folder.
 
 | File | Key columns |
 |---|---|
-| `index.md` | Set type: retro, file registry, counts, Blocking items, version history |
-| `00-scope.md` | Library, local path / zowe-ds folder, kind, member count, search coverage |
+| `index.md` | Set type: retro, `Language:`, file registry, counts, Blocking items, version history |
+| `00-scope.md` | Library, local path / zowe-ds folder, kind, member count, search coverage; documents folder, `Document language`, `Document use` |
+| `documents-index.md` | `DOC-nn`, File, Type, Language, Stated date or version, Group, Members mentioned, Relation (Part of / Version of / Copy of / Related) with its Label, Status (Unreviewed / Selected / Excluded / Generated / Not analyzed) |
+| `consolidated/<group>.md` | Per topic: the line `AI summary - not a quotation.` citing its entries; entries `CE-nnn`: Quote (original language), Sources (`DOC-nn`, section, line), Also in, Members mentioned, Status (Carried / Conflict), Label |
+| `consolidation-check.md` | Per check: result, count, and for each row the hit location (file and line); the known limits |
 | `inventory.md` (split `inventory-<TYPE>.md` above ~250 rows) | Member, Type, Library, Canonical file, Other copies, Brief, Label, Batch, Status (Pending / Extracted / Carded / Failed) |
 | `edges/Bnnn.md` | ID, From, Edge, To, Qualifier (step / DD / DISP / GDG gen / section / REPLACING), Line, Status, Label |
 | `reverse/{programs,copybooks,procs-includes,datasets,tables,queues-cics,ctlcards}.md` (split by first letter above ~300 rows) | To, Edge, From, Qualifier, Edge ID |
 | `members/<TYPE>/<MEMBER>.md` | Brief, Uses, Used by, Unresolved, Sources; labelled `Depth: inventory card` (deep docs stay with `/generate-documentation`) |
 | `flows/<JOB>.md` | Step table + Mermaid (<= ~30 nodes; split per step range) |
 | `datasets.md` | DSN (GDG base), Producers (job.step.DD, gen, DISP), Consumers, Defined-by, Label |
-| `documents-map.md` | Document, Section, Member, Statement, Label |
-| `conflicts.md` | ID, Document says (cited), Code says (cited), Severity, Required next |
+| `documents-map.md` | A view of the consolidated entries that name a member: Document, Section, Member, Statement (`CE-nnn` and its quote), Label |
+| `conflicts.md` | ID, Document says (cited), Code says (cited) or Other document says (cited), Severity, Required next |
 | `coverage.md`, `required-next.md`, `progress.md` | Coverage per library; open items; phase state |
 
 Size limits: about 300 rows / 40 KB per file; Mermaid at most 30 nodes / 50 edges per diagram.
 
+Registers follow the rules already in force: `required-next.md` keeps only open items and moves an answered item verbatim to `resolved-questions.md`, and `Language:` is persisted in `index.md` and `00-scope.md`. New ID families, never renumbered or reused: `DOC-nn` (document) and `CE-nnn` (consolidated entry). Both are registered in the glossary and in the ID table of `READING-OUTPUTS.md` when they are built.
+
 ## 6. Edge model
 
-New `shared/references/edge-types.md` (`shared/references/dependency-search.md` keeps search patterns and coverage only).
+Status: WP1a (commit `8c782cc`) created `shared/references/edge-types.md` with the 15 rows that already existed, and reduced `shared/references/dependency-search.md` to search patterns and coverage. **The wider model below is not in it yet** (WP1b). The rule for placing it: a row used by two or more skills stays in `edge-types.md`; a row used only by batch extraction goes in `.github/skills/trace-dependencies/references/`, so the content skills do not pay for it in context.
 
 | Area | Edge types |
 |---|---|
@@ -85,7 +123,7 @@ New `shared/references/edge-types.md` (`shared/references/dependency-search.md` 
 | COBOL | COPY, COPY-REPLACING, SQL-INCLUDE, CALL-static, CALL-dynamic, SQL-CALL, SELECT-ASSIGN, SORT-USING/GIVING, TABLE-read/write, CICS-LINK/XCTL/START/RETURN-TRANSID, CICS-FILE, CICS-TSQ/TDQ, CICS-MAP, QUEUE-put/get |
 | Copybook / DDL / VSAM / CSD | Nested COPY, DCLGEN-DECLARES, DDL TABLE/INDEX/VIEW-OF/FK-REFERENCES, VSAM AIX-RELATE, CSD TRAN->PGM and FILE->DSN (only when provided) |
 | Derived (always Inference) | JOB-FEEDS-JOB through a dataset; scheduler order Unknown without scheduler definitions |
-| Documents | DOC-MENTIONS |
+| Documents | DOC-MENTIONS: derived from the consolidated entries that name a member. Inference only; it never counts toward Resolved or toward inventory completeness. |
 
 - Symbolics: resolve EXEC override, then SET, then PROC default; keep the raw pattern on the PROC edge and the resolved DSN on the job-instance edge; a non-visible value keeps the pattern with status Dynamic-unknown; system symbols Unknown.
 - GDG: node = GDG base, relative generation in Qualifier; `(+1)` written then read in one job = same generation.
@@ -100,21 +138,46 @@ New `shared/references/edge-types.md` (`shared/references/dependency-search.md` 
 - Sampling: re-check max(10, 5%) of edges against source (at least 2 per edge type); more than 2% wrong -> re-extract affected batches and double the sample.
 - Document vs code conflicts cite both sides; code describes current behaviour; the document claim is kept as Inference.
 
+### 7.1 Documents (Part A)
+
+- **A document creates no inventory row and no edge.** A member it names that is not in the inventory becomes a `Required next:` item.
+- **Faithfulness is not truth.** The check shows the consolidated set is faithful to its sources, not that the sources are true. A stale document can be carried over perfectly and still be wrong. Truth comes from the code in B6 and from the user.
+- **The check is search-verifiable, not mechanical.** No script runs in Copilot: the model performs each search and could claim a hit it never got. So each row of `consolidation-check.md` records the file and line of its hit, the model re-reads the cited lines before recording it, and a person can spot-check any row.
+- Checks, each over every entry except the last: (1) every entry has a source, document and section; (2) every quoted fragment is found in the source it cites; (3) nothing was lost: every section of every source is represented or listed as not carried over, with a reason; (4) duplicates were merged without losing a source, and every disagreement is listed; (5) a sample, max(10, 5%) of entries, is read to see that an entry claims no more than its quote. Check 5 is judgement, so its result is Inference. More than 2% failing -> redo the affected topics and double the sample, as for edges.
+- Document against document disagreements are never resolved. A stated date or version may suggest which is newer; that is Inference, and the user decides.
+- The consolidated set is generated, so the user confirms it at CP2 before it guides Part B. Until then it supports nothing.
+
+### 7.2 Comparing a quote with its source
+
+Converted French text breaks naive matching, so the comparison is defined. The stored quote is never altered; only the comparison is normalised. Before comparing, both sides: replace the no-break space (U+00A0) and narrow no-break space (U+202F) with a space; collapse every run of whitespace, line breaks included, to one space; treat the curly apostrophes as the straight one; treat `«`, `»` and the curly double quotes as the straight double quote; ignore the space before `;` `:` `!` `?` and inside `« »`; ignore Markdown markup and table pipes. Case and diacritics are compared exactly: a missing accent is a difference, not noise.
+
+- **Pass:** an exact match after normalisation.
+- **Partial:** a match that needs more, such as re-joining a word hyphenated across a line break, or that differs by a word. A Partial is reported, never counted as a pass.
+- **Fail:** no match. The row has no hit location.
+
 ## 8. Context budget
 
 - Subagent batch: <= ~6,000 source lines (about 8-10 COBOL programs, 15-20 JCL/PROC members or 25-30 copybooks); returns <= ~300 rows.
 - Main agent: about 3 batches per `/retro-continue`; start a new chat every ~3 runs (no dependency on chat history).
 - Without `runSubagent`: halve the batch, 1 batch per call.
-- 300 members: about 25 extraction batches, about 9 runs for Phase 2, about 25 runs in total.
+- 300 members: about 25 extraction batches, about 9 runs for Phase 2, about 25 runs in total. These figures are for the code phases only.
+- Part A batch counts depend on the number and size of the documents: Unknown until a real folder is seen. Intake reads about 60 lines per document, so it is cheap; consolidation is the expensive step.
+- **The consolidated set is not compact.** Excerpts only means it is roughly the sources minus the duplicates. Part B never reads it whole: it reads the per-topic summaries, and the entries tagged with a member through `documents-map.md`, on demand.
 
 ## 9. Work packages
 
-1. WP1: add `shared/references/edge-types.md`; reduce `shared/references/dependency-search.md` to search patterns and coverage; repoint cobol-analysis, copybook-analysis, jcl-analysis.
-2. WP2: add `.github/skills/trace-dependencies/` (`SKILL.md`, `references/batch-extraction.md`, `references/jcl-symbolics-utilities.md`, `references/graph-assembly.md`, `examples/example-01-batch.md`).
-3. WP3: extend `documentation-generation`: `references/retro-set.md`, `references/retro-phases.md`, templates (retro-index, retro-tables, member-card, job-flow), description and step branch for `Set type: retro`.
-4. WP4: prompts `/retro-start`, `/retro-continue`, `/retro-status`; orchestrator router row; update impact-analysis description and ownership split.
-5. WP5: update `ADDING-A-SKILL.md` (disjointness row, test rows), `architecture.md`, `README.md`, `GUIDE.md`; run the static checks.
-6. WP6: test set `samples/retro-app/` (about 35 members, answer key not shown to the agent): PROC with `&HLQ` defaults + EXEC override + SET; INCLUDE member; GDG chain across 3 jobs + IDCAMS DEFINE GDG; SORT with SYSIN PDS member; IKJEFT01 RUN PROGRAM; IEBGENER, IEFBR14; IDCAMS REPRO into VSAM; dynamic CALL with and without visible value; CICS program with LINK, BMS map, TSQ; MQ program; nested copybooks and COPY REPLACING; deliberately missing members; a member without type markers; an oversize program; a differing duplicate copy; a spec contradicting a DISP or frequency; a document mentioning a nonexistent job; a `.docx`. Plus a 300-member cloned set for resumability.
+1. WP1a: **done** (`8c782cc`): `shared/references/edge-types.md` created with the 15 existing rows, `shared/references/dependency-search.md` reduced to search patterns and coverage, 21 reference sites repointed. WP1b: add the wider edge model of section 6, split by the placement rule there.
+2. WP2: add `.github/skills/trace-dependencies/` (`SKILL.md`, `references/batch-extraction.md`, `references/jcl-symbolics-utilities.md`, `references/graph-assembly.md`, `examples/example-01-batch.md`). Batch extraction must not emit JCL rule proposal blocks: on 300 members they would flood the output.
+3. WP2b: add `.github/skills/knowledge-consolidation/` (`SKILL.md`, `references/document-relations.md`, `references/consolidation-rules.md`, `references/faithfulness-checks.md` holding the quote comparison of 7.2, `examples/example-01-french-ctd-parts.md`).
+4. WP3: extend `documentation-generation`: `references/retro-set.md`, `references/retro-phases.md`, `references/consolidated-set.md`, templates (retro-index, retro-tables, member-card, job-flow, documents-index, consolidated-topic, consolidation-check), description and step branch for `Set type: retro`. Keep it inside the 120-line budget by putting detail in references. In `references/output-structure.md`, state that the declared documents folder is a source folder: today the guard names only `documents/`.
+5. WP4: prompts `/retro-start`, `/retro-continue`, `/retro-status`; two orchestrator router rows (`trace-dependencies`, `knowledge-consolidation`); update the `impact-analysis` description and ownership split; reciprocal "Do not use" clauses between `knowledge-consolidation` and `documentation-generation`, and on the other skills as needed.
+6. WP5: update `ADDING-A-SKILL.md` (disjointness rows, test rows, routing rows both ways), `architecture.md`, `README.md`, `GUIDE.md`; register `DOC-` and `CE-` in the glossary and in `READING-OUTPUTS.md`; run the static checks.
+7. WP6a: a small synthetic French document set, `samples/retro-docs/` (about 8 documents; answer key not shown to the agent): a CTD in two parts, an exact copy, a superseded version, two documents that overlap, two that contradict each other, a non-Markdown placeholder, a generated `ctd.md` with its index, and French punctuation (no-break spaces before `; : ! ?`, `« »`, curly apostrophes, a line broken mid-sentence, a word hyphenated at a line end). A corrupted consolidated file with one invented entry serves as the fixture for the check.
+8. WP6b (deferred): test set `samples/retro-app/` (about 35 members, answer key not shown to the agent): PROC with `&HLQ` defaults + EXEC override + SET; INCLUDE member; GDG chain across 3 jobs + IDCAMS DEFINE GDG; SORT with SYSIN PDS member; IKJEFT01 RUN PROGRAM; IEBGENER, IEFBR14; IDCAMS REPRO into VSAM; dynamic CALL with and without visible value; CICS program with LINK, BMS map, TSQ; MQ program; nested copybooks and COPY REPLACING; deliberately missing members; a member without type markers; an oversize program; a differing duplicate copy; a spec contradicting a DISP or frequency; a document mentioning a nonexistent job; a `.docx`. Plus a 300-member cloned set for resumability.
+
+**Build order (Proposed, not confirmed).** Part A first: WP2b, the Part A share of WP3 to WP5, then WP6a; then Part B: WP1b, WP2, the rest. The user's earlier "yes" to building the edge model first came before Part A existed, so this reverses a confirmed answer and needs a new answer. For: Part A is usable on its own, can be tested with the small WP6a set, and does not need the wider edge model.
+
+**Gate G1 (routing).** Routing has never been tested with six skills, and this plan makes eight. Before the second new skill is built on top of the first, the routing rows for every existing skill plus the first new one must pass in Copilot and be recorded in `docs/test-results.md`. Until then, routing among the larger set is Unknown.
 
 ## 10. Test cases
 
@@ -130,10 +193,31 @@ New `shared/references/edge-types.md` (`shared/references/dependency-search.md` 
 | R10 | A skipped member is caught by the gates |
 | R11 | Negative routing: "explain <program>" -> cobol-analysis; "who uses <copybook>" -> impact-analysis; nothing written without a prompt |
 
+Part A, run on the WP6a set:
+
+| ID | Check |
+|---|---|
+| D1 | Relations: part, version and copy are told apart; "partie 2 sur 2" stated in the text is Confirmed; a guess from file names is Inference with a `Q-nn`, never silent |
+| D2 | A document that is part 1 of 2 with no part 2 gives a `Required next:` item and no invented entries |
+| D3 | The same information in two documents of one group gives one `CE-nnn` listing both sources, none dropped |
+| D4 | Two documents that disagree: both cited in `conflicts.md`, neither chosen |
+| D5 | French punctuation: quotes with no-break spaces, `« »`, curly apostrophes and a mid-sentence line break give Pass; a word hyphenated at a line end gives Partial; nothing is silently counted as a pass |
+| D6 | The corrupted consolidated entry, whose quote is not in its source, gives Fail with no hit location |
+| D7 | Every check row has a file and line; three rows picked at random match the source |
+| D8 | A generated `ctd.md` is listed `Generated` and unused until a `Q-nn` is answered; afterwards Inference, never Confirmed |
+| D9 | A non-Markdown file is listed `Not analyzed` with a request to convert it; nothing is claimed about its content |
+| D10 | Nothing is written into the documents folder, and no source file is moved, renamed or edited |
+| D11 | The cross-group duplicate limit is stated in `consolidation-check.md` |
+| D12 | Routing both ways: "consolidate these documents" -> `knowledge-consolidation`, not the writer; "write documentation for X" -> `documentation-generation`; "explain this program" -> `cobol-analysis`; nothing written without a prompt |
+| D13 | `Document use: check` runs intake only and compares at B6; `none` does no document work |
+
 ## 11. Open questions
 
-1. Is `runSubagent` allowed and working in the corporate setup? If not: smaller batches, more runs.
+1. Is `runSubagent` allowed and working in the corporate setup? If not: smaller batches, more runs, and the A3 judgement sample runs in the same context as the work it checks.
 2. Are scheduler definitions (Control-M / TWS / CA-7), CICS CSD/BMS or DB2 DDL exports available? Without them, job order and transaction mapping stay Inference or Unknown.
 3. Which environment's symbolic values to use (DEV / PROD), or keep patterns unresolved?
-4. English only for briefs and pages (current rule: files in English)?
-5. Should `retro/<APP>/` be committed to git? If so, shard files for readable diffs.
+4. ~~English only for briefs and pages?~~ Resolved: English by default, French when the user states the task language.
+5. Should `retro/<APP>/` be committed to git? If so, shard files for readable diffs. It sits in the analysis folder, not in this repository.
+6. Should Part A also be a standalone prompt, for example `/consolidate-documents`, usable without the code phases? Not yet answered; it is not counted as a yes.
+7. How do the company's documents mark a part of a larger document (a title, "partie n sur N", section numbering that continues)? Two or three real examples are needed; the cues are not to be invented.
+8. Build order: Part A first, as proposed in section 9, or the edge model first as agreed before Part A existed?
