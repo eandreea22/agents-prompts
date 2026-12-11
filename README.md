@@ -1,12 +1,12 @@
 # Mainframe analysis for GitHub Copilot
 
-GitHub Copilot customization for analyzing COBOL, copybooks and JCL in VS Code: one orchestrator agent, six prompts, seven Agent Skills and a set of shared rules. This repository is the workspace folder you open; Copilot reads its `.github/` directly.
+GitHub Copilot customization for analyzing COBOL, copybooks and JCL in VS Code: one orchestrator agent, nine prompts, eight Agent Skills and a set of shared rules. This repository is the workspace folder you open; Copilot reads its `.github/` directly.
 
 ## 1. What this is
 
 - **No mainframe access.** Copilot reads only what is in your VS Code workspace: raw members you retrieved through Zowe Explorer and business documents already converted to Markdown. It does not compile, bind, run, test or deploy anything.
 - **Evidence-based.** Every claim is labeled `Confirmed`, `Inference` (with a 0-100 confidence score) or `Unknown`. Nothing is invented: missing programs, copybooks, datasets, return codes and business rules are named in a `Required next:` block instead of guessed. Rules: `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`.
-- **Local files only.** Six of the seven skills are read-only and answer in chat. Only `documentation-generation` writes files, and never into source folders or `.github/`.
+- **Local files only.** Seven of the eight skills are read-only and answer in chat. Only `documentation-generation` writes files, and never into source folders or `.github/`.
 
 ## 2. Prerequisites
 
@@ -39,7 +39,7 @@ Confirmed: in 1.108.2 the setting is experimental, default off, and ignored in a
 
 With the setting **off** everything still works: the orchestrator's router table names the same `SKILL.md` paths and the agent reads them with `readFile` (the router fallback).
 
-Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type one of the six prompts.
+Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type one of the nine prompts.
 
 ## 5. Layout
 
@@ -47,8 +47,8 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
 |---|---|
 | `.github/copilot-instructions.md` | Global rules for every request: scope, evidence labels, no fabrication, fixed wording, security, style. Points to `shared/` for detail. |
 | `.github/agents/orchestrator.agent.md` | Thin router agent. Its router table is the **single skill registry**: one row per skill, mapping a problem to a `SKILL.md` path. |
-| `.github/prompts/` | `/analyze-program` (chat only), `/impact-analysis`, `/plan-tests`, `/generate-documentation`, `/generate-ctd`, `/consolidate-documents`. Each selects the orchestrator and declares `Writes files: yes|no`. |
-| `.github/skills/<name>/` | Seven skills: `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `test-planning`, `knowledge-consolidation`, `documentation-generation`. Each has `SKILL.md`, `references/`, `examples/`; only `documentation-generation` has `templates/`. |
+| `.github/prompts/` | `/analyze-program` (chat only), `/impact-analysis`, `/plan-tests`, `/generate-documentation`, `/generate-ctd`, `/consolidate-documents`, `/retro-start`, `/retro-continue`, `/retro-status` (chat only). Each selects the orchestrator and declares `Writes files: yes|no`. |
+| `.github/skills/<name>/` | Eight skills: `cobol-analysis`, `copybook-analysis`, `jcl-analysis`, `impact-analysis`, `test-planning`, `knowledge-consolidation`, `trace-dependencies`, `documentation-generation`. Each has `SKILL.md`, `references/`, `examples/`; only `documentation-generation` has `templates/`. |
 | `shared/references/` | Cross-skill rules: evidence labels, no-fabrication, security, workspace inputs, dependency search (forward edges and reverse lookups), task language. |
 | `shared/checklists/` | Domain checklists read by content marker: `db2.md`, `cics.md`, `mq.md`, `vsam.md`. |
 | `shared/templates/` | `Required next:` and finding formats used by every skill. |
@@ -81,6 +81,9 @@ Then, in Copilot Chat, switch to Agent mode and select `orchestrator`, or type o
    | `/plan-tests` | The change, plus the program, copybook or job under test, and optional `lang: en` or `lang: fr` | `test-planning`, then writes through `documentation-generation` | yes |
    | `/generate-documentation` | A subject, or the path to an existing `analysis-index.md` | the matching content skill to gather evidence, then `documentation-generation` | yes |
    | `/generate-ctd` | A subject, plus optional `in depth: <MEMBER>` and `lang: en` or `lang: fr` | the read-only skills to gather evidence, then `documentation-generation` | yes |
+| `/retro-start` | `app:`, `libraries:`, optional `documents:`, `Document use:`, `Document language:`, `lang:` | `trace-dependencies` (inventory pass), then `documentation-generation` | yes |
+| `/retro-continue` | `app:`, optional `phase=` and `batches=` | the skill of the current phase, then `documentation-generation` | yes |
+| `/retro-status` | `app:` | none; reads `retro/<APP>/` | no |
 | `/consolidate-documents` | The documents folder, `app: <APP>`, `Document language: fr`, `Document use: guide`, optional `Document roles:` and `lang:` | `knowledge-consolidation`, then `documentation-generation` | yes |
 
    An empty prompt, or one naming more than one artifact, gets exactly one question back. To work in French, state `Task language: French` in the request or append `lang: fr` to the argument; unstated means English and the language is never guessed from the wording of the request.

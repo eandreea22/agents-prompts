@@ -13,11 +13,16 @@ Brief: <one to three lines, from the source; no business intent beyond comments,
 | E-B007-012 | STKUPD01 | CALL-static | STKVAL01 | - | 34 | Resolved | Confirmed (95) |
 ```
 
+- The columns are those of `shared/templates/retro-code-rows.md`; the block above leaves out the File column because the header line names the file, and the writer adds it when it renders `edges/B<nnn>.md`.
 - Edge ID `E-B<batch>-<nnn>`: three digits, continuing across the members of a batch, never reused. A batch redone keeps its batch number and overwrites its file, so IDs restart inside it; a batch file with no entry in the batch log is redone, never appended to.
 - From: the member for COBOL, copybook and DDL; `JOB/STEP[/DD]` for JCL; `PROC/PSTEP[/DD]` for a PROC; the object name for DDL.
 - Line is the line in the member's own file. The qualifier is free text; keep step, DD, DISP, generation, section, `REPLACING` pattern or the variable that set a dynamic target.
 - Label: `Confirmed` when the statement was read; `Inference` with a score for anything derived, such as `DISP=OLD` or a dynamic call with two candidates.
 - A repeated edge with the same (From, Edge, To, Qualifier) collapses to its first line plus `+n`.
+
+## Inventory pass (B1)
+
+Read only the first about 40 lines of each member, type it by content, and return Member, Type, Library, Canonical file and Other copies; no edges and no brief. A subagent takes about 50 members. Duplicates follow the rule below.
 
 ## Typing by content
 
@@ -25,7 +30,8 @@ JOB (`//name JOB`), PROC (`PROC` and `PEND`), JCL include (DD statements only), 
 
 ## Size limits
 
-- A batch holds at most about 6,000 source lines (roughly 8 to 10 COBOL programs, 15 to 20 JCL members or 25 to 30 copybooks) and returns at most about 300 rows. Without subagents, halve it.
+- Close a batch at the first of three limits: about 6,000 source lines, about 40 members, or about 300 returned rows. Lines and members are known before the batch is read; rows are not (small JCL members average 4 to 5 rows each, so 300 rows is about 65 of them). A subagent that reaches 300 rows stops after the member it is on and returns the members it did not read, which become the next batch. Without subagents, halve all three.
+- Batch numbers are assigned in the order the batches are planned and never change; the members returned unread go to a new batch number, not into a finished one.
 - A member over about 1,500 lines is read in parts by division or section. Its edges keep the member's own line numbers, and the block says it was split. A member bigger than a batch is a batch of its own.
 
 ## Duplicates

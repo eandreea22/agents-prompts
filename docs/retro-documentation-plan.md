@@ -175,7 +175,7 @@ Case and diacritics are compared exactly.
 
 ## 8. Context budget
 
-- Subagent batch: <= ~6,000 source lines (about 8-10 COBOL programs, 15-20 JCL/PROC members or 25-30 copybooks); returns <= ~300 rows.
+- Subagent batch: closed at the first of ~6,000 source lines, ~40 members or ~300 returned rows. The scale test (a 247-member clone of the sample, 4,797 lines) showed the line limit alone allows 980 rows in one batch, so the row and member limits are what bind for small members; a subagent that reaches 300 rows returns the unread members as a new batch.
 - Main agent: about 3 batches per `/retro-continue`; start a new chat every ~3 runs (no dependency on chat history).
 - Without `runSubagent`: halve the batch, 1 batch per call.
 - 300 members: about 25 extraction batches, about 9 runs for Phase 2, about 25 runs in total. These figures are for the code phases only.

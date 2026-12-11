@@ -7,7 +7,7 @@ description: "Use when the user points at a folder of application documents (CTD
 
 ## Purpose
 
-Turn a folder of badly organised application documents into well-organised information that is traceable to its sources, then check that the result is faithful. Three phases: intake (catalogue and relations), consolidation (one group at a time), check (faithfulness).
+Turn a folder of badly organised application documents into well-organised information that is traceable to its sources, then check that the result is faithful. Four phases: intake (catalogue and relations), consolidation (one group at a time), check (faithfulness), and compare (documents against code, in the retro code phases).
 Read-only: answers in chat and writes no files. The source documents are never moved, renamed or edited.
 
 ## Inputs
@@ -20,13 +20,14 @@ Read-only: answers in chat and writes no files. The source documents are never m
 
 ## Steps
 
-1. **Pick the phase** from the request: intake, consolidate `<group>`, or check `<group>`. Unclear: ask which.
+1. **Pick the phase** from the request: intake, consolidate `<group>`, check `<group>`, or compare. Unclear: ask which.
 2. **Intake.** List the folder. Per document read the first 60 lines and the headings. Read `.github/skills/knowledge-consolidation/references/document-relations.md` and give each document a type, a development, relations to the others, a group and a status.
 3. A file that is not Markdown or plain text is `Not analyzed`: ask for a conversion and claim nothing about its content. A document that is a CTD is `Needs confirmation`. A relation that is guessed raises a `Q-nn`; it is never decided silently.
 4. **Consolidate** one group, selected documents only. Read `.github/skills/knowledge-consolidation/references/consolidation-rules.md`. Read the parts of a group in order as one document. Return topics and entries in the shape of `shared/templates/consolidation-rows.md`.
-5. **Check** one group. Read `.github/skills/knowledge-consolidation/references/faithfulness-checks.md`, run checks 1 to 5, and re-read each cited line before recording a hit.
-6. A member named in a document but absent from the workspace is a `Required next:` item. A document creates no inventory row and no dependency.
-7. Label every statement per `shared/references/evidence-rules.md`: a document or a user statement is Inference at most.
+5. **Compare.** Read `.github/skills/knowledge-consolidation/references/document-code-compare.md` and compare the consolidated entries that name a member with the stored edges and the cited code lines.
+6. **Check** one group. Read `.github/skills/knowledge-consolidation/references/faithfulness-checks.md`, run checks 1 to 5, and re-read each cited line before recording a hit.
+7. A member named in a document but absent from the workspace is a `Required next:` item. A document creates no inventory row and no dependency.
+8. Label every statement per `shared/references/evidence-rules.md`: a document or a user statement is Inference at most.
 
 ## Stop and ask points
 
@@ -52,6 +53,7 @@ Read on demand:
 - `.github/skills/knowledge-consolidation/references/document-relations.md` - intake.
 - `.github/skills/knowledge-consolidation/references/consolidation-rules.md` - consolidation.
 - `.github/skills/knowledge-consolidation/references/faithfulness-checks.md` - check.
+- `.github/skills/knowledge-consolidation/references/document-code-compare.md` - compare.
 - `.github/skills/knowledge-consolidation/examples/example-01-french-ctd-parts.md` - worked example.
 - `shared/templates/consolidation-rows.md` - row and file shapes.
 - `shared/references/evidence-rules.md`

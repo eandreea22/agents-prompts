@@ -1,6 +1,6 @@
 ---
 name: documentation-generation
-description: "Use only when the user explicitly asks to create, write, save, update or revalidate analysis files: analysis-index.md, programs/<MEMBER>.md, copybooks/<MEMBER>.md, jobs/<JOB>.md, impact.md, traceability.md, a project set (01-06), ctd.md (a CTD, the technical design document), the tests/ files (test-plan.md, test-cases.md, test-data.md, io-validation.md), or a document set under retro/<APP>/ (documents-index.md, consolidated/, consolidation-check.md), for example via /generate-documentation, /impact-analysis, /generate-ctd, /plan-tests or /consolidate-documents. Also use on 'Confirm rule <ID>' or 'Reject rule <ID>', which appends that one entry to the JCL rules store. The only skill that writes files. Do not use for analysis or questions answered in chat (use cobol-analysis, copybook-analysis, jcl-analysis or impact-analysis), to decide which tests to run (use test-planning), or to organise or check a folder of documents (use knowledge-consolidation)."
+description: "Use only when the user explicitly asks to create, write, save, update or revalidate analysis files: analysis-index.md, programs/, copybooks/, jobs/, impact.md, traceability.md, a project set (01-06), ctd.md (a CTD, the technical design document), the tests/ files, or a retro set under retro/<APP>/ (documents, inventory, edges, reverse index, member pages, flows), for example via /generate-documentation, /impact-analysis, /generate-ctd, /plan-tests, /consolidate-documents or /retro-start. Also use on 'Confirm rule <ID>' or 'Reject rule <ID>', which appends that one entry to the JCL rules store. The only skill that writes files. Do not use for analysis answered in chat (use cobol-analysis, copybook-analysis, jcl-analysis or impact-analysis), to decide which tests to run (use test-planning), to organise documents (use knowledge-consolidation), or to extract or invert dependencies (use trace-dependencies)."
 ---
 
 # Skill: documentation-generation
@@ -29,6 +29,7 @@ Read `shared/references/workspace-inputs.md` for where sources live and how to r
    - JCL job or PROC: `.github/skills/jcl-analysis/SKILL.md`
    - Impact, callers, users: `.github/skills/impact-analysis/SKILL.md`
    - Documents: `.github/skills/knowledge-consolidation/SKILL.md`
+   - Edges of many members, reverse index: `.github/skills/trace-dependencies/SKILL.md`
 3. **Resolve the output root.** Read `.github/skills/documentation-generation/references/output-structure.md`. Write only inside the output root; never into source folders or `.github/`.
 
    **Rule branch, the one exception.** On `Confirm rule <ID>` or `Reject rule <ID>` the target is exactly one file, `.github/skills/jcl-analysis/references/jcl-local-rules.md`, and there is no output root, no index and no version-history entry. Read `shared/references/jcl-rule-proposals.md` first, then:
@@ -50,7 +51,7 @@ Read `shared/references/workspace-inputs.md` for where sources live and how to r
    - `.github/skills/documentation-generation/templates/test-case.template.md` - for `tests/test-cases.md`; `Actual result` and `Status` stay empty
    - `.github/skills/documentation-generation/templates/test-data-prep.template.md` - for `tests/test-data.md`
    - `.github/skills/documentation-generation/templates/io-validation.template.md` - for `tests/io-validation.md`
-   - `shared/templates/consolidation-rows.md` - for every file of a retro set
+   - `shared/templates/consolidation-rows.md` and `shared/templates/retro-code-rows.md` - for every file of a retro set
 6. **Cite.** Read `.github/skills/documentation-generation/references/provenance.md` for the Sources table and citations. Render findings per `shared/templates/finding-format.md` and gaps per `shared/templates/required-next-format.md`.
 7. **Register** every file created or updated in the index Files section.
 8. **Append one Version history entry** to the index. Never rewrite earlier entries.

@@ -39,6 +39,8 @@ A request reaches the orchestrator (directly or through a prompt). The orchestra
 | `/plan-tests` | `test-planning` derives the plan, then `documentation-generation` writes under `tests/` | yes |
 | `/generate-documentation` | `documentation-generation`; content skills re-validate | yes |
 | `/generate-ctd` | the read-only skills gather evidence, then `documentation-generation` writes `ctd.md` | yes |
+| `/retro-start`, `/retro-continue` | `trace-dependencies` (and `knowledge-consolidation` for the document phases), then `documentation-generation` writes under `retro/<APP>/` | yes |
+| `/retro-status` | none: reads `retro/<APP>/` and reports | no |
 | `/consolidate-documents` | `knowledge-consolidation` organises a folder of documents, then `documentation-generation` writes the set under `retro/<APP>/` | yes |
 
 Each prompt selects `agent: orchestrator`. Confirmed ([research](docs/research.md#context-references-and-markdown-links-eager-link-finding)): Markdown links in a prompt file are attached eagerly, so a prompt links at most one `SKILL.md` and names others as backticked paths.
@@ -82,11 +84,12 @@ Contract: frontmatter `name` (= folder) and `description` only; description "Use
 | `cobol-analysis` | read-only | `cobol-rules.md`, `call-resolution.md`; `shared/checklists/{db2,cics,mq,vsam}.md` by marker; `shared/references/edge-types.md` |
 | `copybook-analysis` | read-only | `layout-rules.md`; the COPY and nested-COPY part of `shared/references/edge-types.md` |
 | `jcl-analysis` | read-only | `jcl-rules.md`, `dataset-tracking.md`, `condition-handling.md`; `shared/checklists/vsam.md` for IDCAMS |
+| `trace-dependencies` | read-only | `batch-extraction.md`, `jcl-symbolics-utilities.md`, `graph-assembly.md` (batch mode only); `shared/references/edge-types.md`; `shared/templates/retro-code-rows.md` |
 | `impact-analysis` | read-only | `impact-classes.md`, `dependency-trace.md` (chain only); "Reverse lookups" of `shared/references/dependency-search.md`; `shared/references/edge-types.md`; `shared/templates/finding-format.md` |
 | `test-planning` | read-only | `test-scenarios.md`, `test-data-rules.md`; what `impact-analysis` established for dependencies, never re-derived here |
 | `documentation-generation` | writer | `output-structure.md`, `provenance.md`, `templates/*.template.md`, `shared/templates/finding-format.md`; `references/ctd-rules.md` and `templates/ctd.template.md` only for `Set type: ctd`; the four test templates only when test planning produced content |
 
-All seven also reference `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`. The task language rule is in `.github/copilot-instructions.md`, so it reaches every skill; `shared/references/language.md` (what is written in the selected language, what stays English, and the glossary) is referenced by `documentation-generation`, which writes the prose.
+All eight also reference `shared/references/evidence-rules.md`, `shared/references/no-fabrication.md`, `shared/references/workspace-inputs.md` and `shared/templates/required-next-format.md`. The task language rule is in `.github/copilot-instructions.md`, so it reaches every skill; `shared/references/language.md` (what is written in the selected language, what stays English, and the glossary) is referenced by `documentation-generation`, which writes the prose.
 
 ## Layer 4 - references
 

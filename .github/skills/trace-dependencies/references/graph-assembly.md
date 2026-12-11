@@ -5,7 +5,8 @@ Read when inverting stored edges or deriving links. Input is the stored forward 
 ## Reverse index
 
 - Invert each forward row: key by `To`, keep `Edge`, `From`, `Qualifier` and the edge ID. Every reverse row inverts exactly one forward row; a reverse row with no forward row is a defect.
-- Shard by target type: programs, copybooks, procs and includes, datasets, tables, queues and CICS, control cards. Split a shard by first letter above about 300 rows.
+- Split a shard by first letter above about 300 rows.
+- Shard by the edge: `programs` (EXEC-PGM, RUN-PROGRAM, CALL-static, CALL-dynamic, CICS-LINK, CICS-XCTL), `copybooks` (COPY, COPY-REPLACING, SQL-INCLUDE), `procs-includes` (EXEC-PROC, JCL-INCLUDE, PROC-DD-override), `datasets` (DSN-read, DSN-write, DSN-readwrite, DSN-temp, STEPLIB-JOBLIB, JCLLIB-ORDER, IDCAMS-DEFINE, IDCAMS-DELETE, SELECT-ASSIGN, SORT-USING-GIVING), `tables` (TABLE-read, TABLE-write, DCLGEN-DECLARES, DDL-*, USES-PLAN), `queues-cics` (QUEUE-*, CICS-FILE, CICS-TSQ, CICS-TDQ, CICS-MAP, CICS-RETURN-TRANSID), `ctlcards` (CTL-CARD). `STEP-NEXT` is control flow inside one job and has no reverse row.
 - A target with no row has no referencer in the workspace; outside the workspace it is Unknown. Never write "unused".
 - A dynamic call with several candidates is listed under each candidate, Inference.
 - Resolve a `SELECT ... ASSIGN` to a job DD here, not in extraction: match the program's DD name to the DD of the step that runs it, through `EXEC PGM=` or `RUN PROGRAM`.

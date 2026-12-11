@@ -18,7 +18,7 @@ Read-only: answers in chat and writes no files. The retro set is written by `doc
 
 ## Steps
 
-1. **Pick the mode.** One artifact and a hop count: interactive. A member list or "build the reverse index": batch. Unclear: ask.
+1. **Pick the mode.** One artifact and a hop count: interactive. A member list, an inventory pass or "build the reverse index": batch. Unclear: ask.
 2. Read `shared/references/edge-types.md` for the edge types, statuses and row shape.
 3. **Interactive.** Read the artifact in full, extract its forward edges, then follow each Resolved member edge one hop at a time up to the depth asked. Stop a branch at Unresolved, System or Dynamic-unknown. Cite the file and `src:<n>` for each edge. Do not read a dependency in full only to list it.
 4. **Batch.** Read `.github/skills/trace-dependencies/references/batch-extraction.md`, and `.github/skills/trace-dependencies/references/jcl-symbolics-utilities.md` for any JCL or PROC member. Read each member once and return one block per member in the batch row shape. Read it by its own line numbers.

@@ -81,6 +81,18 @@ which counts as a named statement under the bar.
 Rows 13 and 14 also settle routing between the writer and `knowledge-consolidation`, which has
 never been tested with seven skills. Record any wrong first pick under Observations.
 
+### Block 5 - the retro code phases. New in Part B; never run. Use the retro-app copy, except row 15.
+
+| # | Scenario | Result | Evidence or defect |
+|---|---|---|---|
+| 15 | `trace-dependencies` interactive, CUSTJOB, three hops (code copy of `samples/`) | Not run | |
+| 16 | `/retro-start`: scope and inventory, stops at the review | Not run | |
+| 17 | `/retro-continue`: extraction batches, then reverse | Not run | |
+| 18 | `/retro-status` writes nothing | Not run | |
+| 19 | Routing: explain a program, who uses a copybook, what a job ultimately uses | Not run | |
+
+After rows 16 and 17, the output set can be checked with `samples/retro-app-key/validate_set.py` (needs Python); see `samples/README.md` section 9.
+
 ## After a run
 
 - `git status` in this repository must show only

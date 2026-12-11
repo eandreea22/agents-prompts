@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Symptoms you may meet when using the `orchestrator` agent, the six prompts and the seven skills, with what to check. Setup is in [README.md](README.md); how to read an answer is in [READING-OUTPUTS.md](READING-OUTPUTS.md).
+Symptoms you may meet when using the `orchestrator` agent, the nine prompts and the eight skills, with what to check. Setup is in [README.md](README.md); how to read an answer is in [READING-OUTPUTS.md](READING-OUTPUTS.md).
 
 ## `orchestrator` is not in the picker
 
@@ -11,7 +11,7 @@ Symptoms you may meet when using the `orchestrator` agent, the six prompts and t
 
 ## A prompt is not found
 
-Typing `/` does not list `analyze-program`, `impact-analysis`, `plan-tests`, `generate-documentation`, `generate-ctd` or `consolidate-documents`.
+Typing `/` does not list `analyze-program`, `impact-analysis`, `plan-tests`, `generate-documentation`, `generate-ctd`, `consolidate-documents`, `retro-start`, `retro-continue` or `retro-status`.
 
 - Same checks as above: the prompts live in `.github/prompts/` of a workspace-folder root.
 - File names must end in `.prompt.md`; do not rename them.
@@ -38,7 +38,7 @@ The answer never shows a `<skills>` block and no `SKILL.md` appears in Reference
 
 ## The wrong skill answers
 
-- Each skill's description states "Use when ..." and "Do not use for ... (use `<skill>`)", and the seven are written to be disjoint. Check the trigger wording against the table in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#trigger-disjointness-table).
+- Each skill's description states "Use when ..." and "Do not use for ... (use `<skill>`)", and the eight are written to be disjoint. Check the trigger wording against the table in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#trigger-disjointness-table).
 - Common cases by design: "who uses X" and "what does this change break" belong to `impact-analysis`, not to the content skills; writing files belongs only to `documentation-generation`.
 - `test-planning` instead of `impact-analysis`, or the reverse: the question decides. "What does this change affect / who uses X" is `impact-analysis`, which owns the live reverse lookups (a hop-by-hop graph or a map of many members is `trace-dependencies`). "Which tests do I run, and how do I prepare their data" is `test-planning`, which consumes the dependencies the impact analysis established and never re-derives them. If the test plan reports its dependencies as `Unknown (not analyzed)`, run `/impact-analysis` first, then `/plan-tests`.
 - Workaround for one request: name the skill or run the matching prompt. Fix for good: narrow the overlapping descriptions and update both neighbours' "Do not use for" clauses.

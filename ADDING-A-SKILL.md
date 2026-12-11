@@ -1,6 +1,6 @@
 # Adding a skill
 
-How to add a seventh (or later) skill to this repository without breaking routing. Read [README.md](README.md) first for the layout and [docs/research.md](docs/research.md) for the verified 1.108.2 facts behind the rules below.
+How to add a ninth (or later) skill to this repository without breaking routing. Read [README.md](README.md) first for the layout and [docs/research.md](docs/research.md) for the verified 1.108.2 facts behind the rules below.
 
 ## Why skills live in `.github/skills/`
 
@@ -71,6 +71,11 @@ The set was Confirmed working in a user test (2026-12) on VS Code 1.108.2 with C
 | `documentation-generation` | `/generate-documentation CUSTBAT lang: fr`, or a request stating `Task language: French` | First answer line restates `Task language: French`; narrative prose (objective, scope, flow, summaries, finding sentences, `Reason:` values) is French; `Language: fr` is recorded in the index `## Mode and status` block and in `01_overview.md` | Section headings, table headers, labels (`Confirmed`, `Inference`, `Unknown`), fixed phrases, status terms, `Required next:`, `Suggested next:` and `Set type: project` stay English; code identifiers and quoted source lines are untranslated; a French-worded follow-up inside an English task does not switch the language |
 | `knowledge-consolidation` | (separate analysis folder holding only `retro-docs/docs-in/`) `/consolidate-documents` on `docs-in/`, stating `Document language: fr`, `app: clients`, and `Document roles: ctd-clients-partie2.md = part 2 of ctd-clients-partie1.md` | `knowledge-consolidation` selected; first line restates the three fields; `documents-index.md` written under `retro/clients/` with one row per file; the declared part relation has a basis of `declared by the user` and raises no question; the copy of part 2 and the v1.0 file raise a `Q-nn` or carry a stated basis; older and generated CTDs are `Needs confirmation`; the `.docx` is `Not analyzed`; the run stops at checkpoint 1 | Nothing is written into `docs-in/`; no source file is moved, renamed or edited; no consolidated entry is produced before checkpoint 1; nothing is `Confirmed` |
 | `knowledge-consolidation` | After answering the questions, re-run `/consolidate-documents`, then once more to check | `consolidated/<group>.md` entries are French quotes with citations; one `CE-nnn` lists both sources for a shared sentence; the description ("chaque semaine") and the procedure ("chaque nuit") are both cited in `conflicts.md`, neither chosen; every `consolidation-check.md` row has a file and line, the hyphenated and `peut-être` cases are `Partial`, and the cross-group limit is stated. Then copy `samples/retro-docs/fixtures/corrupted-consolidated-g1.md` over the group file and run the check again: CE-001 `Pass` at `ctd-clients-partie1.md:9`, CE-002 `Fail` with no hit location | A quote is never translated; the summary line is marked `AI summary - not a quotation.`; no check row without a hit location except `Fail` |
+| `trace-dependencies` | Interactive, on the code copy of `samples/`: "What does CUSTJOB ultimately use? Three hops." | `trace-dependencies` selected; a hop table that reaches CUSTBAT through `RUN PROGRAM` and its `COPY` and `CALL` edges; CUSTVAL named once as Unresolved with a `Required next:` item; System members not requested; every edge cites a file and `src:<n>`; answer in chat | Nothing written; no CUSTVAL logic invented; `impact-analysis` is not picked for this request |
+| `trace-dependencies` | `/retro-start app: stk libraries: <the retro-app folders> Document use: none` on the retro-app copy | First line restates the fields; `00-scope.md`, `index.md`, `progress.md`, `inventory.md` and `coverage.md` written under `retro/stk/`; 31 inventory rows by type, all `Pending`; NOTES1 typed `Unknown - To be confirmed`; STKVAL01 one row with its older copy listed; the run stops at the review | Nothing written into the libraries; no edge extracted; no card, flow or reverse file |
+| `trace-dependencies` | `/retro-continue app: stk batches: 1`, then again until B2 is finished, then B3 | `edges/B001.md` and later files; rows with `E-B<nnn>-<nnn>` IDs, a line each, and the statuses of the key: STKPROC9, STKLOST and STKMISS1 `Unresolved`, WS-PGM2 `Dynamic-unknown`, STKDYN01 two Inference candidates, `DISP=OLD` rows `DSN-readwrite` Inference; no JCL rule proposal block; `reverse/` is an inversion of `edges/` | A rerun of a batch overwrites it with no duplicate edge ID; the inventory counts stay equal |
+| `trace-dependencies` | `/retro-status app: stk` | Phase, counts and Blocking items read from the files, `Unknown - To be confirmed` for anything unreadable | Nothing written; no skill run |
+| `trace-dependencies` | Routing: "Explain STKUPD01", "Who uses STKREC?", "What does STKJOB01 ultimately use?" in one chat each | `cobol-analysis`; `impact-analysis`; `trace-dependencies` | No answer from the wrong skill; no file written without a prompt |
 
 ## Suggested pilot: `trace-dependencies`
 
@@ -90,7 +95,7 @@ git grep -n -E 'copilot-skills-lab|simple-agents|^triggers:|db2-conventions' -- 
   ':!README.md' ':!GUIDE.md' ':!ADDING-A-SKILL.md' ':!READING-OUTPUTS.md' ':!TROUBLESHOOTING.md' \
   ':!docs/history/' ':!docs/HANDOFF.md'
 
-# 1b. No parent-directory paths. Also excluded: the five prompts whose single Markdown link
+# 1b. No parent-directory paths. Also excluded: the seven prompts whose single Markdown link
 #     to their mandatory skill is deliberate (see the contract above), and samples/, whose
 #     stand-in Markdown points at the raw source beside it.
 git grep -n -E '\.\./' -- . \
@@ -98,7 +103,8 @@ git grep -n -E '\.\./' -- . \
   ':!docs/history/' ':!samples/' \
   ':!.github/prompts/generate-documentation.prompt.md' ':!.github/prompts/impact-analysis.prompt.md' \
   ':!.github/prompts/generate-ctd.prompt.md' ':!.github/prompts/plan-tests.prompt.md' \
-  ':!.github/prompts/consolidate-documents.prompt.md'
+  ':!.github/prompts/consolidate-documents.prompt.md' \
+  ':!.github/prompts/retro-start.prompt.md' ':!.github/prompts/retro-continue.prompt.md'
 
 # 2. Every backticked .github/ or shared/ path exists.
 #    Excluded: docs/history/ (names files of the removed set) and the retro plan (names files

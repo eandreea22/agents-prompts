@@ -1,0 +1,32 @@
+# Hand-written one-line briefs for the golden set. member | brief (read from the source and its comments; comments are Inference)
+STKJOB01 | Nightly stock load: creates a work file, runs the report PROC, sorts the transactions, updates DB2 and the master through STKUPD01, and copies the history. A comment says nightly.
+STKJOB02 | Formats the sorted transactions into a new daily generation with STKFMT01 and copies it.
+STKJOB03 | Runs STKRPT01 to write the weekly report from the current generation, then calls a PROC that is not in the workspace. A comment says weekly (Sunday).
+STKJOB04 | One-off IDCAMS definitions of the daily GDG and the master KSDS cluster.
+STKJOB05 | Runs the MQ program STKMQ01, then the large program STKBIG01.
+STKJOB06 | Runs STKSUBX1 against the current daily generation.
+STKJOB07 | Runs the staging PROC with one DD overridden, then STKDYN01 if the PROC step returned 0.
+STKPROC1 | PROC with symbolic HLQ (default SYN.STK) and ENV (default TEST) that runs STKRPT01 on the current daily generation.
+STKPROC2 | PROC that runs STKFMT01 over the sorted transactions into a staging dataset.
+STKINC01 | JCL include holding one JOBLIB DD for the stock load library.
+SORTCARD | Sort control card: sorts on the first ten characters ascending.
+REPROCRD | IDCAMS control card: REPRO from INFILE to OUTFILE.
+STKUPD01 | Applies sorted stock transactions to the VSAM master and to DB2 (updates STK.ITEM, inserts into STK.MOVEMENT), calling STKVAL01 for each record.
+STKVAL01 | Validates one stock record; flags a negative quantity. Two copies exist and differ.
+STKRPT01 | Reads the daily generation and writes the report; calls one sub-program by a variable with a visible value and one with none.
+STKFMT01 | Sorts the transactions into the daily file with a COBOL SORT.
+STKCICS1 | CICS enquiry screen: receives a map, links to STKINQ01, writes a TS queue, sends the map and returns to the transaction.
+STKINQ01 | CICS program that reads a file and selects from STK.ITEM for the enquiry.
+STKMQ01 | Reads a message from one queue and puts it on another.
+STKDYN01 | Chooses between STKFMT01 and STKVAL01 at run time from a mode flag.
+STKSUBX1 | Calls one sub-program, STKMISS1, which is not in the workspace.
+STKBIG01 | Deliberately oversize program of 1,627 lines; calls STKVAL01 at line 1023 and selects from STK.ITEM at line 1621.
+STKREC | Stock record layout; copies STKDATE.
+STKDATE | Date area of year, month and day.
+STKCONST | Stock constants: maximum quantity and return codes.
+STKTMPL | Work-area template with a replaceable prefix.
+STKMQMSG | Stock queue message layout.
+STKDCL | DCLGEN of the table STK.ITEM with its host variables.
+STKDDL | DDL for STK.ITEM, STK.MOVEMENT, the index STK.IXITEM and the view STK.VITEM.
+STKMAP1 | BMS map for the stock enquiry screen.
+NOTES1 | Free text with no code markers; type to be confirmed.
