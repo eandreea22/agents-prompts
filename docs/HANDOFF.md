@@ -54,6 +54,8 @@ Commits on `restructure/skills-only`, oldest first:
 20. `dd69d1e` WP1b, the edge types the existing skills produce
 21. `3b07cf5` the retro-app sample, its hand-written key and an independent oracle
 22. `05d56b4` the `trace-dependencies` skill and the split of reverse-lookup ownership
+23. `a35362b` the retro prompts, Part B file shapes, compare phase and golden set
+24. `c52305c` review fixes: label wording, validator coupling, hand-typed citations
 
 This list is always at most one commit behind: the commit that last edited it cannot name itself, and `git log origin/main..HEAD` is the authority. Pushed: everything through `a62300b`. **Local only, not pushed:** any later commit, Part A among them; run `git log origin/restructure/skills-only..HEAD` for the exact list. Every push waits for the user's explicit approval, as it always has; a commit on this branch is covered by the user's standing instruction that work done here is committed on `restructure/skills-only`.
 
