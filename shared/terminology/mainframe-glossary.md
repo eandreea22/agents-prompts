@@ -90,7 +90,7 @@ Short definitions of mainframe and workspace terms used across skills. Reference
 
 ## Project-set IDs and states
 
-- **IDs:** `REQ-nn` (requirement; `REQ-01` is the change itself), `Q-nn` (open question), `TSK-nn` (task), `ANO-nnn` (anomaly; reserved in the convention — no skill in this repository writes an anomaly register). Never renumbered, never reused, never deleted.
+- **IDs:** `REQ-nn` (requirement; `REQ-01` is the change itself), `Q-nn` (open question), `TSK-nn` (task), `ANO-nnn` (anomaly; reserved in the convention — no skill in this repository writes an anomaly register). A retro document set adds `DOC-nn` (document), `CE-nnn` (consolidated entry) and `CON-nn` (disagreement between documents). Never renumbered, never reused, never deleted.
 - **`Q-nn`** — an open question. Its number is never renumbered and never reused: a new question takes the next free number, never that of a resolved one. When the question is answered or becomes obsolete it is not deleted; the whole item moves verbatim out of the open register into `resolved-questions.md`. Format in `shared/templates/required-next-format.md`.
 - **Phase:** `Analysis`, `Development`, `Testing`, `Closed`.
 - **Anomaly status:** `New` -> `Analyzing` -> `Fix proposed` -> `Awaiting retest` -> `Closed`; any status -> `Rejected` with a reason.

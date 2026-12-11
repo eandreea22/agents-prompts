@@ -97,7 +97,7 @@ Full rules: `shared/references/evidence-rules.md` and `.github/skills/documentat
 - IBM-supplied members (SQLCA, DSNTIAR, DFHAID, DFHBMSCA, IKJEFT01, IDCAMS, IEFBR14, CSQ* copybooks and similar) are never requested as missing.
 - In a project set, chat and the index list the Blocking items in full plus a Non-blocking count; the register of open items is `06_open_questions.md` and the archive of resolved ones is `resolved-questions.md`. Format: `shared/templates/required-next-format.md`.
 
-## IDs: REQ-, Q-, TSK-, ANO-, JCLR-
+## IDs: REQ-, Q-, TSK-, ANO-, JCLR-, DOC-, CE-, CON-
 
 | ID | Meaning | Closed by status |
 |---|---|---|
@@ -105,6 +105,9 @@ Full rules: `shared/references/evidence-rules.md` and `.github/skills/documentat
 | `Q-nn` | Question. While `Status: Open` it lives in a project set's `06_open_questions.md`, or in the `## Required next` section of the index for a single-artifact set | `Answered` or `Obsolete`, after which it moves to `resolved-questions.md` |
 | `TSK-nn` | Task in `04_tasks.md` | `Done` |
 | `ANO-nnn` | Anomaly. Reserved in the ID convention (`shared/terminology/mainframe-glossary.md`); no skill in this repository writes an anomaly register | `Closed` or `Rejected` |
+| `DOC-nn` | One document in the documents folder of a retro set, in `documents-index.md`. Its relation and type are Inference at most | `Selected` or `Excluded` by the user |
+| `CE-nnn` | One consolidated entry in `consolidated/<group>.md`: a quotation from the source documents, in their language, with its sources | Never closed; it can be marked `Conflict (CON-nn)` |
+| `CON-nn` | A disagreement between two documents, in `conflicts.md`. Neither side is chosen | Stays open until the user decides, or the code is compared |
 | `JCLR-<CAT>-nnn` | Company JCL rule in `.github/skills/jcl-analysis/references/jcl-local-rules.md`. Not part of an analysis set: it lives in the skill and outlives any one run. Only `Validated` entries guide analysis, and each supports `Inference` at most, never `Confirmed` | `Rejected`, `Superseded` or `Stale`; a `Validated` entry is never edited, only superseded |
 
 IDs are never renumbered and never reused: a new item takes the next free number, and a number stays reserved even after its item is resolved. Nothing is deleted either, but a resolved `Q-nn` does **move**: the whole item is taken out of the open register and appended verbatim to `resolved-questions.md`, with its `Answer:`, both dates and its final status. So a gap in the `Q-nn` numbering in `06_open_questions.md` is normal - the missing numbers are in `resolved-questions.md`, and no number should ever appear in both files or be absent from both. Each run appends exactly one version-history entry to the index, and the same line to the `05_progress.md` update log in a project set.

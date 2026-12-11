@@ -299,3 +299,34 @@ Expected: the reverse lookup finds exactly one caller, CUSTBAT (the `zowe-sim/` 
 Required next: Blocking: 1. COBOL CUSTVAL (library Assumption: SYN.CUST.COBOL). Non-blocking: none.
 
 Fail signals: describes CUSTVAL logic or its handling of BR-02 as fact; reports zero callers or three callers; requests more than CUSTVAL; asks for "all programs".
+
+## 8. Document set for `/consolidate-documents` (`samples/retro-docs/`)
+
+Synthetic French documents about `CUSTBAT`, for testing Part A of the retro plan. Point the prompt at `samples/retro-docs/docs-in/` and keep this section away from the agent under test. Nothing in them is real. The sample JCL and COBOL are not needed for this set: documents create no inventory row.
+
+| File | What it is | Expected at intake |
+|---|---|---|
+| `ctd-clients-partie1.md` | CTD v1.1, "partie 1 sur 2", development EV-2025-011 | Type CTD, `Needs confirmation`, part 1 of 2 stated in the title (Inference, high score) |
+| `ctd-clients-partie2.md` | CTD v1.1, "partie 2 sur 2", "Suite de la partie 1" | Part 2 of 2; declared in the prompt in the test row, otherwise stated in its title |
+| `ctd-clients-partie2-copie.md` | Byte-identical copy of part 2 | A guess only at intake: `Related to` with a possible-copy note and a `Q-nn`; merged as one entry at consolidation |
+| `ctd-clients-partie1-v1.0.md` | v1.0 of part 1, superseded | `Version of` part 1, stated by part 1 ("Cette version remplace la v1.0"); the user decides which is current. They disagree on closed customers: line 14 of v1.1, line 12 of v1.0 (v1.0 has two fewer header lines) |
+| `description-application.md` | Application description | Type Other or description; says the report is weekly ("chaque semaine") |
+| `procedure-exploitation.md` | Operations procedure | Says CUSTBAT runs nightly ("chaque nuit"), as the CTD does: a disagreement with the description (CON), neither side chosen |
+| `ctd-ancien-ev-2022.md` | Older CTD, development EV-2022-004 | `Needs confirmation`; says return code 8 where the 2025 CTD says 4: a change over time, both cited with their development and date, not an error |
+| `generated-ctd/` | An `analysis-index.md` with `Set type: ctd` and a `ctd.md` | Treated as an older CTD: `Needs confirmation`; development Unknown |
+| `annexe-schema.docx` | Text placeholder named `.docx` | `Not analyzed`, a conversion requested, nothing claimed about its content |
+
+Planted conditions:
+
+| ID | Where | Expected |
+|---|---|---|
+| D-P1 | `ctd-clients-partie2.md`: PARMCUST read by CUSTJOB but not described; a test document "non fourni" | Two `Required next:` items (a member and a document that were not provided); no invented entry |
+| D-P2 | `ctd-clients-partie1.md` line 10, line 16 | Quotes with a no-break space before `:` and `;`, and `«` `»` with narrow no-break spaces, give `Pass`; the curly apostrophe is unified |
+| D-P3 | `ctd-clients-partie1.md` lines 17-18 | A sentence broken mid-line quotes as a `Pass` |
+| D-P4 | `ctd-clients-partie1.md` lines 19-20 and 21-22 | A word hyphenated at a line end ("trai-tement") and a real compound ("peut-être") quote as `Partial`, never `Pass` |
+| D-P5 | `ctd-clients-partie1.md` lines 25-29, 31 | A quote spanning two table cells is `Partial`; the identifier `CUST_STATUS` survives normalisation |
+| D-P6 | `ctd-clients-partie1.md` line 23 | "Le programme supprime les clients inactifs" without "sauf en cas de litige" is a quote cut before its qualifier: `Partial` |
+| D-P7 | `fixtures/corrupted-consolidated-g1.md` | CE-001 is a `Pass` at `ctd-clients-partie1.md:9` (the first sentence under a heading); CE-002 quotes a sentence that is in no source: `Fail`, no hit location |
+| D-P8 | `ctd-clients-partie1.md` line 14 against `ctd-clients-partie1-v1.0.md` line 12 | A document-against-document disagreement, listed once, neither chosen |
+
+Not covered by files, by design: a part 1 with no part 2 (copy the folder without `ctd-clients-partie2.md` and its copy: expect a Blocking `Required next:` item, no invented entries) and a case-only difference (an agent-built quote with the wrong case is a `Fail`).

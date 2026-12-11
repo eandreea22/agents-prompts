@@ -35,7 +35,7 @@ Fill this once per run session; a result is meaningless without it.
 
 ## Results
 
-Row numbers follow `ADDING-A-SKILL.md#test-scenarios`, top to bottom.
+Row numbers follow `ADDING-A-SKILL.md#test-scenarios`, top to bottom. New rows are appended at the end so earlier numbers never change.
 
 ### Block 1 - read-only. Independent; a fresh chat each.
 
@@ -68,6 +68,16 @@ Row 11 producing **no** proposal is a `Pass`, not a `Fail`: the copy of `samples
 members, so the two-independent-members evidence bar may simply hold. Record it as
 `Pass` with "no candidate cleared the bar" and reach row 12 by stating a convention yourself,
 which counts as a named statement under the bar.
+
+### Block 4 - document consolidation. New in Part A; never run. Use `samples/retro-docs/docs-in/`, not the code samples.
+
+| # | Scenario | Result | Evidence or defect |
+|---|---|---|---|
+| 13 | `/consolidate-documents`: intake, stops at checkpoint 1 | Not run | |
+| 14 | After answering the questions: consolidation, then check | Not run | |
+
+Rows 13 and 14 also settle routing between the writer and `knowledge-consolidation`, which has
+never been tested with seven skills. Record any wrong first pick under Observations.
 
 ## After a run
 

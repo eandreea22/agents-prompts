@@ -32,7 +32,7 @@ If the content matches no marker, the type is `Unknown - To be confirmed`; ask t
 
 ## Documents
 
-- Project documents usually sit in a `documents/` folder; discover them by search, do not assume the folder.
+- Project documents usually sit in a `documents/` folder; discover them by search, do not assume the folder. For a retro set the user names the documents folder and it is never discovered by search; it is a source folder.
 - Read Markdown first (documents are converted to Markdown by an external converter), then plain text.
 - List any other format (for example `.docx`, `.pdf`, `.xlsx`) as `Unknown (not analyzed)` and ask for a Markdown conversion in `Required next:`.
 - A statement supported only by a document, comment, earlier analysis, or user statement is Inference at most.

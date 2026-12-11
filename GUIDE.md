@@ -42,7 +42,7 @@ Each conditional step names the reference it needs. A reviewer can read a `SKILL
 
 ### 2.5 Disjoint triggers
 
-Each description states "Use when ..." and "Do not use for ... (use <skill>)". The six descriptions are written to be disjoint (see the table in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#trigger-disjointness-table)). Reverse lookups ("who uses X") belong only to `impact-analysis`; writing files belongs only to `documentation-generation`.
+Each description states "Use when ..." and "Do not use for ... (use <skill>)". The seven descriptions are written to be disjoint (see the table in [ADDING-A-SKILL.md](ADDING-A-SKILL.md#trigger-disjointness-table)). Reverse lookups ("who uses X") belong only to `impact-analysis`; writing files belongs only to `documentation-generation`.
 
 ### 2.6 Write guard and no automatic chaining
 
@@ -143,7 +143,7 @@ Outputs keep the same shape, so analyses produced under the earlier set stay rea
 
 ### Monolithic agent -> thin orchestrator + skills
 
-The earlier `cobol-analyst` agent carried the whole workflow in one file. This set splits it into an orchestrator (router + rules) and six skills. Only the chosen skill is read.
+The earlier `cobol-analyst` agent carried the whole workflow in one file. This set splits it into an orchestrator (router + rules) and seven skills. Only the chosen skill is read.
 
 ### Rules in always-on instruction files -> rules read on demand
 
@@ -155,7 +155,7 @@ The earlier set attached `db2`, `cics`, `mq`, `vsam` instructions by `applyTo` p
 
 ### Prompts carry workflow steps -> prompts carry routing and the write declaration
 
-The five prompts here name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
+The six prompts here name the entry skill and state `Writes files: yes|no`. The workflow lives in skills.
 
 ### Language detected from the request -> a stated task language
 

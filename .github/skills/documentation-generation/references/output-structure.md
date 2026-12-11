@@ -10,7 +10,7 @@ Three steps, in order. The first match wins.
 2. **An existing `analysis-index.md` whose title or request matches the current subject.** Search `**/analysis-index.md` across the workspace. If one matches, update in place. If several match, list the candidates and ask the user which to use.
 3. **Fallback.** `analysis/<slug>/` at the root of the workspace folder that holds the analyzed sources (or the folder with `documents/`, if present). `<slug>` is the change id in lowercase kebab-case if given, otherwise the program/job name, otherwise a short topic slug.
 
-All outputs go only under the output root. **Never** write into source folders, `documents/`, or `.github/`. **Never** edit source files. The single exception is the rule branch in Step 3 of `.github/skills/documentation-generation/SKILL.md`, which appends one confirmed entry to `.github/skills/jcl-analysis/references/jcl-local-rules.md`; that run has no output root and writes nothing else.
+All outputs go only under the output root. **Never** write into source folders, `documents/`, a documents folder the user declared for a retro set, or `.github/`. **Never** edit source files. The single exception is the rule branch in Step 3 of `.github/skills/documentation-generation/SKILL.md`, which appends one confirmed entry to `.github/skills/jcl-analysis/references/jcl-local-rules.md`; that run has no output root and writes nothing else.
 
 **State** the chosen output root in the first line of the chat answer.
 
@@ -88,6 +88,10 @@ CTD rules:
 - `ctd.md` is **additional and conditional**: written only for a CTD request, never part of the mandatory set, and never an empty file. `analysis-index.md` is still written and still registers it.
 - The CTD renders evidence the read-only skills already established and produces no new findings. Shape: `.github/skills/documentation-generation/templates/ctd.template.md`. Per-section evidence, label, depth and heading-language rules: `.github/skills/documentation-generation/references/ctd-rules.md`.
 - Every program, copybook, job and file in scope gets a short entry; depth is produced only for an artifact the user names.
+
+## Retro set (when the index is `index.md` with `Set type: retro`)
+
+A document set rooted at `retro/<APP>/`, not at `analysis/<slug>/`. Its root resolution, files by phase, checkpoints and the handling of answered questions are in `.github/skills/documentation-generation/references/retro-set.md`; its row and file shapes are in `shared/templates/consolidation-rows.md`. The declared documents folder is a source folder: never written to.
 
 ## Chat-answer rules
 
