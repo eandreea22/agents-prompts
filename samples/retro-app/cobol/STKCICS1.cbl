@@ -1,0 +1,19 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STKCICS1.
+      * Stock enquiry screen.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-COMM                 PIC X(40).
+       01  WS-MSG                  PIC X(40).
+       PROCEDURE DIVISION.
+       0000-MAIN.
+           EXEC CICS RECEIVE MAP('STKMAP1') MAPSET('STKMAP1')
+               INTO(WS-MSG) END-EXEC
+           EXEC CICS LINK PROGRAM('STKINQ01') COMMAREA(WS-COMM)
+           END-EXEC
+           EXEC CICS WRITEQ TS QUEUE('STKTSQ01') FROM(WS-MSG)
+           END-EXEC
+           EXEC CICS SEND MAP('STKMAP1') MAPSET('STKMAP1')
+               FROM(WS-MSG) END-EXEC
+           EXEC CICS RETURN TRANSID('STK1') COMMAREA(WS-COMM)
+           END-EXEC.

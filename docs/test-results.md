@@ -33,6 +33,7 @@ Fill this once per run session; a result is meaningless without it.
 - Workspace roots: `agents-prompts/` and the analysis folder used
 - Analysis folder, rows 1 to 12: a copy of `samples/` made outside this repository, without its `README.md` and without `retro-docs/`
 - Analysis folder, rows 13 and 14: a second copy holding only `retro-docs/docs-in/`. Never mix the two: the French documents contradict what the code rows expect to be Unknown
+- Analysis folder, the retro code phases: a third copy holding only `retro-app/`. Never copy `retro-app-key/` into any analysis folder
 
 ## Results
 

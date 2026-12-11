@@ -199,6 +199,8 @@ Case and diacritics are compared exactly.
 
 **Gate G1 (routing).** Routing has never been tested with six skills, and this plan makes eight. Before the second new skill is built on top of the first, the routing rows for every existing skill plus the first new one must pass in Copilot and be recorded in `docs/test-results.md`. Until then, routing among the larger set is Unknown.
 
+**Gate G1 lifted by the user, 2026-12-11.** The user chose to build Part B before running the routing rows, because testing in Copilot is hard for them right now, and asked for as much simulated testing as can be done here. G1 is not deleted: the routing rows stay `Not run` in `docs/test-results.md`, and routing across eight skills stays Unknown until they are run. What can be tested here (an independent extractor, golden outputs, invariant validators) tests the specification, not Copilot.
+
 ## 10. Test cases
 
 | ID | Check |

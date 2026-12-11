@@ -1,0 +1,128 @@
+# Hand-written answer key for samples/retro-app/. Written from the design BEFORE any extractor ran.
+# Columns: file | from | edge | to | qualifier | line | status | label (C=Confirmed, I=Inference)
+# Forward edges only, one row per statement. Job-instance rows (PROC expanded in a job) are in section INSTANCE.
+# --- JCL jobs
+jcl/STKJOB01.jcl | STKJOB01 | JCLLIB-ORDER | SYN.STK.PROCLIB | order 1 | 3 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP010 | EXEC-PGM | IEFBR14 | - | 5 | System | C
+jcl/STKJOB01.jcl | STKJOB01/STEP010/DD1 | DSN-write | SYN.STK.WORK.NEW | DISP=(NEW,CATLG) | 6 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP020 | EXEC-PROC | STKPROC1 | HLQ=SYN.STKT | 8 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP030 | EXEC-PGM | SORT | - | 9 | System | C
+jcl/STKJOB01.jcl | STKJOB01/STEP030/SORTIN | DSN-read | SYN.STK.TRANS.RAW | DISP=SHR | 11 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP030/SORTOUT | DSN-write | SYN.STK.TRANS.SORTED | DISP=(NEW,CATLG,DELETE) | 12 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP030/SYSIN | CTL-CARD | SORTCARD | SYN.STK.CTL(SORTCARD) | 14 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP040 | EXEC-PGM | IKJEFT01 | COND=(4,LT,STEP030) | 15 | System | C
+jcl/STKJOB01.jcl | STKJOB01/STEP030 | STEP-NEXT | STKJOB01/STEP040 | COND=(4,LT,STEP030): STEP040 bypassed when STEP030 RC > 4 | 15 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP040/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | order 1 | 16 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP040/STEPLIB | STEPLIB-JOBLIB | SYN.DB2.SDSNLOAD | order 2 | 17 | System | C
+jcl/STKJOB01.jcl | STKJOB01/STEP040 | RUN-PROGRAM | STKUPD01 | SYSTSIN | 21 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP040 | USES-PLAN | STKPLAN | SYSTSIN | 21 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP040/TRANS | DSN-read | SYN.STK.TRANS.SORTED | DISP=SHR | 24 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP040/MASTER | DSN-readwrite | SYN.STK.MASTER.KSDS | DISP=OLD; mode by OPEN not checked | 25 | Resolved | I
+jcl/STKJOB01.jcl | STKJOB01/STEP050 | EXEC-PGM | IDCAMS | - | 26 | System | C
+jcl/STKJOB01.jcl | STKJOB01/STEP050/INFILE | DSN-read | SYN.STK.TRANS.SORTED | DISP=SHR | 28 | Resolved | C
+jcl/STKJOB01.jcl | STKJOB01/STEP050/OUTFILE | DSN-readwrite | SYN.STK.HIST.KSDS | DISP=OLD; mode by OPEN not checked | 29 | Resolved | I
+jcl/STKJOB01.jcl | STKJOB01/STEP050/SYSIN | CTL-CARD | REPROCRD | SYN.STK.CTL(REPROCRD) | 30 | Resolved | C
+jcl/STKJOB02.jcl | STKJOB02 | JCL-INCLUDE | STKINC01 | - | 2 | Resolved | C
+jcl/STKJOB02.jcl | STKJOB02/STEP010 | EXEC-PGM | STKFMT01 | - | 3 | Resolved | C
+jcl/STKJOB02.jcl | STKJOB02/STEP010/FMTIN | DSN-read | SYN.STK.TRANS.SORTED | DISP=SHR | 4 | Resolved | C
+jcl/STKJOB02.jcl | STKJOB02/STEP010/FMTOUT | DSN-write | SYN.STK.DAILY.GDG | gen +1 | 5 | Resolved | C
+jcl/STKJOB02.jcl | STKJOB02/STEP020 | EXEC-PGM | IEBGENER | - | 7 | System | C
+jcl/STKJOB02.jcl | STKJOB02/STEP020/SYSUT1 | DSN-read | SYN.STK.DAILY.GDG | gen +1; DD-backref *.STEP010.FMTOUT | 9 | Resolved | C
+jcl/STKJOB02.jcl | STKJOB02/STEP020/SYSUT2 | DSN-write | SYN.STK.DAILY.COPY | DISP=(NEW,CATLG,DELETE) | 10 | Resolved | C
+jcl/STKJOB03.jcl | STKJOB03/STEP010 | EXEC-PGM | STKRPT01 | - | 3 | Resolved | C
+jcl/STKJOB03.jcl | STKJOB03/STEP010/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | order 1 | 4 | Resolved | C
+jcl/STKJOB03.jcl | STKJOB03/STEP010/RPTIN | DSN-read | SYN.STK.DAILY.GDG | gen 0 | 5 | Resolved | C
+jcl/STKJOB03.jcl | STKJOB03/STEP010/RPTOUT | DSN-write | SYN.STK.REPORT.WEEKLY | DISP=(NEW,CATLG,DELETE) | 6 | Resolved | C
+jcl/STKJOB03.jcl | STKJOB03/STEP020 | EXEC-PROC | STKPROC9 | - | 8 | Unresolved | C
+jcl/STKJOB04.jcl | STKJOB04/STEP010 | EXEC-PGM | IDCAMS | - | 3 | System | C
+jcl/STKJOB04.jcl | STKJOB04/STEP010 | IDCAMS-DEFINE | SYN.STK.DAILY.GDG | GDG LIMIT(7) | 6 | Resolved | C
+jcl/STKJOB04.jcl | STKJOB04/STEP010 | IDCAMS-DEFINE | SYN.STK.MASTER.KSDS | CLUSTER INDEXED KEYS(10 0) | 7 | Resolved | C
+jcl/STKJOB05.jcl | STKJOB05/STEP010 | EXEC-PGM | STKMQ01 | - | 2 | Resolved | C
+jcl/STKJOB05.jcl | STKJOB05/STEP010/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | order 1 | 3 | Resolved | C
+jcl/STKJOB05.jcl | STKJOB05/STEP010/STEPLIB | STEPLIB-JOBLIB | SYN.MQ.SCSQLOAD | order 2 | 4 | System | C
+jcl/STKJOB05.jcl | STKJOB05/STEP020 | EXEC-PGM | STKBIG01 | - | 5 | Resolved | C
+jcl/STKJOB05.jcl | STKJOB05/STEP020/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | order 1 | 6 | Resolved | C
+jcl/STKJOB05.jcl | STKJOB05/STEP020/BIGIN | DSN-read | SYN.STK.BIG.IN | DISP=SHR | 7 | Resolved | C
+jcl/STKJOB05.jcl | STKJOB05/STEP020/BIGOUT | DSN-write | SYN.STK.BIG.OUT | DISP=(NEW,CATLG,DELETE) | 8 | Resolved | C
+jcl/STKJOB06.jcl | STKJOB06/STEP010 | EXEC-PGM | STKSUBX1 | - | 2 | Resolved | C
+jcl/STKJOB06.jcl | STKJOB06/STEP010/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | order 1 | 3 | Resolved | C
+jcl/STKJOB06.jcl | STKJOB06/STEP010/SUBIN | DSN-read | SYN.STK.DAILY.GDG | gen 0 | 4 | Resolved | C
+jcl/STKJOB07.jcl | STKJOB07 | JCLLIB-ORDER | SYN.STK.PROCLIB | order 1 | 2 | Resolved | C
+jcl/STKJOB07.jcl | STKJOB07/STEP010 | EXEC-PROC | STKPROC2 | - | 3 | Resolved | C
+jcl/STKJOB07.jcl | STKJOB07/STEP010/PS1.OUT1 | PROC-DD-override | STKPROC2/PS1/OUT1 | replaces SYN.STK.STAGE.PROC | 4 | Resolved | C
+jcl/STKJOB07.jcl | STKJOB07/STEP010/PS1.OUT1 | DSN-write | SYN.STK.STAGE.OUT | DISP=(NEW,CATLG,DELETE) | 4 | Resolved | C
+jcl/STKJOB07.jcl | STKJOB07/STEP010 | STEP-NEXT | STKJOB07/STEP020 | IF (STEP010.RC = 0) THEN | 6 | Resolved | C
+jcl/STKJOB07.jcl | STKJOB07/STEP020 | EXEC-PGM | STKDYN01 | - | 7 | Resolved | C
+jcl/STKJOB07.jcl | STKJOB07/STEP020/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | order 1 | 8 | Resolved | C
+jcl/STKJOB07.jcl | STKJOB07/STEP020/IN1 | DSN-read | SYN.STK.STAGE.OUT | DD-backref *.STEP010.PS1.OUT1, resolved through the override | 9 | Resolved | C
+# --- PROCs, INCLUDE
+proclib/STKPROC1.jcl | STKPROC1/PSTEP1 | EXEC-PGM | STKRPT01 | - | 2 | Resolved | C
+proclib/STKPROC1.jcl | STKPROC1/PSTEP1/STEPLIB | STEPLIB-JOBLIB | &HLQ..LOADLIB | pattern; default SYN.STK.LOADLIB | 3 | Resolved | C
+proclib/STKPROC1.jcl | STKPROC1/PSTEP1/RPTIN | DSN-read | &HLQ..DAILY.GDG | pattern; default SYN.STK.DAILY.GDG; gen 0 | 4 | Resolved | C
+proclib/STKPROC1.jcl | STKPROC1/PSTEP1/RPTOUT | DSN-write | &HLQ..REPORT.&ENV | pattern; default SYN.STK.REPORT.TEST | 5 | Resolved | C
+proclib/STKPROC2.jcl | STKPROC2/PS1 | EXEC-PGM | STKFMT01 | - | 2 | Resolved | C
+proclib/STKPROC2.jcl | STKPROC2/PS1/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | order 1 | 3 | Resolved | C
+proclib/STKPROC2.jcl | STKPROC2/PS1/FMTIN | DSN-read | SYN.STK.TRANS.SORTED | DISP=SHR | 4 | Resolved | C
+proclib/STKPROC2.jcl | STKPROC2/PS1/OUT1 | DSN-write | SYN.STK.STAGE.PROC | DISP=(NEW,CATLG,DELETE) | 5 | Resolved | C
+jclinc/STKINC01.jcl | STKINC01/JOBLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | JOBLIB | 1 | Resolved | C
+# --- COBOL
+cobol/STKUPD01.cbl | STKUPD01 | SELECT-ASSIGN | DD:TRANS | TRANS-FILE | 7 | Resolved | C
+cobol/STKUPD01.cbl | STKUPD01 | SELECT-ASSIGN | DD:MASTER | MASTER-FILE; INDEXED | 8 | Resolved | C
+cobol/STKUPD01.cbl | STKUPD01 | COPY | STKREC | FILE SECTION | 15 | Resolved | C
+cobol/STKUPD01.cbl | STKUPD01 | SQL-INCLUDE | SQLCA | - | 21 | System | C
+cobol/STKUPD01.cbl | STKUPD01 | SQL-INCLUDE | STKDCL | WORKING-STORAGE SECTION | 22 | Resolved | C
+cobol/STKUPD01.cbl | STKUPD01 | CALL-static | STKVAL01 | - | 34 | Resolved | C
+cobol/STKUPD01.cbl | STKUPD01 | TABLE-write | STK.ITEM | UPDATE | 41 | Resolved | C
+cobol/STKUPD01.cbl | STKUPD01 | TABLE-write | STK.MOVEMENT | INSERT | 45 | Resolved | C
+cobol/STKVAL01.cbl | STKVAL01 | COPY-REPLACING | STKTMPL | :X: -> VAL; WORKING-STORAGE SECTION | 6 | Resolved | C
+cobol/STKVAL01.cbl | STKVAL01 | COPY | STKLOST | WORKING-STORAGE SECTION | 7 | Unresolved | C
+cobol/STKVAL01.cbl | STKVAL01 | COPY | STKREC | LINKAGE SECTION | 9 | Resolved | C
+cobol/STKRPT01.cbl | STKRPT01 | SELECT-ASSIGN | DD:RPTIN | RPT-IN | 7 | Resolved | C
+cobol/STKRPT01.cbl | STKRPT01 | SELECT-ASSIGN | DD:RPTOUT | RPT-OUT | 8 | Resolved | C
+cobol/STKRPT01.cbl | STKRPT01 | CALL-dynamic | STKFMT01 | WS-PGM1 VALUE 'STKFMT01', no other MOVE | 23 | Resolved | C
+cobol/STKRPT01.cbl | STKRPT01 | CALL-dynamic | WS-PGM2 | WS-PGM2 set by READ INTO at 22; no visible value | 24 | Dynamic-unknown | C
+cobol/STKFMT01.cbl | STKFMT01 | SELECT-ASSIGN | DD:FMTIN | FMT-IN | 7 | Resolved | C
+cobol/STKFMT01.cbl | STKFMT01 | SELECT-ASSIGN | DD:FMTOUT | FMT-OUT | 8 | Resolved | C
+cobol/STKFMT01.cbl | STKFMT01 | SELECT-ASSIGN | DD:SORTWK01 | SORT-WRK | 9 | Resolved | C
+cobol/STKFMT01.cbl | STKFMT01 | SORT-USING-GIVING | DD:FMTIN | USING FMT-IN | 20 | Resolved | C
+cobol/STKFMT01.cbl | STKFMT01 | SORT-USING-GIVING | DD:FMTOUT | GIVING FMT-OUT | 20 | Resolved | C
+cobol/STKCICS1.cbl | STKCICS1 | CICS-MAP | STKMAP1 | RECEIVE MAP, MAPSET STKMAP1 | 10 | Resolved | C
+cobol/STKCICS1.cbl | STKCICS1 | CICS-LINK | STKINQ01 | - | 12 | Resolved | C
+cobol/STKCICS1.cbl | STKCICS1 | CICS-TSQ | STKTSQ01 | WRITEQ | 14 | Resolved | C
+cobol/STKCICS1.cbl | STKCICS1 | CICS-MAP | STKMAP1 | SEND MAP, MAPSET STKMAP1 | 16 | Resolved | C
+cobol/STKCICS1.cbl | STKCICS1 | CICS-RETURN-TRANSID | STK1 | - | 18 | Resolved | C
+cobol/STKINQ01.cbl | STKINQ01 | SQL-INCLUDE | STKDCL | WORKING-STORAGE SECTION | 6 | Resolved | C
+cobol/STKINQ01.cbl | STKINQ01 | CICS-FILE | STKFIL01 | READ | 12 | Resolved | C
+cobol/STKINQ01.cbl | STKINQ01 | TABLE-read | STK.ITEM | SELECT | 15 | Resolved | C
+cobol/STKMQ01.cbl | STKMQ01 | COPY | STKMQMSG | WORKING-STORAGE SECTION | 6 | Resolved | C
+cobol/STKMQ01.cbl | STKMQ01 | QUEUE-get | STK.ORDER.IN | MQOPEN 12, MQGET 13 | 13 | Resolved | C
+cobol/STKMQ01.cbl | STKMQ01 | QUEUE-put | STK.ORDER.OUT | MQOPEN 15, MQPUT 16 | 16 | Resolved | C
+cobol/STKDYN01.cbl | STKDYN01 | CALL-dynamic | STKFMT01 | WS-TARGET, MOVE at 11, CALL at 15; two candidates | 15 | Resolved | I
+cobol/STKDYN01.cbl | STKDYN01 | CALL-dynamic | STKVAL01 | WS-TARGET, MOVE at 13, CALL at 15; two candidates | 15 | Resolved | I
+cobol/STKSUBX1.cbl | STKSUBX1 | CALL-static | STKMISS1 | - | 6 | Unresolved | C
+cobol/STKBIG01.cbl | STKBIG01 | SELECT-ASSIGN | DD:BIGIN | BIG-IN | 7 | Resolved | C
+cobol/STKBIG01.cbl | STKBIG01 | SELECT-ASSIGN | DD:BIGOUT | BIG-OUT | 8 | Resolved | C
+cobol/STKBIG01.cbl | STKBIG01 | COPY | STKCONST | WORKING-STORAGE SECTION | 16 | Resolved | C
+cobol/STKBIG01.cbl | STKBIG01 | SQL-INCLUDE | STKDCL | WORKING-STORAGE SECTION | 17 | Resolved | C
+cobol/STKBIG01.cbl | STKBIG01 | CALL-static | STKVAL01 | - | 1023 | Resolved | C
+cobol/STKBIG01.cbl | STKBIG01 | TABLE-read | STK.ITEM | SELECT | 1621 | Resolved | C
+zowe-sim/STK.COBOL.OLD/STKVAL01.cbl | STKVAL01 | COPY-REPLACING | STKTMPL | :X: -> VAL; WORKING-STORAGE SECTION | 6 | Resolved | C
+zowe-sim/STK.COBOL.OLD/STKVAL01.cbl | STKVAL01 | CALL-static | STKUTIL1 | - | 12 | Unresolved | C
+zowe-sim/STK.COBOL.OLD/STKVAL01.cbl | STKVAL01 | COPY | STKREC | LINKAGE SECTION | 8 | Resolved | C
+# --- copybooks and DDL
+copylib/STKREC.cpy | STKREC | COPY | STKDATE | nested | 7 | Resolved | C
+copylib/STKDCL.cpy | STKDCL | DCLGEN-DECLARES | STK.ITEM | - | 1 | Resolved | C
+ddl/STKDDL.sql | STK.IXITEM | DDL-INDEX-OF | STK.ITEM | UNIQUE | 5 | Resolved | C
+ddl/STKDDL.sql | STK.MOVEMENT | DDL-FK-REFERENCES | STK.ITEM | - | 9 | Resolved | C
+ddl/STKDDL.sql | STK.VITEM | DDL-VIEW-OF | STK.ITEM | - | 10 | Resolved | C
+# --- INSTANCE rows: STKPROC1 expanded in STKJOB01/STEP020. Symbolics: HLQ from the EXEC override (SYN.STKT);
+# --- ENV from the SET statement (PROD); both beat the PROC defaults, in the plan's stated order.
+INSTANCE | STKJOB01/STEP020/PSTEP1 | EXEC-PGM | STKRPT01 | - | proclib/STKPROC1.jcl:2 | Resolved | C
+INSTANCE | STKJOB01/STEP020/PSTEP1/STEPLIB | STEPLIB-JOBLIB | SYN.STKT.LOADLIB | HLQ override | proclib/STKPROC1.jcl:3 | Resolved | C
+INSTANCE | STKJOB01/STEP020/PSTEP1/RPTIN | DSN-read | SYN.STKT.DAILY.GDG | HLQ override; gen 0 | proclib/STKPROC1.jcl:4 | Resolved | C
+INSTANCE | STKJOB01/STEP020/PSTEP1/RPTOUT | DSN-write | SYN.STKT.REPORT.PROD | HLQ override, ENV from SET (order not verified on the system) | proclib/STKPROC1.jcl:5 | Resolved | I
+# --- INSTANCE rows: STKPROC2 expanded in STKJOB07/STEP010, with the DD override applied
+INSTANCE | STKJOB07/STEP010/PS1 | EXEC-PGM | STKFMT01 | - | proclib/STKPROC2.jcl:2 | Resolved | C
+INSTANCE | STKJOB07/STEP010/PS1/STEPLIB | STEPLIB-JOBLIB | SYN.STK.LOADLIB | - | proclib/STKPROC2.jcl:3 | Resolved | C
+INSTANCE | STKJOB07/STEP010/PS1/FMTIN | DSN-read | SYN.STK.TRANS.SORTED | - | proclib/STKPROC2.jcl:4 | Resolved | C
+INSTANCE | STKJOB07/STEP010/PS1/OUT1 | DSN-write | SYN.STK.STAGE.OUT | overridden at jcl/STKJOB07.jcl:4; SYN.STK.STAGE.PROC is not written in this job | proclib/STKPROC2.jcl:5 | Resolved | C

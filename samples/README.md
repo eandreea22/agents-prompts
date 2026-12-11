@@ -332,3 +332,20 @@ Planted conditions:
 The corrupted fixture is not part of the document copy. For D-P7, after consolidation, copy `fixtures/corrupted-consolidated-g1.md` over the group file the run wrote under `retro/<APP>/consolidated/`, then run the check again.
 
 Not covered by files, by design: a part 1 with no part 2 (copy the folder without `ctd-clients-partie2.md` and its copy: expect a Blocking `Required next:` item, no invented entries) and a case-only difference (an agent-built quote with the wrong case is a `Fail`).
+
+## 9. Application for the retro code phases (`samples/retro-app/`)
+
+A 31-member synthetic stock application (prefix `STK`) for Part B of the retro plan: 7 jobs, 2 PROCs, 1 JCL include, 2 control cards, 10 COBOL programs, 5 copybooks, 1 DCLGEN, 1 DDL file, 1 BMS map and 1 member with no type marker, plus a differing older copy of one program under `zowe-sim/` and two French documents under `docs-in/`. **Use a separate analysis folder:** the code scenarios of sections 3 to 7 run on a copy without `retro-app/` and without `retro-app-key/`; the retro-app run uses a copy holding only `retro-app/`.
+
+The answer key is `samples/retro-app-key/`, which is **never copied into the analysis folder**:
+
+| File | What it holds |
+|---|---|
+| `expected-edges.txt` | 118 hand-written forward and job-instance edges, with line numbers, written from the design before any extractor ran |
+| `expected-other.md` | Inventory, non-Resolved targets, dynamic calls, GDG and symbolics, derived job-to-job edges, reverse samples, the documents against the code |
+| `oracle.py` | An independent reference extractor implementing `shared/references/edge-types.md` and the batch rules; a way to test the specification, not Copilot |
+| `compare.py`, `validate.py` | Diff the oracle against the key; check the derived facts. Run `python -I compare.py` and `python -I validate.py` from that folder |
+
+Planted features: PROC symbolics (`&HLQ` default, EXEC override, `SET`); a JCL `INCLUDE`; a GDG written `(+1)`, read `(0)` and defined by IDCAMS across jobs; SORT with a control-card member; IKJEFT01 `RUN PROGRAM` with a plan; IEBGENER and IEFBR14; IDCAMS REPRO and DEFINE; a dynamic `CALL` with one visible value, one with none, and one with two candidates; a CICS program with `LINK`, a map, a TS queue and `RETURN TRANSID`; an MQ program; nested copybooks and `COPY REPLACING`; a missing PROC, copybook and program; a member with no type markers; a 1,627-line program whose edges sit at lines 16, 17, 1023 and 1621; a differing duplicate copy; a document that contradicts a `DISP` and a frequency; a document that names a job that does not exist; and a `.docx`.
+
+What this proves, and what it does not: the key and the oracle agree on every row and the derived facts hold, so the sample, its line numbers and the specification are consistent with each other. It says nothing about how Copilot behaves.
